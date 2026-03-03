@@ -1,0 +1,43 @@
+export interface User {
+  id: number;
+  email: string;
+  fullName: string;
+  latitude?: number;
+  longitude?: number;
+  roles: Role[];
+  enabled: boolean;
+  deleted: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface Role {
+  id: number;
+  name: 'USER' | 'ADMIN';
+}
+
+export interface AuthResponse {
+  accessToken: string;
+  refreshToken?: string;
+  tokenType: string;
+}
+
+export interface LoginRequest {
+  email: string;
+  password: string;
+}
+
+export interface RegisterRequest {
+  email: string;
+  password: string;
+  fullName: string;
+  latitude?: number;
+  longitude?: number;
+}
+
+export interface ApiError {
+  status: number;
+  message: string;
+  errors?: { [key: string]: string } | null;
+  timestamp: string;
+}

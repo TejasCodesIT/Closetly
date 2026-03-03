@@ -1,0 +1,376 @@
+.seller-dashboard-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+
+  h1 {
+    font-size: 32px;
+    color: #333;
+    margin-bottom: 30px;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 30px;
+    border-bottom: 2px solid #eee;
+
+    .tab-btn {
+      background: none;
+      border: none;
+      padding: 15px 20px;
+      font-size: 16px;
+      color: #999;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      transition: all 0.3s;
+
+      &.active {
+        color: #667eea;
+        border-bottom-color: #667eea;
+      }
+
+      &:hover {
+        color: #667eea;
+      }
+    }
+  }
+
+  .products-section, .bookings-section {
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+
+      h2 {
+        margin: 0;
+        font-size: 24px;
+        color: #333;
+      }
+
+      .btn {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 6px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+
+        &.btn-primary {
+          background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+          color: white;
+
+          &:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+          }
+        }
+      }
+    }
+
+    .product-form-container {
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 30px;
+
+      h3 {
+        margin: 0 0 20px;
+        font-size: 20px;
+      }
+
+      form {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+
+        .form-row {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+          gap: 15px;
+        }
+
+        .form-group {
+          display: flex;
+          flex-direction: column;
+
+          label {
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #333;
+          }
+
+          input, textarea, select {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            font-family: inherit;
+
+            &:focus {
+              outline: none;
+              border-color: #667eea;
+            }
+          }
+
+          &.checkbox {
+            flex-direction: row;
+            align-items: center;
+            gap: 8px;
+
+            input {
+              margin: 0;
+              width: 18px;
+              height: 18px;
+            }
+
+            label {
+              margin: 0;
+            }
+          }
+        }
+
+        button {
+          padding: 12px;
+          background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+          color: white;
+          border: none;
+          border-radius: 6px;
+          font-weight: 600;
+          cursor: pointer;
+
+          &:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+          }
+
+          &:disabled {
+            opacity: 0.6;
+          }
+        }
+      }
+    }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px;
+
+      .product-item {
+        background: white;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s, box-shadow 0.3s;
+
+        &:hover {
+          transform: translateY(-5px);
+          box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+        }
+
+        .product-image {
+          width: 100%;
+          height: 200px;
+          overflow: hidden;
+          background: #f5f5f5;
+
+          img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+          }
+        }
+
+        .product-info {
+          padding: 15px;
+
+          h3 {
+            margin: 0 0 10px;
+            font-size: 16px;
+            color: #333;
+          }
+
+          .brand {
+            color: #666;
+            font-size: 13px;
+            margin: 0 0 10px;
+          }
+
+          .pricing {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+
+            .price {
+              background: #f0f0f0;
+              padding: 5px 10px;
+              border-radius: 4px;
+              font-weight: 600;
+              color: #667eea;
+              font-size: 13px;
+            }
+          }
+
+          .actions {
+            display: flex;
+            gap: 8px;
+
+            .btn {
+              flex: 1;
+              padding: 8px;
+              border: none;
+              border-radius: 4px;
+              font-size: 13px;
+              cursor: pointer;
+              transition: all 0.3s;
+
+              &.btn-secondary {
+                background: white;
+                border: 1px solid #667eea;
+                color: #667eea;
+
+                &:hover {
+                  background: #667eea;
+                  color: white;
+                }
+              }
+
+              &.btn-danger {
+                background: #e74c3c;
+                color: white;
+
+                &:hover {
+                  background: #c0392b;
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: #666;
+    }
+  }
+
+  .bookings-section {
+    .bookings-list {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+
+      .booking-item {
+        background: white;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        padding: 15px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+
+        .booking-info {
+          flex: 1;
+
+          .dates {
+            margin: 0 0 5px;
+            font-weight: 600;
+            color: #333;
+          }
+
+          .status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+
+            &.pending {
+              background: #fff3cd;
+              color: #856404;
+            }
+
+            &.approved {
+              background: #d4edda;
+              color: #155724;
+            }
+
+            &.rejected {
+              background: #f8d7da;
+              color: #721c24;
+            }
+          }
+        }
+
+        .booking-actions {
+          display: flex;
+          gap: 10px;
+
+          .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+
+            &.btn-primary {
+              background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+              color: white;
+
+              &:hover {
+                transform: translateY(-2px);
+              }
+            }
+
+            &.btn-danger {
+              background: #e74c3c;
+              color: white;
+
+              &:hover {
+                background: #c0392b;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .seller-dashboard-container {
+    h1 {
+      font-size: 24px;
+    }
+
+    .products-section {
+      .products-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .bookings-section {
+      .bookings-list {
+        .booking-item {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 15px;
+
+          .booking-actions {
+            width: 100%;
+            flex-direction: column;
+
+            .btn {
+              width: 100%;
+            }
+          }
+        }
+      }
+    }
+  }
+}

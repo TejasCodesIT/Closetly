@@ -1,0 +1,45 @@
+<div class="products-container">
+  <div class="products-header">
+    <h1>Browse Products</h1>
+    <div class="search-bar">
+      <input 
+        type="text" 
+        placeholder="Search products..."
+        (keyup.enter)="onSearchChange($event)"
+        class="search-input"
+      />
+      <button class="btn-search">Search</button>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="loading">
+    Loading products...
+  </div>
+
+  <div *ngIf="!loading && products.length === 0" class="no-products">
+    <p>No products found</p>
+  </div>
+
+  <div class="products-grid" *ngIf="!loading && products.length > 0">
+    <app-product-card *ngFor="let product of products" [product]="product"></app-product-card>
+  </div>
+  </div>
+
+  <div class="pagination" *ngIf="!loading && totalElements > 0">
+    <button 
+      [disabled]="isFirstPage" 
+      (click)="previousPage()"
+      class="btn-pagination"
+    >
+      Previous
+    </button>
+    <span class="page-info">Page {{ currentPage + 1 }} of {{ totalPages }}</span>
+    <button 
+      [disabled]="isLastPage" 
+      (click)="nextPage()"
+      class="btn-pagination"
+    >
+      Next
+    </button>
+  </div>
+

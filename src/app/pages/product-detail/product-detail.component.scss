@@ -1,0 +1,324 @@
+.product-detail-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+
+  .product-content {
+    .product-gallery {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+
+      .main-image {
+        width: 100%;
+        background: #f5f5f5;
+        border-radius: 8px;
+        overflow: hidden;
+
+        img {
+          width: 100%;
+          height: 500px;
+          object-fit: cover;
+        }
+      }
+
+      .gallery-controls {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+
+        .nav-btn {
+          background: #667eea;
+          color: white;
+          border: none;
+          width: 40px;
+          height: 40px;
+          border-radius: 4px;
+          cursor: pointer;
+          font-size: 18px;
+
+          &:hover {
+            background: #764ba2;
+          }
+        }
+
+        .image-thumbnails {
+          display: flex;
+          gap: 8px;
+          overflow-x: auto;
+
+          img {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 4px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: border-color 0.3s;
+
+            &.active {
+              border-color: #667eea;
+            }
+
+            &:hover {
+              border-color: #667eea;
+            }
+          }
+        }
+      }
+    }
+
+    .product-info {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+
+      h1 {
+        font-size: 28px;
+        color: #333;
+        margin: 0;
+      }
+
+      .brand, .size, .condition {
+        color: #666;
+        margin: 0;
+        font-size: 14px;
+      }
+
+      .pricing {
+        display: flex;
+        gap: 20px;
+        padding: 15px;
+        background: #f9f9f9;
+        border-radius: 8px;
+
+        > div {
+          label {
+            color: #666;
+            font-size: 13px;
+          }
+
+          p {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+            margin: 5px 0 0;
+          }
+        }
+      }
+
+      .description {
+        color: #666;
+        line-height: 1.6;
+      }
+
+      .actions {
+        display: flex;
+        gap: 10px;
+
+        .btn {
+          flex: 1;
+          padding: 12px;
+          border: none;
+          border-radius: 6px;
+          font-weight: 600;
+          cursor: pointer;
+          transition: all 0.3s;
+
+          &.btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+
+            &:hover {
+              transform: translateY(-2px);
+              box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+            }
+          }
+
+          &.btn-secondary {
+            background: white;
+            border: 2px solid #667eea;
+            color: #667eea;
+
+            &:hover {
+              background: #667eea;
+              color: white;
+            }
+          }
+        }
+      }
+
+      .booking-form-container {
+        border: 1px solid #ddd;
+        padding: 15px;
+        border-radius: 8px;
+        background: #f9f9f9;
+
+        form {
+          display: flex;
+          flex-direction: column;
+          gap: 15px;
+
+          .form-group {
+            display: flex;
+            flex-direction: column;
+
+            label {
+              margin-bottom: 5px;
+              font-weight: 600;
+              color: #333;
+            }
+
+            input, textarea {
+              padding: 10px;
+              border: 1px solid #ddd;
+              border-radius: 4px;
+              font-size: 14px;
+
+              &:focus {
+                outline: none;
+                border-color: #667eea;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  .reviews-section {
+    grid-column: 1 / -1;
+    padding-top: 20px;
+    border-top: 2px solid #eee;
+
+    h2 {
+      margin: 0 0 20px;
+      font-size: 24px;
+      color: #333;
+    }
+
+    .rating-summary {
+      margin-bottom: 20px;
+
+      .average-rating {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+
+        .stars {
+          font-size: 24px;
+          color: #ffc107;
+        }
+
+        .count {
+          color: #666;
+          font-size: 14px;
+        }
+      }
+    }
+
+    .review-form-container {
+      border: 1px solid #ddd;
+      padding: 20px;
+      border-radius: 8px;
+      background: #f9f9f9;
+      margin-bottom: 20px;
+
+      form {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+
+        .form-group {
+          display: flex;
+          flex-direction: column;
+
+          label {
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #333;
+          }
+
+          select, textarea {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+
+            &:focus {
+              outline: none;
+              border-color: #667eea;
+            }
+          }
+        }
+      }
+    }
+
+    .review-list {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+
+      .review-item {
+        border: 1px solid #eee;
+        padding: 15px;
+        border-radius: 8px;
+
+        .review-header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: 10px;
+
+          .stars {
+            color: #ffc107;
+            font-weight: bold;
+          }
+
+          .reviewer-id {
+            color: #999;
+            font-size: 13px;
+          }
+        }
+
+        .comment {
+          color: #666;
+          line-height: 1.5;
+          margin: 0;
+        }
+      }
+    }
+  }
+}
+
+.loading {
+  text-align: center;
+  padding: 40px;
+  color: #666;
+}
+
+@media (max-width: 768px) {
+  .product-detail-container {
+    grid-template-columns: 1fr;
+    gap: 20px;
+
+    .product-gallery {
+      .main-image img {
+        height: 300px;
+      }
+    }
+
+    .product-info {
+      h1 {
+        font-size: 22px;
+      }
+
+      .actions {
+        flex-direction: column;
+      }
+    }
+  }
+}

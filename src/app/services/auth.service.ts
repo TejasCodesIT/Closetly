@@ -1,0 +1,81 @@
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable, BehaviorSubject } from 'rxjs';
+import { tap } from 'rxjs/operators';
+import { environment } from '../../environments/environment';
+import { AuthResponse, LoginRequest, RegisterRequest, User } from '../models/auth.model';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class AuthService {
+  private apiUrl = `${environment.apiUrl}/api/auth`;
+  private currentUserSubject = new BehaviorSubject<User | null>(this.getUserFromStorage());
+  public currentUser$ = this.currentUserSubject.asObservable();
+
+  constructor(private http: HttpClient) {}
+
+  register(request: RegisterRequest): Observable<AuthResponse> {
+    return this.http.post<AuthResponse>(`${this.apiUrl}/register`, request)
+      .pipe(
+        tap(response => this.storeToken(response.accessToken))
+      );
+  }
+
+  login(request: LoginRequest): Observable<AuthResponse> {
+    return this.http.post<AuthResponse>(`${this.apiUrl}/login`, request)
+      .pipe(
+        tap(response => this.storeToken(response.accessToken))
+      );
+  }
+
+  logout(): void {
+    localStorage.removeItem('accessToken');
+    localStorage.removeItem('currentUser');
+    this.currentUserSubject.next(null);
+  }
+
+  private storeToken(token: string): void {
+    localStorage.setItem('accessToken', token);
+    this.decodeAndStoreUser(token);
+  }
+
+  private decodeAndStoreUser(token: string): void {
+    try {
+      const payload = JSON.parse(atob(token.split('.')[1]));
+      const user: User = {
+        id: payload.sub || payload.user_id || 1,
+        email: payload.email || '',
+        fullName: payload.full_name || payload.name || '',
+        roles: payload.roles || [{ id: 1, name: 'USER' }],
+        enabled: true,
+        deleted: false
+      };
+      localStorage.setItem('currentUser', JSON.stringify(user));
+      this.currentUserSubject.next(user);
+    } catch (e) {
+      console.error('Error decoding token:', e);
+    }
+  }
+
+  private getUserFromStorage(): User | null {
+    const user = localStorage.getItem('currentUser');
+    return user ? JSON.parse(user) : null;
+  }
+
+  getToken(): string | null {
+    return localStorage.getItem('accessToken');
+  }
+
+  isAuthenticated(): boolean {
+    return !!this.getToken();
+  }
+
+  getCurrentUser(): User | null {
+    return this.currentUserSubject.value;
+  }
+
+  getUserId(): number {
+    return this.currentUserSubject.value?.id || 0;
+  }
+}

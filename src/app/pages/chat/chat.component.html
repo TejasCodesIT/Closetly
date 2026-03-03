@@ -1,0 +1,40 @@
+<div class="chat-container">
+  <div class="chat-header">
+    <h2>Chat Room</h2>
+    <div class="connection-status" [class.connected]="connected" [class.disconnected]="!connected">
+      <span class="status-dot"></span>
+      {{ connected ? 'Connected' : 'Connecting...' }}
+    </div>
+  </div>
+
+  <div class="messages-list" *ngIf="!loading; else loadingTemplate">
+    <div *ngFor="let msg of messages" class="message" [class.own]="msg.senderId === currentUserId">
+      <div class="message-content">
+        <p class="sender-id">User #{{ msg.senderId }}</p>
+        <p class="message-text">{{ msg.content }}</p>
+        <span class="timestamp">{{ msg.sentAt | date:'short' }}</span>
+      </div>
+    </div>
+  </div>
+
+  <ng-template #loadingTemplate>
+    <div class="loading">Loading messages...</div>
+  </ng-template>
+
+  <div class="message-input-container" *ngIf="connected">
+    <input
+      type="text"
+      [(ngModel)]="newMessage"
+      placeholder="Type your message..."
+      (keyup.enter)="sendMessage()"
+      class="message-input"
+    />
+    <button (click)="sendMessage()" class="btn btn-send" [disabled]="!newMessage.trim()">
+      Send
+    </button>
+  </div>
+
+  <div *ngIf="!connected" class="disconnected-notice">
+    Disconnected. Reconnecting...
+  </div>
+</div>

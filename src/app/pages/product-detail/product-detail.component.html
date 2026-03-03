@@ -1,0 +1,115 @@
+<div class="product-detail-container" *ngIf="!loading; else loadingTemplate">
+  <div class="product-content" *ngIf="product">
+    <div class="product-gallery">
+      <div class="main-image" *ngIf="product.images && product.images[currentImageIndex]">
+        <img [src]="product.images[currentImageIndex]" alt="Product image" />
+      </div>
+      <div class="gallery-controls" *ngIf="product.images && product.images.length > 1">
+        <button (click)="previousImage()" class="nav-btn">❮</button>
+        <div class="image-thumbnails">
+          <img *ngFor="let img of product.images; let i = index"
+               [src]="img"
+               (click)="currentImageIndex = i"
+               [class.active]="i === currentImageIndex"
+               alt="Thumbnail" />
+        </div>
+        <button (click)="nextImage()" class="nav-btn">❯</button>
+      </div>
+    </div>
+
+    <div class="product-info">
+      <h1>{{ product.title }}</h1>
+      <p class="brand" *ngIf="product.brand">Brand: {{ product.brand }}</p>
+      <p class="size" *ngIf="product.size">Size: {{ product.size }}</p>
+      <p class="condition" *ngIf="product.condition">Condition: {{ product.condition }}</p>
+
+      <div class="pricing">
+        <div *ngIf="product.isForSale && product.salePrice" class="sale-price">
+          <label>Sale Price:</label>
+          <p>${{ product.salePrice }}</p>
+        </div>
+        <div *ngIf="product.isForRent && product.rentPricePerDay" class="rent-price">
+          <label>Rent Price (per day):</label>
+          <p>${{ product.rentPricePerDay }}</p>
+        </div>
+      </div>
+
+      <p class="description">{{ product.description }}</p>
+
+      <div class="actions">
+        <button *ngIf="product.isForSale" class="btn btn-primary">Add to Cart</button>
+        <button *ngIf="product.isForRent" (click)="showBookingForm = !showBookingForm" class="btn btn-secondary">
+          {{ showBookingForm ? 'Cancel' : 'Request Booking' }}
+        </button>
+      </div>
+
+      <div *ngIf="showBookingForm" class="booking-form-container">
+        <h3>Request Booking</h3>
+        <form [formGroup]="bookingForm" (ngSubmit)="submitBooking()">
+          <div class="form-group">
+            <label for="startDate">Start Date</label>
+            <input type="date" id="startDate" formControlName="startDate" />
+          </div>
+          <div class="form-group">
+            <label for="endDate">End Date</label>
+            <input type="date" id="endDate" formControlName="endDate" />
+          </div>
+          <div class="form-group">
+            <label for="message">Message</label>
+            <textarea id="message" formControlName="message" placeholder="Leave a message for the seller..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary" [disabled]="bookingForm.invalid">Submit Request</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="reviews-section">
+    <h2>Reviews ({{ reviews.length }})</h2>
+    <div class="rating-summary" *ngIf="reviews.length > 0">
+      <div class="average-rating">
+        <span class="stars">★{{ getAverageRating() }}</span>
+        <span class="count">Based on {{ reviews.length }} reviews</span>
+      </div>
+    </div>
+
+    <button *ngIf="isAuthenticated" (click)="showReviewForm = !showReviewForm" class="btn btn-secondary">
+      {{ showReviewForm ? 'Cancel' : 'Write a Review' }}
+    </button>
+
+    <div *ngIf="showReviewForm" class="review-form-container">
+      <h3>Write a Review</h3>
+      <form [formGroup]="reviewForm" (ngSubmit)="submitReview()">
+        <div class="form-group">
+          <label for="rating">Rating</label>
+          <select id="rating" formControlName="rating">
+            <option value="5">5 Stars - Excellent</option>
+            <option value="4">4 Stars - Good</option>
+            <option value="3">3 Stars - Average</option>
+            <option value="2">2 Stars - Poor</option>
+            <option value="1">1 Star - Terrible</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="comment">Comment</label>
+          <textarea id="comment" formControlName="comment" placeholder="Share your experience..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary" [disabled]="reviewForm.invalid">Submit Review</button>
+      </form>
+    </div>
+
+    <div class="review-list">
+      <div *ngFor="let review of reviews" class="review-item">
+        <div class="review-header">
+          <span class="stars">★{{ review.rating }}</span>
+          <span class="reviewer-id">Reviewer #{{ review.reviewerId }}</span>
+        </div>
+        <p class="comment">{{ review.comment }}</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<ng-template #loadingTemplate>
+  <div class="loading">Loading product...</div>
+</ng-template>

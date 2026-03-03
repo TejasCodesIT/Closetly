@@ -1,0 +1,131 @@
+<div class="seller-dashboard-container">
+  <h1>Seller Dashboard</h1>
+
+  <div class="tabs">
+    <button [class.active]="activeTab === 'products'" (click)="activeTab = 'products'" class="tab-btn">
+      My Products ({{ products.length }})
+    </button>
+    <button [class.active]="activeTab === 'bookings'" (click)="activeTab = 'bookings'" class="tab-btn">
+      Bookings
+    </button>
+  </div>
+
+  <div *ngIf="activeTab === 'products'" class="products-section">
+    <div class="section-header">
+      <h2>My Products</h2>
+      <button (click)="showProductForm = !showProductForm" class="btn btn-primary">
+        {{ showProductForm ? 'Cancel' : '+ Add Product' }}
+      </button>
+    </div>
+
+    <div *ngIf="showProductForm" class="product-form-container">
+      <h3>Create New Product</h3>
+      <form [formGroup]="productForm" (ngSubmit)="createProduct()">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="title">Title</label>
+            <input type="text" id="title" formControlName="title" />
+          </div>
+          <div class="form-group">
+            <label for="brand">Brand</label>
+            <input type="text" id="brand" formControlName="brand" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="description">Description</label>
+          <textarea id="description" formControlName="description" rows="4"></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="size">Size</label>
+            <input type="text" id="size" formControlName="size" />
+          </div>
+          <div class="form-group">
+            <label for="condition">Condition</label>
+            <select id="condition" formControlName="condition">
+              <option value="">Select Condition</option>
+              <option value="New">New</option>
+              <option value="Like New">Like New</option>
+              <option value="Good">Good</option>
+              <option value="Fair">Fair</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="salePrice">Sale Price ($)</label>
+            <input type="number" id="salePrice" formControlName="salePrice" />
+          </div>
+          <div class="form-group">
+            <label for="rentPricePerDay">Rent Price/Day ($)</label>
+            <input type="number" id="rentPricePerDay" formControlName="rentPricePerDay" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group checkbox">
+            <input type="checkbox" id="isForSale" formControlName="isForSale" />
+            <label for="isForSale">For Sale</label>
+          </div>
+          <div class="form-group checkbox">
+            <input type="checkbox" id="isForRent" formControlName="isForRent" />
+            <label for="isForRent">For Rent</label>
+          </div>
+          <div class="form-group">
+            <label for="quantity">Quantity</label>
+            <input type="number" id="quantity" formControlName="quantity" />
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" [disabled]="productForm.invalid">Create Product</button>
+      </form>
+    </div>
+
+    <div *ngIf="!loading; else loadingTemplate" class="products-grid">
+      <div *ngFor="let product of products" class="product-item">
+        <div class="product-image" *ngIf="product.images && product.images[0]">
+          <img [src]="product.images[0]" alt="Product" />
+        </div>
+        <div class="product-info">
+          <h3>{{ product.title }}</h3>
+          <p class="brand" *ngIf="product.brand">{{ product.brand }}</p>
+          <div class="pricing">
+            <span *ngIf="product.isForSale && product.salePrice" class="price">${{ product.salePrice }}</span>
+            <span *ngIf="product.isForRent && product.rentPricePerDay" class="price">${{ product.rentPricePerDay }}/day</span>
+          </div>
+          <div class="actions">
+            <button class="btn btn-secondary">Edit</button>
+            <button (click)="deleteProduct(product.id)" class="btn btn-danger">Delete</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <ng-template #loadingTemplate>
+      <div class="loading">Loading products...</div>
+    </ng-template>
+  </div>
+
+  <div *ngIf="activeTab === 'bookings'" class="bookings-section">
+    <h2>Booking Requests</h2>
+    <div class="bookings-list">
+      <div class="booking-item" *ngFor="let booking of bookings">
+        <div class="booking-info">
+          <p class="dates">{{ booking.startDate }} to {{ booking.endDate }}</p>
+          <p class="status" [class]="booking.status.toLowerCase()">{{ booking.status }}</p>
+        </div>
+        <div class="booking-actions">
+          <button *ngIf="booking.status === 'PENDING'" (click)="approveBooking(booking.id)" class="btn btn-primary">
+            Approve
+          </button>
+          <button *ngIf="booking.status === 'PENDING'" (click)="rejectBooking(booking.id)" class="btn btn-danger">
+            Reject
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
