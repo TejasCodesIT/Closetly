@@ -11,6 +11,8 @@ export interface Review {
   reviewerId: number;
   rating: number;
   comment?: string;
+  reviewerName?: string;
+  rentalDays?: number | null;
   deleted?: boolean;
   createdAt?: string;
   updatedAt?: string;

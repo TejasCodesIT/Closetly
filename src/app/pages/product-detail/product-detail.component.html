@@ -1,110 +1,111 @@
 <div class="product-detail-container" *ngIf="!loading; else loadingTemplate">
   <div class="product-content" *ngIf="product">
+    <!-- Product Gallery -->
     <div class="product-gallery">
       <div class="main-image" *ngIf="product.images && product.images[currentImageIndex]">
         <img [src]="product.images[currentImageIndex]" alt="Product image" />
       </div>
-      <div class="gallery-controls" *ngIf="product.images && product.images.length > 1">
-        <button (click)="previousImage()" class="nav-btn">❮</button>
-        <div class="image-thumbnails">
-          <img *ngFor="let img of product.images; let i = index"
-               [src]="img"
-               (click)="currentImageIndex = i"
-               [class.active]="i === currentImageIndex"
-               alt="Thumbnail" />
-        </div>
-        <button (click)="nextImage()" class="nav-btn">❯</button>
+      <div class="image-thumbnails" *ngIf="product.images && product.images.length > 1">
+        <img *ngFor="let img of product.images; let i = index"
+             [src]="img"
+             (click)="currentImageIndex = i"
+             [class.active]="i === currentImageIndex"
+             alt="Thumbnail" />
       </div>
     </div>
 
+    <!-- Product Info -->
     <div class="product-info">
-      <h1>{{ product.title }}</h1>
-      <p class="brand" *ngIf="product.brand">Brand: {{ product.brand }}</p>
-      <p class="size" *ngIf="product.size">Size: {{ product.size }}</p>
-      <p class="condition" *ngIf="product.condition">Condition: {{ product.condition }}</p>
+      <h1 class="title">{{ product.title }}</h1>
+      <p class="condition">{{ product.condition }}</p>
 
+      <!-- Rental Period -->
+      <div class="rental-period" *ngIf="product.rentalStart && product.rentalEnd">
+        <p><strong>Rental Period:</strong> {{ product.rentalStart }} - {{ product.rentalEnd }}</p>
+        <p><strong>Duration:</strong> {{ product.rentalDuration }} Days</p>
+      </div>
+
+      <!-- Pricing -->
       <div class="pricing">
-        <div *ngIf="product.isForSale && product.salePrice" class="sale-price">
-          <label>Sale Price:</label>
-          <p>${{ product.salePrice }}</p>
+        <div *ngIf="product.isForRent && product.rentPricePerDay" class="rent-option">
+          <button (click)="handleRentClick()" class="btn btn-secondary">Rent Now - ${{ product.rentPricePerDay }}/day</button>
         </div>
-        <div *ngIf="product.isForRent && product.rentPricePerDay" class="rent-price">
-          <label>Rent Price (per day):</label>
-          <p>${{ product.rentPricePerDay }}</p>
+        <div *ngIf="product.isForSale && product.salePrice" class="buy-option">
+          <button (click)="handleBuyClick()" class="btn btn-primary">Buy Now - ${{ product.salePrice }}</button>
         </div>
       </div>
 
-      <p class="description">{{ product.description }}</p>
-
-      <div class="actions">
-        <button *ngIf="product.isForSale" class="btn btn-primary">Add to Cart</button>
-        <button *ngIf="product.isForRent" (click)="showBookingForm = !showBookingForm" class="btn btn-secondary">
-          {{ showBookingForm ? 'Cancel' : 'Request Booking' }}
-        </button>
-      </div>
-
-      <div *ngIf="showBookingForm" class="booking-form-container">
-        <h3>Request Booking</h3>
-        <form [formGroup]="bookingForm" (ngSubmit)="submitBooking()">
+      <!-- Booking Form -->
+      <div *ngIf="showBookingForm && isAuthenticated" class="booking-form-section">
+        <h3>Rent This Product</h3>
+        <form [formGroup]="bookingForm" (ngSubmit)="submitBooking()" class="booking-form">
           <div class="form-group">
-            <label for="startDate">Start Date</label>
-            <input type="date" id="startDate" formControlName="startDate" />
+            <label for="startDate">Start Date:</label>
+            <input
+              type="date"
+              id="startDate"
+              formControlName="startDate"
+              class="form-input"
+              required
+            />
           </div>
           <div class="form-group">
-            <label for="endDate">End Date</label>
-            <input type="date" id="endDate" formControlName="endDate" />
+            <label for="endDate">End Date:</label>
+            <input
+              type="date"
+              id="endDate"
+              formControlName="endDate"
+              class="form-input"
+              required
+            />
           </div>
           <div class="form-group">
-            <label for="message">Message</label>
-            <textarea id="message" formControlName="message" placeholder="Leave a message for the seller..."></textarea>
+            <label for="message">Message to Seller:</label>
+            <textarea
+              id="message"
+              formControlName="message"
+              class="form-textarea"
+              placeholder="Add a message..."
+            ></textarea>
           </div>
-          <button type="submit" class="btn btn-primary" [disabled]="bookingForm.invalid">Submit Request</button>
+          <div class="form-actions">
+            <button type="submit" [disabled]="bookingForm.invalid" class="btn btn-primary">Send Booking Request</button>
+            <button type="button" (click)="showBookingForm = false" class="btn btn-secondary">Cancel</button>
+          </div>
         </form>
+      </div>
+
+      <!-- Seller Info -->
+      <div class="seller-info" *ngIf="product.seller">
+        <p><strong>Seller:</strong> {{ product.seller.name }}, {{ product.seller.status }} from {{ product.seller.location }}</p>
+        <blockquote>{{ product.seller.comment }}</blockquote>
+      </div>
+
+      <!-- Collapsible Sections -->
+      <div class="accordion">
+        <div class="accordion-item">
+          <button (click)="toggleSection('description')">Product Description</button>
+          <div *ngIf="activeSection === 'description'">{{ product.description }}</div>
+        </div>
+        <div class="accordion-item">
+          <button (click)="toggleSection('shipping')">Shipping & Returns</button>
+          <div *ngIf="activeSection === 'shipping'">{{ product.shippingInfo }}</div>
+        </div>
+        <div class="accordion-item">
+          <button (click)="toggleSection('authenticity')">Authenticity Guarantee</button>
+          <div *ngIf="activeSection === 'authenticity'">{{ product.authenticityInfo }}</div>
+        </div>
       </div>
     </div>
   </div>
 
+  <!-- Reviews Section -->
   <div class="reviews-section">
-    <h2>Reviews ({{ reviews.length }})</h2>
-    <div class="rating-summary" *ngIf="reviews.length > 0">
-      <div class="average-rating">
-        <span class="stars">★{{ getAverageRating() }}</span>
-        <span class="count">Based on {{ reviews.length }} reviews</span>
-      </div>
-    </div>
-
-    <button *ngIf="isAuthenticated" (click)="showReviewForm = !showReviewForm" class="btn btn-secondary">
-      {{ showReviewForm ? 'Cancel' : 'Write a Review' }}
-    </button>
-
-    <div *ngIf="showReviewForm" class="review-form-container">
-      <h3>Write a Review</h3>
-      <form [formGroup]="reviewForm" (ngSubmit)="submitReview()">
-        <div class="form-group">
-          <label for="rating">Rating</label>
-          <select id="rating" formControlName="rating">
-            <option value="5">5 Stars - Excellent</option>
-            <option value="4">4 Stars - Good</option>
-            <option value="3">3 Stars - Average</option>
-            <option value="2">2 Stars - Poor</option>
-            <option value="1">1 Star - Terrible</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label for="comment">Comment</label>
-          <textarea id="comment" formControlName="comment" placeholder="Share your experience..."></textarea>
-        </div>
-        <button type="submit" class="btn btn-primary" [disabled]="reviewForm.invalid">Submit Review</button>
-      </form>
-    </div>
-
+    <h2>Community Reviews</h2>
     <div class="review-list">
       <div *ngFor="let review of reviews" class="review-item">
-        <div class="review-header">
-          <span class="stars">★{{ review.rating }}</span>
-          <span class="reviewer-id">Reviewer #{{ review.reviewerId }}</span>
-        </div>
-        <p class="comment">{{ review.comment }}</p>
+        <p class="reviewer"><strong>{{ review.reviewerName }}</strong> (Rented for {{ review.rentalDays }} days)</p>
+        <p class="comment">“{{ review.comment }}”</p>
       </div>
     </div>
   </div>

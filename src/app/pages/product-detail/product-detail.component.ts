@@ -27,6 +27,9 @@ export class ProductDetailComponent implements OnInit {
   showReviewForm = false;
   isAuthenticated = false;
 
+  // Accordion state
+  activeSection: string | null = null;
+
   constructor(
     private route: ActivatedRoute,
     private productService: ProductService,
@@ -59,7 +62,10 @@ export class ProductDetailComponent implements OnInit {
   loadProduct(id: number): void {
     this.productService.getProduct(id).subscribe({
       next: (product) => {
-        this.product = product;
+        this.product = {
+          ...product,
+          rentalDuration: this.calculateRentalDuration(product.rentalStart || '', product.rentalEnd || '')
+        };
         this.loadReviews(id);
         this.loading = false;
       },
@@ -73,7 +79,12 @@ export class ProductDetailComponent implements OnInit {
   loadReviews(productId: number): void {
     this.reviewService.getReviewsForProduct(productId).subscribe({
       next: (reviews) => {
-        this.reviews = reviews;
+        // Map reviews to new format (with rentalDays if available)
+        this.reviews = reviews.map(r => ({
+          ...r,
+          reviewerName: r.reviewerName || `Reviewer #${r.reviewerId}`,
+          rentalDays: r.rentalDays || null
+        }));
       },
       error: (error) => {
         console.error('Error loading reviews:', error);
@@ -82,18 +93,24 @@ export class ProductDetailComponent implements OnInit {
   }
 
   previousImage(): void {
-    if (this.product?.images && this.product.images.length > 0) {
+    if (this.product?.images?.length) {
       this.currentImageIndex = (this.currentImageIndex - 1 + this.product.images.length) % this.product.images.length;
     }
   }
 
   nextImage(): void {
-    if (this.product?.images && this.product.images.length > 0) {
+    if (this.product?.images?.length) {
       this.currentImageIndex = (this.currentImageIndex + 1) % this.product.images.length;
     }
   }
 
   submitBooking(): void {
+    if (!this.isAuthenticated) {
+      alert('Please login to rent this product');
+      this.router.navigate(['/login']);
+      return;
+    }
+
     if (this.bookingForm.invalid || !this.product) return;
 
     this.bookingService.createBooking({
@@ -111,6 +128,25 @@ export class ProductDetailComponent implements OnInit {
         console.error('Error creating booking:', error);
       }
     });
+  }
+
+  handleBuyClick(): void {
+    if (!this.isAuthenticated) {
+      alert('Please login to purchase this product');
+      this.router.navigate(['/login']);
+      return;
+    }
+    // TODO: Implement purchase flow
+    alert('Purchase flow to be implemented');
+  }
+
+  handleRentClick(): void {
+    if (!this.isAuthenticated) {
+      alert('Please login to rent this product');
+      this.router.navigate(['/login']);
+      return;
+    }
+    this.showBookingForm = !this.showBookingForm;
   }
 
   submitReview(): void {
@@ -143,5 +179,19 @@ export class ProductDetailComponent implements OnInit {
     if (this.reviews.length === 0) return 0;
     const sum = this.reviews.reduce((acc, review) => acc + review.rating, 0);
     return Math.round((sum / this.reviews.length) * 10) / 10;
+  }
+
+  // Accordion toggle
+  toggleSection(section: string): void {
+    this.activeSection = this.activeSection === section ? null : section;
+  }
+
+  // Rental duration calculation
+  private calculateRentalDuration(start: string, end: string): number {
+    if (!start || !end) return 0;
+    const startDate = new Date(start);
+    const endDate = new Date(end);
+    const diff = endDate.getTime() - startDate.getTime();
+    return diff > 0 ? Math.ceil(diff / (1000 * 60 * 60 * 24)) : 0;
   }
 }

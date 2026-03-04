@@ -1,131 +1,123 @@
-<div class="seller-dashboard-container">
-  <h1>Seller Dashboard</h1>
-
-  <div class="tabs">
-    <button [class.active]="activeTab === 'products'" (click)="activeTab = 'products'" class="tab-btn">
-      My Products ({{ products.length }})
-    </button>
-    <button [class.active]="activeTab === 'bookings'" (click)="activeTab = 'bookings'" class="tab-btn">
-      Bookings
-    </button>
-  </div>
-
-  <div *ngIf="activeTab === 'products'" class="products-section">
-    <div class="section-header">
-      <h2>My Products</h2>
-      <button (click)="showProductForm = !showProductForm" class="btn btn-primary">
-        {{ showProductForm ? 'Cancel' : '+ Add Product' }}
-      </button>
-    </div>
-
-    <div *ngIf="showProductForm" class="product-form-container">
-      <h3>Create New Product</h3>
-      <form [formGroup]="productForm" (ngSubmit)="createProduct()">
-        <div class="form-row">
-          <div class="form-group">
-            <label for="title">Title</label>
-            <input type="text" id="title" formControlName="title" />
-          </div>
-          <div class="form-group">
-            <label for="brand">Brand</label>
-            <input type="text" id="brand" formControlName="brand" />
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label for="description">Description</label>
-          <textarea id="description" formControlName="description" rows="4"></textarea>
-        </div>
-
-        <div class="form-row">
-          <div class="form-group">
-            <label for="size">Size</label>
-            <input type="text" id="size" formControlName="size" />
-          </div>
-          <div class="form-group">
-            <label for="condition">Condition</label>
-            <select id="condition" formControlName="condition">
-              <option value="">Select Condition</option>
-              <option value="New">New</option>
-              <option value="Like New">Like New</option>
-              <option value="Good">Good</option>
-              <option value="Fair">Fair</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="form-row">
-          <div class="form-group">
-            <label for="salePrice">Sale Price ($)</label>
-            <input type="number" id="salePrice" formControlName="salePrice" />
-          </div>
-          <div class="form-group">
-            <label for="rentPricePerDay">Rent Price/Day ($)</label>
-            <input type="number" id="rentPricePerDay" formControlName="rentPricePerDay" />
-          </div>
-        </div>
-
-        <div class="form-row">
-          <div class="form-group checkbox">
-            <input type="checkbox" id="isForSale" formControlName="isForSale" />
-            <label for="isForSale">For Sale</label>
-          </div>
-          <div class="form-group checkbox">
-            <input type="checkbox" id="isForRent" formControlName="isForRent" />
-            <label for="isForRent">For Rent</label>
-          </div>
-          <div class="form-group">
-            <label for="quantity">Quantity</label>
-            <input type="number" id="quantity" formControlName="quantity" />
-          </div>
-        </div>
-
-        <button type="submit" class="btn btn-primary" [disabled]="productForm.invalid">Create Product</button>
-      </form>
-    </div>
-
-    <div *ngIf="!loading; else loadingTemplate" class="products-grid">
-      <div *ngFor="let product of products" class="product-item">
-        <div class="product-image" *ngIf="product.images && product.images[0]">
-          <img [src]="product.images[0]" alt="Product" />
-        </div>
-        <div class="product-info">
-          <h3>{{ product.title }}</h3>
-          <p class="brand" *ngIf="product.brand">{{ product.brand }}</p>
-          <div class="pricing">
-            <span *ngIf="product.isForSale && product.salePrice" class="price">${{ product.salePrice }}</span>
-            <span *ngIf="product.isForRent && product.rentPricePerDay" class="price">${{ product.rentPricePerDay }}/day</span>
-          </div>
-          <div class="actions">
-            <button class="btn btn-secondary">Edit</button>
-            <button (click)="deleteProduct(product.id)" class="btn btn-danger">Delete</button>
-          </div>
-        </div>
+<div class="dashboard-layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo">
+      <img src="assets/logo.png" alt="Closetly">
+      <div>
+        <h2>Closetly</h2>
+        <span>Premium Fashion</span>
       </div>
     </div>
 
-    <ng-template #loadingTemplate>
-      <div class="loading">Loading products...</div>
-    </ng-template>
-  </div>
+    <nav class="nav-links">
+      <a class="nav-item active"><i class="icon-dashboard"></i> Dashboard</a>
+      <a class="nav-item"><i class="icon-profile"></i> Profile</a>
+      <a class="nav-item" (click)="activeTab = 'products'" [class.active]="activeTab === 'products'">
+        <i class="icon-products"></i> My Products
+      </a>
+      <a class="nav-item"><i class="icon-messages"></i> Messages</a>
+      <a class="nav-item" (click)="activeTab = 'bookings'" [class.active]="activeTab === 'bookings'">
+        <i class="icon-reviews"></i> Reviews
+      </a>
+    </nav>
 
-  <div *ngIf="activeTab === 'bookings'" class="bookings-section">
-    <h2>Booking Requests</h2>
-    <div class="bookings-list">
-      <div class="booking-item" *ngFor="let booking of bookings">
-        <div class="booking-info">
-          <p class="dates">{{ booking.startDate }} to {{ booking.endDate }}</p>
-          <p class="status" [class]="booking.status.toLowerCase()">{{ booking.status }}</p>
-        </div>
-        <div class="booking-actions">
-          <button *ngIf="booking.status === 'PENDING'" (click)="approveBooking(booking.id)" class="btn btn-primary">
-            Approve
-          </button>
-          <button *ngIf="booking.status === 'PENDING'" (click)="rejectBooking(booking.id)" class="btn btn-danger">
-            Reject
-          </button>
+    <div class="sidebar-footer">
+      <div class="user-profile">
+        <div class="avatar">C</div>
+        <div class="user-info">
+          <p class="name">Alex Rivera</p>
+          <p class="email">alexexample.com</p>
         </div>
       </div>
     </div>
-  </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-wrapper">
+    <header class="top-header">
+      <h1>User Dashboard</h1>
+      <div class="header-actions">
+        <button class="icon-btn"><i class="icon-bell"></i></button>
+        <button class="btn-primary" (click)="showProductForm = !showProductForm">List New Item</button>
+      </div>
+    </header>
+
+    <section class="stats-grid">
+      <div class="stat-card">
+        <label>ACTIVE RENTALS</label>
+        <h3>04</h3>
+      </div>
+      <div class="stat-card">
+        <label>TOTAL EARNINGS</label>
+        <h3>$1,240</h3>
+      </div>
+      <div class="stat-card">
+        <label>CLOSET VALUE</label>
+        <h3>$4.8k</h3>
+      </div>
+    </section>
+
+    <!-- Products/Bookings Section -->
+    <section class="content-card">
+      <div class="card-header">
+        <h2>My Bookings</h2>
+        <div class="pill-tabs">
+          <button [class.active]="activeTab === 'bookings'" (click)="activeTab = 'bookings'">Active</button>
+          <button [class.active]="activeTab === 'products'" (click)="activeTab = 'products'">History</button>
+        </div>
+      </div>
+
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>ITEM</th>
+            <th>DATE</th>
+            <th>STATUS</th>
+            <th>ACTION</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- Example Row for Bookings -->
+          <tr *ngFor="let booking of bookings">
+            <td class="item-cell">
+              <div class="item-img"></div>
+              <span>Vintage Chanel Bag</span>
+            </td>
+            <td>{{ booking.startDate }} - {{ booking.endDate }}</td>
+            <td><span class="badge" [ngClass]="booking.status.toLowerCase()">{{ booking.status }}</span></td>
+            <td><button class="text-link">View Details</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <!-- RIGHT SIDEBAR (Notifications & Ads) -->
+  <aside class="activity-sidebar">
+    <div class="notifications-section">
+      <div class="section-title">
+        <h3>Notifications</h3>
+        <button class="clear-btn">Clear All</button>
+      </div>
+
+      <div class="notification-list">
+        <div class="notif-item">
+          <div class="notif-icon check"></div>
+          <div class="notif-body">
+            <p><strong>Booking Approved</strong></p>
+            <p>Your request for 'Gucci Silk Dress' was approved</p>
+            <span class="time">2 HOURS AGO</span>
+          </div>
+        </div>
+        <!-- Add more notif-items as per image -->
+      </div>
+      <button class="view-all">View All Activity</button>
+    </div>
+
+    <div class="promo-card">
+      <h3>Share your closet & earn.</h3>
+      <p>Get up to $50 credit for every friend you refer.</p>
+      <button class="btn-white">Refer a Friend</button>
+    </div>
+  </aside>
 </div>

@@ -1,3 +1,11 @@
+export interface Seller {
+  id: number;
+  name: string;
+  status: string;
+  location: string;
+  comment?: string;
+}
+
 export interface Product {
   id: number;
   title: string;
@@ -12,6 +20,12 @@ export interface Product {
   quantity: number;
   sellerId: number;
   images?: string[];
+  rentalStart?: string;
+  rentalEnd?: string;
+  rentalDuration?: number;
+  seller?: Seller;
+  shippingInfo?: string;
+  authenticityInfo?: string;
   status?: 'ACTIVE' | 'INACTIVE' | 'BLOCKED';
   deleted?: boolean;
   createdAt?: string;
