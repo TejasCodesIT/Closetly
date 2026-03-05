@@ -1,0 +1,116 @@
+<div class="product-detail-container" *ngIf="!loading; else loadingTemplate">
+  <div class="product-content" *ngIf="product">
+    <!-- Product Gallery -->
+    <div class="product-gallery">
+      <div class="main-image" *ngIf="product.images && product.images[currentImageIndex]">
+        <img [src]="product.images[currentImageIndex]" alt="Product image" />
+      </div>
+      <div class="image-thumbnails" *ngIf="product.images && product.images.length > 1">
+        <img *ngFor="let img of product.images; let i = index"
+             [src]="img"
+             (click)="currentImageIndex = i"
+             [class.active]="i === currentImageIndex"
+             alt="Thumbnail" />
+      </div>
+    </div>
+
+    <!-- Product Info -->
+    <div class="product-info">
+      <h1 class="title">{{ product.title }}</h1>
+      <p class="condition">{{ product.condition }}</p>
+
+      <!-- Rental Period -->
+      <div class="rental-period" *ngIf="product.rentalStart && product.rentalEnd">
+        <p><strong>Rental Period:</strong> {{ product.rentalStart }} - {{ product.rentalEnd }}</p>
+        <p><strong>Duration:</strong> {{ product.rentalDuration }} Days</p>
+      </div>
+
+      <!-- Pricing -->
+      <div class="pricing">
+        <div *ngIf="product.isForRent && product.rentPricePerDay" class="rent-option">
+          <button (click)="handleRentClick()" class="btn btn-secondary">Rent Now - ${{ product.rentPricePerDay }}/day</button>
+        </div>
+        <div *ngIf="product.isForSale && product.salePrice" class="buy-option">
+          <button (click)="handleBuyClick()" class="btn btn-primary">Buy Now - ${{ product.salePrice }}</button>
+        </div>
+      </div>
+
+      <!-- Booking Form -->
+      <div *ngIf="showBookingForm && isAuthenticated" class="booking-form-section">
+        <h3>Rent This Product</h3>
+        <form [formGroup]="bookingForm" (ngSubmit)="submitBooking()" class="booking-form">
+          <div class="form-group">
+            <label for="startDate">Start Date:</label>
+            <input
+              type="date"
+              id="startDate"
+              formControlName="startDate"
+              class="form-input"
+              required
+            />
+          </div>
+          <div class="form-group">
+            <label for="endDate">End Date:</label>
+            <input
+              type="date"
+              id="endDate"
+              formControlName="endDate"
+              class="form-input"
+              required
+            />
+          </div>
+          <div class="form-group">
+            <label for="message">Message to Seller:</label>
+            <textarea
+              id="message"
+              formControlName="message"
+              class="form-textarea"
+              placeholder="Add a message..."
+            ></textarea>
+          </div>
+          <div class="form-actions">
+            <button type="submit" [disabled]="bookingForm.invalid" class="btn btn-primary">Send Booking Request</button>
+            <button type="button" (click)="showBookingForm = false" class="btn btn-secondary">Cancel</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Seller Info -->
+      <div class="seller-info" *ngIf="product.seller">
+        <p><strong>Seller:</strong> {{ product.seller.name }}, {{ product.seller.status }} from {{ product.seller.location }}</p>
+        <blockquote>{{ product.seller.comment }}</blockquote>
+      </div>
+
+      <!-- Collapsible Sections -->
+      <div class="accordion">
+        <div class="accordion-item">
+          <button (click)="toggleSection('description')">Product Description</button>
+          <div *ngIf="activeSection === 'description'">{{ product.description }}</div>
+        </div>
+        <div class="accordion-item">
+          <button (click)="toggleSection('shipping')">Shipping & Returns</button>
+          <div *ngIf="activeSection === 'shipping'">{{ product.shippingInfo }}</div>
+        </div>
+        <div class="accordion-item">
+          <button (click)="toggleSection('authenticity')">Authenticity Guarantee</button>
+          <div *ngIf="activeSection === 'authenticity'">{{ product.authenticityInfo }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reviews Section -->
+  <div class="reviews-section">
+    <h2>Community Reviews</h2>
+    <div class="review-list">
+      <div *ngFor="let review of reviews" class="review-item">
+        <p class="reviewer"><strong>{{ review.reviewerName }}</strong> (Rented for {{ review.rentalDays }} days)</p>
+        <p class="comment">“{{ review.comment }}”</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<ng-template #loadingTemplate>
+  <div class="loading">Loading product...</div>
+</ng-template>

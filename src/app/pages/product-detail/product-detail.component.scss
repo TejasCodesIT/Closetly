@@ -1,0 +1,360 @@
+.product-detail-container {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  padding: 40px 20px;
+  max-width: 1400px;
+  margin: 0 auto;
+
+  .product-content {
+    display: flex;
+    gap: 3rem;
+    background: #fff;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+
+    .product-gallery {
+      flex: 1;
+      min-width: 0;
+
+      .main-image {
+        background: #f5f5f5;
+        border-radius: 10px;
+        overflow: hidden;
+        margin-bottom: 20px;
+
+        img {
+          width: 100%;
+          height: auto;
+          display: block;
+          object-fit: cover;
+        }
+      }
+
+      .image-thumbnails {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+
+        img {
+          width: 80px;
+          height: 80px;
+          border-radius: 8px;
+          cursor: pointer;
+          border: 2px solid transparent;
+          transition: all 0.3s ease;
+          object-fit: cover;
+
+          &:hover {
+            border-color: #667eea;
+          }
+
+          &.active {
+            border-color: #667eea;
+            box-shadow: 0 0 0 1px #667eea;
+          }
+        }
+      }
+    }
+
+    .product-info {
+      flex: 1;
+
+      .title {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #1a1a1a;
+        margin-bottom: 8px;
+        line-height: 1.2;
+      }
+
+      .condition {
+        display: inline-block;
+        color: #667eea;
+        font-weight: 600;
+        margin-bottom: 20px;
+        font-size: 0.95rem;
+      }
+
+      .rental-period {
+        background: #f0f4ff;
+        padding: 15px;
+        border-left: 4px solid #667eea;
+        margin-bottom: 20px;
+        border-radius: 4px;
+
+        p {
+          margin: 8px 0;
+          color: #333;
+
+          &:first-child {
+            margin-top: 0;
+          }
+        }
+      }
+
+      .pricing {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin: 30px 0;
+
+        > div {
+          flex: 1;
+        }
+
+        .btn {
+          width: 100%;
+          padding: 14px 20px;
+          border-radius: 8px;
+          font-weight: 600;
+          font-size: 1rem;
+          border: none;
+          cursor: pointer;
+          transition: all 0.3s ease;
+          text-align: center;
+        }
+
+        .btn-primary {
+          background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+          color: #fff;
+
+          &:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(102, 126, 234, 0.4);
+          }
+        }
+
+        .btn-secondary {
+          background: #fff;
+          color: #667eea;
+          border: 2px solid #667eea;
+
+          &:hover {
+            background: #f5f7ff;
+            transform: translateY(-2px);
+          }
+        }
+      }
+
+      .seller-info {
+        background: #fafafa;
+        padding: 20px;
+        border-radius: 8px;
+        margin: 30px 0;
+
+        p {
+          margin: 0 0 12px 0;
+          color: #333;
+          font-weight: 500;
+        }
+
+        blockquote {
+          font-style: italic;
+          color: #666;
+          margin: 12px 0 0 0;
+          padding-left: 12px;
+          border-left: 3px solid #ddd;
+        }
+      }
+
+      .accordion {
+        margin-top: 30px;
+        border-top: 1px solid #eee;
+
+        .accordion-item {
+          border-bottom: 1px solid #eee;
+
+          button {
+            width: 100%;
+            background: none;
+            border: none;
+            padding: 18px 0;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: left;
+            font-size: 1rem;
+            color: #1a1a1a;
+            transition: color 0.3s ease;
+
+            &:hover {
+              color: #667eea;
+            }
+          }
+
+          div {
+            padding: 0 0 20px 0;
+            color: #555;
+            line-height: 1.6;
+            font-size: 0.95rem;
+          }
+        }
+      }
+
+      .booking-form-section {
+        margin-top: 30px;
+        padding: 25px;
+        background: #f5f7ff;
+        border-radius: 10px;
+        border-left: 4px solid #667eea;
+
+        h3 {
+          margin: 0 0 20px 0;
+          font-size: 1.2rem;
+          color: #1a1a1a;
+        }
+
+        .booking-form {
+          display: flex;
+          flex-direction: column;
+          gap: 16px;
+
+          .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+
+            label {
+              font-weight: 600;
+              color: #333;
+              font-size: 0.95rem;
+            }
+
+            .form-input,
+            .form-textarea {
+              padding: 12px 14px;
+              border: 1px solid #ddd;
+              border-radius: 6px;
+              font-family: inherit;
+              font-size: 0.95rem;
+              color: #333;
+              transition: all 0.3s ease;
+
+              &:focus {
+                outline: none;
+                border-color: #667eea;
+                box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+              }
+            }
+
+            .form-textarea {
+              resize: vertical;
+              min-height: 100px;
+            }
+          }
+
+          .form-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 10px;
+
+            .btn {
+              flex: 1;
+              padding: 12px 20px;
+              border-radius: 6px;
+              font-weight: 600;
+              border: none;
+              cursor: pointer;
+              transition: all 0.3s ease;
+              font-size: 0.95rem;
+
+              &:disabled {
+                opacity: 0.5;
+                cursor: not-allowed;
+              }
+            }
+
+            .btn-primary {
+              background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+              color: #fff;
+
+              &:hover:not(:disabled) {
+                transform: translateY(-2px);
+                box-shadow: 0 8px 16px rgba(102, 126, 234, 0.4);
+              }
+            }
+
+            .btn-secondary {
+              background: #fff;
+              color: #667eea;
+              border: 2px solid #667eea;
+
+              &:hover {
+                background: #f5f5f5;
+                transform: translateY(-2px);
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  .reviews-section {
+    background: #fff;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+
+    h2 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 25px;
+      color: #1a1a1a;
+    }
+
+    .review-list {
+      .review-item {
+        padding: 20px;
+        border: 1px solid #eee;
+        border-radius: 8px;
+        margin-bottom: 15px;
+        background: #fafafa;
+        transition: all 0.3s ease;
+
+        &:hover {
+          border-color: #667eea;
+          background: #f5f7ff;
+        }
+
+        .reviewer {
+          font-weight: 600;
+          color: #1a1a1a;
+          margin-bottom: 8px;
+          display: block;
+        }
+
+        .comment {
+          font-style: italic;
+          color: #555;
+          line-height: 1.6;
+        }
+      }
+    }
+  }
+
+  .loading {
+    text-align: center;
+    padding: 60px 20px;
+    font-size: 1.1rem;
+    color: #666;
+  }
+}
+
+@media (max-width: 768px) {
+  .product-detail-container {
+    padding: 20px;
+    gap: 1.5rem;
+
+    .product-content {
+      flex-direction: column;
+      gap: 2rem;
+      padding: 20px;
+    }
+
+    .reviews-section {
+      padding: 20px;
+    }
+  }
+}
