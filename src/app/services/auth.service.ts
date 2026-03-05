@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, BehaviorSubject } from 'rxjs';
-import { tap } from 'rxjs/operators';
+import { BehaviorSubject, Observable, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { AuthResponse, LoginRequest, RegisterRequest, User } from '../models/auth.model';
 
@@ -29,6 +28,14 @@ export class AuthService {
       );
   }
 
+  loadCurrentUser() {
+    this.http.get<User>(`${this.apiUrl}/me`)
+      .subscribe(user => {
+        localStorage.setItem('currentUser', JSON.stringify(user));
+        this.currentUserSubject.next(user);
+      });
+  }
+
   logout(): void {
     localStorage.removeItem('accessToken');
     localStorage.removeItem('currentUser');
@@ -47,10 +54,12 @@ export class AuthService {
         id: payload.sub || payload.user_id || 1,
         email: payload.email || '',
         fullName: payload.full_name || payload.name || '',
-        roles: payload.roles || [{ id: 1, name: 'USER' }],
+        roles: payload.roles || ['USER'],
+
         enabled: true,
         deleted: false
       };
+
       localStorage.setItem('currentUser', JSON.stringify(user));
       this.currentUserSubject.next(user);
     } catch (e) {

@@ -14,6 +14,7 @@ import { User } from '../../models/auth.model';
 export class HeaderComponent {
   isAuthenticated = false;
   currentUser: User | null = null;
+  isAdmin = false;
   showMenu = false;
 
   constructor(
@@ -23,6 +24,8 @@ export class HeaderComponent {
     this.authService.currentUser$.subscribe(user => {
       this.currentUser = user;
       this.isAuthenticated = !!user;
+      this.isAdmin = user ? user.roles?.includes('ADMIN') || false : false;
+      console.log(this.currentUser);
     });
   }
 

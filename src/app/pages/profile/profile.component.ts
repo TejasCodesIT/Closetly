@@ -39,6 +39,8 @@ export class ProfileComponent implements OnInit {
         longitude: this.currentUser.longitude
       });
     }
+    console.log(this.currentUser);
+    const token = localStorage.getItem('token');
     this.loading = false;
   }
 

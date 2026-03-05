@@ -31,6 +31,10 @@
     </div>
   </div>
 
+  <div *ngIf="loginError" class="error-text login-error">
+    {{ loginError }}
+  </div>
+
   <button type="submit" [disabled]="loading" class="btn-submit">
     {{ loading ? 'Logging in...' : 'Login' }}
   </button>

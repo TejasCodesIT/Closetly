@@ -44,6 +44,19 @@
         &:hover {
           color: #667eea;
         }
+
+        &.admin-link {
+          background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+          background-clip: text;
+          font-weight: 600;
+          position: relative;
+
+          &:hover {
+            opacity: 0.8;
+          }
+        }
       }
     }
 

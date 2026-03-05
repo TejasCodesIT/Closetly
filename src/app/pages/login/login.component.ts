@@ -16,6 +16,7 @@ export class LoginComponent {
   loginForm: FormGroup;
   loading = false;
   submitted = false;
+  loginError = '';
 
   constructor(
     private formBuilder: FormBuilder,
@@ -32,6 +33,7 @@ export class LoginComponent {
 
   onSubmit() {
     this.submitted = true;
+    this.loginError = '';
 
     if (this.loginForm.invalid) {
       return;
@@ -39,7 +41,7 @@ export class LoginComponent {
 
     this.loading = true;
     const loginRequest: LoginRequest = this.loginForm.value;
-    
+
     this.authService.login(loginRequest).subscribe({
       next: () => {
         this.router.navigate(['/products']);
@@ -47,6 +49,11 @@ export class LoginComponent {
       error: (error) => {
         console.error('Login failed:', error);
         this.loading = false;
+        if (error.status === 401) {
+          this.loginError = 'Invalid email or password';
+        } else {
+          this.loginError = 'Login failed. Please try again.';
+        }
       }
     });
   }

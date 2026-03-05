@@ -4,16 +4,11 @@ export interface User {
   fullName: string;
   latitude?: number;
   longitude?: number;
-  roles: Role[];
+  roles: string[];
   enabled: boolean;
   deleted: boolean;
   createdAt?: string;
   updatedAt?: string;
-}
-
-export interface Role {
-  id: number;
-  name: 'USER' | 'ADMIN';
 }
 
 export interface AuthResponse {
