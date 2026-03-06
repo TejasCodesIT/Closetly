@@ -1,0 +1,648 @@
+// ============================================================================
+// DESIGN TOKENS - Comprehensive Design System
+// ============================================================================
+
+// ============================================================================
+// COLORS
+// ============================================================================
+
+// Primary Brand Colors
+$color-primary: #6d28d9; // Deep Purple
+$color-primary-light: #a78bfa;
+$color-primary-dark: #5b21b6;
+
+// Secondary Brand Colors
+$color-secondary: #ec4899; // Pink/Magenta
+$color-secondary-light: #f472b6;
+$color-secondary-dark: #be185d;
+
+// Neutral Colors - Grays
+$color-white: #ffffff;
+$color-black: #000000;
+$color-gray-50: #f9fafb;
+$color-gray-100: #f3f4f6;
+$color-gray-200: #e5e7eb;
+$color-gray-300: #d1d5db;
+$color-gray-400: #9ca3af;
+$color-gray-500: #6b7280;
+$color-gray-600: #4b5563;
+$color-gray-700: #374151;
+$color-gray-800: #1f2937;
+$color-gray-900: #111827;
+
+// Semantic Colors
+$color-success: #10b981; // Green
+$color-success-light: #d1fae5;
+$color-warning: #f59e0b; // Amber
+$color-warning-light: #fef3c7;
+$color-error: #ef4444; // Red
+$color-error-light: #fee2e2;
+$color-info: #3b82f6; // Blue
+$color-info-light: #dbeafe;
+
+// Backgrounds & Surfaces
+$color-bg-light: #ffffff;
+$color-bg-dark: #0f172a;
+$color-surface-light: #f9fafb;
+$color-surface-dark: #1e293b;
+$color-surface-glass: rgba(255, 255, 255, 0.08);
+
+// Text Colors
+$color-text-primary: #111827;
+$color-text-secondary: #6b7280;
+$color-text-light: #9ca3af;
+$color-text-inverse: #ffffff;
+
+// ============================================================================
+// TYPOGRAPHY
+// ============================================================================
+
+// Font Families
+$font-family-base: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+$font-family-display: 'Poppins', 'Playfair Display', serif;
+$font-family-mono: 'Monaco', 'Courier New', monospace;
+
+// Font Sizes
+$font-size-xs: 0.75rem; // 12px
+$font-size-sm: 0.875rem; // 14px
+$font-size-base: 1rem; // 16px
+$font-size-lg: 1.125rem; // 18px
+$font-size-xl: 1.25rem; // 20px
+$font-size-2xl: 1.5rem; // 24px
+$font-size-3xl: 1.875rem; // 30px
+$font-size-4xl: 2.25rem; // 36px
+$font-size-5xl: 3rem; // 48px
+$font-size-6xl: 3.75rem; // 60px
+
+// Font Weights
+$font-weight-light: 300;
+$font-weight-normal: 400;
+$font-weight-medium: 500;
+$font-weight-semibold: 600;
+$font-weight-bold: 700;
+$font-weight-extrabold: 800;
+
+// Line Heights
+$line-height-tight: 1.2;
+$line-height-normal: 1.5;
+$line-height-relaxed: 1.75;
+$line-height-loose: 2;
+
+// Letter Spacing
+$letter-spacing-tight: -0.02em;
+$letter-spacing-normal: 0em;
+$letter-spacing-wide: 0.02em;
+$letter-spacing-wider: 0.05em;
+
+// ============================================================================
+// SPACING
+// ============================================================================
+
+$spacing-0: 0;
+$spacing-1: 0.25rem; // 4px
+$spacing-2: 0.5rem; // 8px
+$spacing-3: 0.75rem; // 12px
+$spacing-4: 1rem; // 16px
+$spacing-5: 1.25rem; // 20px
+$spacing-6: 1.5rem; // 24px
+$spacing-8: 2rem; // 32px
+$spacing-10: 2.5rem; // 40px
+$spacing-12: 3rem; // 48px
+$spacing-16: 4rem; // 64px
+$spacing-20: 5rem; // 80px
+$spacing-24: 6rem; // 96px
+$spacing-32: 8rem; // 128px
+
+// ============================================================================
+// BORDER RADIUS
+// ============================================================================
+
+$radius-none: 0;
+$radius-sm: 0.375rem; // 6px
+$radius-base: 0.5rem; // 8px
+$radius-md: 0.75rem; // 12px
+$radius-lg: 1rem; // 16px
+$radius-xl: 1.5rem; // 24px
+$radius-2xl: 2rem; // 32px
+$radius-full: 9999px;
+
+// Aliases for backward compatibility
+$border-radius-none: $radius-none;
+$border-radius-sm: $radius-sm;
+$border-radius-base: $radius-base;
+$border-radius-md: $radius-md;
+$border-radius-lg: $radius-lg;
+$border-radius-xl: $radius-xl;
+$border-radius-2xl: $radius-2xl;
+$border-radius-full: $radius-full;
+
+// ============================================================================
+// SHADOWS
+// ============================================================================
+
+$shadow-none: none;
+$shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+$shadow-base: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+$shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+$shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+$shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+$shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+
+// Glassmorphism Shadow
+$shadow-glass: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+
+// Color Shadows
+$shadow-primary: 0 10px 40px -15px rgba(109, 40, 217, 0.3);
+$shadow-secondary: 0 10px 40px -15px rgba(236, 72, 153, 0.3);
+
+// Glow Effects
+$shadow-glow-primary: 0 0 20px rgba(109, 40, 217, 0.4);
+$shadow-glow-secondary: 0 0 20px rgba(236, 72, 153, 0.4);
+
+// ============================================================================
+// TRANSITIONS & ANIMATIONS
+// ============================================================================
+
+// Timing Functions
+$ease-linear: linear;
+$ease-in: cubic-bezier(0.4, 0, 1, 1);
+$ease-out: cubic-bezier(0, 0, 0.2, 1);
+$ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+$ease-bounce: cubic-bezier(0.68, -0.55, 0.265, 1.55);
+
+// Transition Durations
+$transition-duration-fast: 150ms;
+$transition-duration-base: 250ms;
+$transition-duration-slow: 350ms;
+$transition-duration-slower: 500ms;
+
+// Aliases for backward compatibility / common usage
+$transition-fast: $transition-duration-fast;
+$transition-base: $transition-duration-base;
+$transition-slow: $transition-duration-slow;
+$transition-slower: $transition-duration-slower;
+
+// Standard Transitions
+$transition-color: color $transition-duration-base $ease-in-out;
+$transition-background: background-color $transition-duration-base $ease-in-out;
+$transition-transform: transform $transition-duration-base $ease-in-out;
+$transition-shadow: box-shadow $transition-duration-base $ease-in-out;
+$transition-all: all $transition-duration-base $ease-in-out;
+
+// ============================================================================
+// BREAKPOINTS
+// ============================================================================
+
+$breakpoint-xs: 320px;
+$breakpoint-sm: 640px;
+$breakpoint-md: 768px;
+$breakpoint-lg: 1024px;
+$breakpoint-xl: 1280px;
+$breakpoint-2xl: 1536px;
+
+// ============================================================================
+// Z-INDEX
+// ============================================================================
+
+$z-index-dropdown: 1000;
+$z-index-sticky: 1020;
+$z-index-fixed: 1030;
+$z-index-modal-backdrop: 1040;
+$z-index-modal: 1050;
+$z-index-popover: 1060;
+$z-index-tooltip: 1070;
+
+// ============================================================================
+// MIXINS - REUSABLE PATTERNS
+// ============================================================================
+
+// Glassmorphism Effect
+@mixin glass($opacity: 0.08, $blur: 40px) {
+  background: rgba(255, 255, 255, $opacity);
+  backdrop-filter: blur($blur);
+  -webkit-backdrop-filter: blur($blur);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+// Flex Utilities
+@mixin flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@mixin flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+@mixin flex-start {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+
+@mixin flex-column {
+  display: flex;
+  flex-direction: column;
+}
+
+@mixin flex-column-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+// Grid Utilities
+@mixin grid($columns: 1, $gap: $spacing-4) {
+  display: grid;
+  grid-template-columns: repeat($columns, 1fr);
+  gap: $gap;
+}
+
+@mixin grid-auto($min-width: 280px, $gap: $spacing-4) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax($min-width, 1fr));
+  gap: $gap;
+}
+
+@mixin grid-auto-dense($min-width: 280px, $gap: $spacing-4) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax($min-width, 1fr));
+  grid-auto-flow: dense;
+  gap: $gap;
+}
+
+// Transitions
+@mixin transition($property: all, $duration: $transition-duration-base, $timing: $ease-in-out) {
+  transition: $property $duration $timing;
+}
+
+@mixin transition-multiple($properties...) {
+  $transition-list: ();
+  @each $property in $properties {
+    $transition-list: append($transition-list, $property $transition-duration-base $ease-in-out, comma);
+  }
+  transition: $transition-list;
+}
+
+// State Styles
+@mixin hover-state {
+  &:hover {
+    @content;
+  }
+}
+
+@mixin focus-state {
+  &:focus,
+  &:focus-visible {
+    outline: none;
+    @content;
+  }
+}
+
+@mixin active-state {
+  &:active {
+    @content;
+  }
+}
+
+@mixin disabled-state {
+  &:disabled,
+  &.disabled {
+    @content;
+  }
+}
+
+@mixin interactive-states {
+  @include hover-state {
+    opacity: 0.8;
+  }
+  @include focus-state {
+    box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.1);
+  }
+  @include active-state {
+    transform: scale(0.98);
+  }
+}
+
+// Text Utilities
+@mixin text-truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@mixin text-multiline-truncate($lines: 2) {
+  display: -webkit-box;
+  -webkit-line-clamp: $lines;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@mixin text-center {
+  text-align: center;
+}
+
+// Aspect Ratio
+@mixin aspect-ratio($width, $height) {
+  aspect-ratio: $width / $height;
+
+  @supports not (aspect-ratio: 1/1) {
+    position: relative;
+    padding-bottom: percentage($height / $width);
+
+    > * {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+    }
+  }
+}
+
+// Scroll Behavior
+@mixin smooth-scroll {
+  scroll-behavior: smooth;
+}
+
+@mixin hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+// Animations
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideInUp {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-1rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-1rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(1rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -1000px 0;
+  }
+  100% {
+    background-position: 1000px 0;
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@mixin animation($name, $duration: $transition-duration-base, $timing: $ease-in-out, $delay: 0s, $iteration: 1, $fill: forwards) {
+  animation: $name $duration $timing $delay $iteration $fill;
+}
+
+// Responsive Utilities
+@mixin respond-to($breakpoint) {
+  @if $breakpoint == 'xs' {
+    @media (min-width: $breakpoint-xs) {
+      @content;
+    }
+  } @else if $breakpoint == 'sm' {
+    @media (min-width: $breakpoint-sm) {
+      @content;
+    }
+  } @else if $breakpoint == 'md' {
+    @media (min-width: $breakpoint-md) {
+      @content;
+    }
+  } @else if $breakpoint == 'lg' {
+    @media (min-width: $breakpoint-lg) {
+      @content;
+    }
+  } @else if $breakpoint == 'xl' {
+    @media (min-width: $breakpoint-xl) {
+      @content;
+    }
+  } @else if $breakpoint == '2xl' {
+    @media (min-width: $breakpoint-2xl) {
+      @content;
+    }
+  }
+}
+
+// Device Queries
+@mixin mobile-only {
+  @media (max-width: #{ $breakpoint-sm - 1px }) {
+    @content;
+  }
+}
+
+@mixin tablet-only {
+  @media (min-width: $breakpoint-md) and (max-width: #{ $breakpoint-lg - 1px }) {
+    @content;
+  }
+}
+
+@mixin desktop-only {
+  @media (min-width: $breakpoint-lg) {
+    @content;
+  }
+}
+
+// Print Styles
+@mixin print-only {
+  @media print {
+    @content;
+  }
+}
+
+@mixin hide-print {
+  @media print {
+    display: none !important;
+  }
+}
+
+// ============================================================================
+// GLOBAL UTILITY CLASSES
+// ============================================================================
+
+// Text Utilities
+.text-truncate {
+  @include text-truncate;
+}
+
+.text-center {
+  @include text-center;
+}
+
+.text-primary {
+  color: $color-primary;
+}
+
+.text-secondary {
+  color: $color-secondary;
+}
+
+.text-success {
+  color: $color-success;
+}
+
+.text-error {
+  color: $color-error;
+}
+
+.text-warning {
+  color: $color-warning;
+}
+
+// Spacing Utilities
+.mt-0 { margin-top: $spacing-0; }
+.mt-1 { margin-top: $spacing-1; }
+.mt-2 { margin-top: $spacing-2; }
+.mt-3 { margin-top: $spacing-3; }
+.mt-4 { margin-top: $spacing-4; }
+.mt-6 { margin-top: $spacing-6; }
+.mt-8 { margin-top: $spacing-8; }
+
+.mb-0 { margin-bottom: $spacing-0; }
+.mb-1 { margin-bottom: $spacing-1; }
+.mb-2 { margin-bottom: $spacing-2; }
+.mb-3 { margin-bottom: $spacing-3; }
+.mb-4 { margin-bottom: $spacing-4; }
+.mb-6 { margin-bottom: $spacing-6; }
+.mb-8 { margin-bottom: $spacing-8; }
+
+.p-2 { padding: $spacing-2; }
+.p-3 { padding: $spacing-3; }
+.p-4 { padding: $spacing-4; }
+.p-6 { padding: $spacing-6; }
+.p-8 { padding: $spacing-8; }
+
+// Display Utilities
+.hidden {
+  display: none !important;
+}
+
+.visible {
+  display: block !important;
+}
+
+.flex-center {
+  @include flex-center;
+}
+
+.flex-between {
+  @include flex-between;
+}
+
+// ============================================================================
+// ANIMATIONS UTILITIES
+// ============================================================================
+
+.animate-fade-in {
+  @include animation(fadeIn, $transition-duration-base);
+}
+
+.animate-slide-in-up {
+  @include animation(slideInUp, $transition-duration-slow);
+}
+
+.animate-slide-in-down {
+  @include animation(slideInDown, $transition-duration-slow);
+}
+
+.animate-slide-in-left {
+  @include animation(slideInLeft, $transition-duration-slow);
+}
+
+.animate-slide-in-right {
+  @include animation(slideInRight, $transition-duration-slow);
+}
+
+.animate-scale-in {
+  @include animation(scaleIn, $transition-duration-base);
+}
+
+.animate-pulse {
+  @include animation(pulse, $transition-duration-slow, linear, 0s, infinite);
+}
+
+.animate-float {
+  @include animation(float, 3s ease-in-out, infinite);
+}

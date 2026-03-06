@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, Subject } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { Notification, NotificationEvent } from '../models/notification.model';
-import * as Stomp from 'stompjs';
+import { Client, StompSubscription } from '@stomp/stompjs';
 import SockJS from 'sockjs-client';
 
 @Injectable({
@@ -13,9 +13,10 @@ export class NotificationService {
   private apiUrl = `${environment.apiUrl}/api/notifications`;
   private wsUrl = environment.wsUrl;
 
-  private stompClient: any = null;
+  private stompClient: Client | null = null;
   private notificationSubject = new Subject<NotificationEvent>();
   public notifications$ = this.notificationSubject.asObservable();
+  private subscription: StompSubscription | null = null;
 
   constructor(private http: HttpClient) {}
 
@@ -28,34 +29,57 @@ export class NotificationService {
   }
 
   connectWebSocket(): void {
-    if (this.stompClient && this.stompClient.connected) {
+    if (this.stompClient && this.stompClient.active) {
       return;
     }
 
-    const socket = new SockJS(this.wsUrl);
-    this.stompClient = Stomp.over(socket);
-
-    this.stompClient.connect({}, (frame: any) => {
-      console.log('Connected to Notification WebSocket:', frame);
-    }, (error: any) => {
-      console.error('Notification WebSocket connection error:', error);
+    this.stompClient = new Client({
+      brokerURL: this.wsUrl,
+      connectHeaders: {},
+      debug: (str) => {
+        console.log('[STOMP Notifications]', str);
+      },
+      reconnectDelay: 5000,
+      heartbeatIncoming: 4000,
+      heartbeatOutgoing: 4000,
     });
+
+    this.stompClient.onConnect = (frame) => {
+      console.log('Connected to Notification WebSocket:', frame);
+    };
+
+    this.stompClient.onStompError = (frame) => {
+      console.error('Notification WebSocket STOMP error:', frame);
+    };
+
+    this.stompClient.activate();
   }
 
   subscribeToNotifications(userId: number): void {
-    if (this.stompClient && this.stompClient.connected) {
-      this.stompClient.subscribe(`/topic/notifications/${userId}`, (message: any) => {
-        const notification = JSON.parse(message.body);
-        this.notificationSubject.next(notification);
-      });
+    if (this.stompClient && this.stompClient.active) {
+      this.subscription = this.stompClient.subscribe(
+        `/topic/notifications/${userId}`,
+        (message) => {
+          try {
+            const notification = JSON.parse(message.body);
+            this.notificationSubject.next(notification);
+          } catch (e) {
+            console.error('Error parsing notification:', e);
+          }
+        }
+      );
     }
   }
 
   disconnect(): void {
-    if (this.stompClient && this.stompClient.connected) {
-      this.stompClient.disconnect(() => {
-        console.log('Disconnected from Notification WebSocket');
-      });
+    if (this.subscription) {
+      this.subscription.unsubscribe();
+      this.subscription = null;
+    }
+    if (this.stompClient) {
+      this.stompClient.deactivate();
+      console.log('Disconnected from Notification WebSocket');
     }
   }
 }
+

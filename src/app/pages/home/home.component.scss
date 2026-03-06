@@ -1,0 +1,779 @@
+@use '../../../styles/design-tokens.scss' as *;
+
+.home-page {
+  min-height: 100vh;
+  background: linear-gradient(135deg, $color-gray-50 0%, $color-gray-100 100%);
+}
+
+// ============================================================================
+// HERO SECTION
+// ============================================================================
+
+.hero-section {
+  position: relative;
+  min-height: 90vh;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  padding: $spacing-16 $spacing-6;
+
+  .hero-bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, rgba(109, 40, 217, 0.15) 0%, rgba(236, 72, 153, 0.1) 100%);
+    z-index: 0;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 1;
+    max-width: 1400px;
+    margin: 0 auto;
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: $spacing-12;
+    align-items: center;
+
+    @include respond-to('lg') {
+      grid-template-columns: 1fr;
+      gap: $spacing-8;
+    }
+  }
+
+  .hero-overlay {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+  }
+
+  .hero-text {
+    z-index: 2;
+
+    .hero-title {
+      font-size: $font-size-5xl;
+      font-weight: $font-weight-bold;
+      color: $color-gray-900;
+      margin-bottom: $spacing-4;
+      line-height: $line-height-tight;
+
+      @include respond-to('lg') {
+        font-size: $font-size-4xl;
+      }
+
+      @include respond-to('md') {
+        font-size: $font-size-3xl;
+      }
+    }
+
+    .hero-subtitle {
+      font-size: $font-size-xl;
+      color: $color-gray-600;
+      margin-bottom: $spacing-8;
+      line-height: $line-height-normal;
+
+      @include respond-to('md') {
+        font-size: $font-size-lg;
+      }
+    }
+
+    .hero-buttons {
+      display: flex;
+      gap: $spacing-4;
+      flex-wrap: wrap;
+
+      .btn-primary,
+      .btn-secondary {
+        display: flex;
+        align-items: center;
+        gap: $spacing-2;
+        padding: $spacing-4 $spacing-8;
+        border-radius: $border-radius-xl;
+        border: none;
+        font-weight: $font-weight-semibold;
+        font-size: $font-size-base;
+        cursor: pointer;
+        @include transition(all, $transition-base);
+        text-decoration: none;
+        white-space: nowrap;
+
+        svg {
+          width: 20px;
+          height: 20px;
+        }
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, $color-primary 0%, $color-primary-light 100%);
+        color: $color-white;
+
+        &:hover {
+          transform: translateY(-2px);
+          box-shadow: $shadow-glow-primary;
+        }
+      }
+
+      .btn-secondary {
+        background: $color-white;
+        color: $color-primary;
+        border: 2px solid $color-primary;
+
+        &:hover {
+          background: $color-gray-50;
+          transform: translateY(-2px);
+        }
+      }
+    }
+  }
+
+  .hero-image {
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    .image-placeholder {
+      width: 100%;
+      max-width: 400px;
+      aspect-ratio: 3/4;
+
+      @include respond-to('md') {
+        max-width: 300px;
+      }
+    }
+  }
+}
+
+// ============================================================================
+// STATS SECTION
+// ============================================================================
+
+.stats-section {
+  padding: $spacing-16 $spacing-6;
+  background: $color-white;
+  border-top: 1px solid $color-gray-200;
+  border-bottom: 1px solid $color-gray-200;
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: $spacing-6;
+
+    @include respond-to('lg') {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    @include respond-to('md') {
+      grid-template-columns: 1fr;
+    }
+
+    .stat-card {
+      padding: $spacing-8;
+      text-align: center;
+
+      .stat-icon {
+        font-size: 3rem;
+        margin-bottom: $spacing-2;
+      }
+
+      .stat-value {
+        font-size: $font-size-3xl;
+        font-weight: $font-weight-bold;
+        color: $color-primary;
+        margin-bottom: $spacing-1;
+      }
+
+      .stat-label {
+        font-size: $font-size-sm;
+        color: $color-gray-600;
+        font-weight: $font-weight-medium;
+      }
+    }
+  }
+}
+
+// ============================================================================
+// CATEGORIES SECTION
+// ============================================================================
+
+.categories-section {
+  padding: $spacing-16 $spacing-6;
+
+  .section-header {
+    text-align: center;
+    margin-bottom: $spacing-12;
+
+    .section-title {
+      font-size: $font-size-4xl;
+      font-weight: $font-weight-bold;
+      color: $color-gray-900;
+      margin-bottom: $spacing-3;
+
+      @include respond-to('md') {
+        font-size: $font-size-3xl;
+      }
+    }
+
+    .section-description {
+      font-size: $font-size-lg;
+      color: $color-gray-600;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+  }
+
+  .categories-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: $spacing-4;
+
+    @include respond-to('xl') {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    @include respond-to('lg') {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    @include respond-to('md') {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    @include respond-to('sm') {
+      grid-template-columns: 1fr;
+    }
+
+    .category-card {
+      position: relative;
+      min-height: 200px;
+      border-radius: $border-radius-xl;
+      overflow: hidden;
+      cursor: pointer;
+      text-decoration: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      @include transition(all, $transition-base);
+      z-index: 1;
+
+      .category-bg {
+        position: absolute;
+        inset: 0;
+        background: var(--category-gradient);
+        z-index: -1;
+        opacity: 0.8;
+      }
+
+      &:hover {
+        transform: translateY(-4px);
+        box-shadow: $shadow-glow-primary;
+
+        .category-arrow {
+          transform: translateX(4px);
+        }
+      }
+
+      .category-icon {
+        font-size: 3rem;
+        margin-bottom: $spacing-2;
+      }
+
+      .category-name {
+        font-size: $font-size-lg;
+        font-weight: $font-weight-bold;
+        color: $color-white;
+        margin: 0;
+      }
+
+      .category-arrow {
+        position: absolute;
+        top: $spacing-4;
+        right: $spacing-4;
+        font-size: $font-size-xl;
+        @include transition(transform, $transition-base);
+      }
+    }
+  }
+}
+
+// ============================================================================
+// FEATURED PRODUCTS SECTION
+// ============================================================================
+
+.featured-section {
+  padding: $spacing-16 $spacing-6;
+  background: $color-white;
+
+  .section-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: $spacing-12;
+    gap: $spacing-6;
+
+    @include respond-to('md') {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .section-title {
+      font-size: $font-size-4xl;
+      font-weight: $font-weight-bold;
+      color: $color-gray-900;
+
+      @include respond-to('md') {
+        font-size: $font-size-3xl;
+      }
+    }
+
+    .section-description {
+      font-size: $font-size-lg;
+      color: $color-gray-600;
+    }
+
+    .view-all-link {
+      text-decoration: none;
+      color: $color-primary;
+      font-weight: $font-weight-semibold;
+      @include transition(all, $transition-fast);
+
+      &:hover {
+        color: $color-primary-dark;
+        transform: translateX(2px);
+      }
+    }
+  }
+
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: $spacing-6;
+
+    @include respond-to('xl') {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    @include respond-to('lg') {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    @include respond-to('md') {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .loading-skeleton {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: $spacing-6;
+
+    @include respond-to('xl') {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    @include respond-to('lg') {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .skeleton-card {
+      background: linear-gradient(90deg, $color-gray-200 25%, $color-gray-100 50%, $color-gray-200 75%);
+      background-size: 200% 100%;
+      animation: loading 1.5s infinite;
+      border-radius: $border-radius-lg;
+      height: 400px;
+    }
+  }
+}
+
+// ============================================================================
+// NEW ARRIVALS SECTION
+// ============================================================================
+
+.new-arrivals-section {
+  padding: $spacing-16 $spacing-6;
+
+  .section-header {
+    text-align: center;
+    margin-bottom: $spacing-12;
+
+    .section-title {
+      font-size: $font-size-4xl;
+      font-weight: $font-weight-bold;
+      color: $color-gray-900;
+      margin-bottom: $spacing-3;
+
+      @include respond-to('md') {
+        font-size: $font-size-3xl;
+      }
+    }
+
+    .section-description {
+      font-size: $font-size-lg;
+      color: $color-gray-600;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+  }
+
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: $spacing-6;
+
+    @include respond-to('xl') {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    @include respond-to('lg') {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    @include respond-to('md') {
+      grid-template-columns: 1fr;
+    }
+  }
+}
+
+// ============================================================================
+// TRENDING SECTION
+// ============================================================================
+
+.trending-section {
+  padding: $spacing-16 $spacing-6;
+  background: $color-white;
+
+  .section-header {
+    text-align: center;
+    margin-bottom: $spacing-12;
+
+    .section-title {
+      font-size: $font-size-4xl;
+      font-weight: $font-weight-bold;
+      color: $color-gray-900;
+      margin-bottom: $spacing-3;
+
+      @include respond-to('md') {
+        font-size: $font-size-3xl;
+      }
+    }
+
+    .section-description {
+      font-size: $font-size-lg;
+      color: $color-gray-600;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+  }
+
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: $spacing-6;
+
+    @include respond-to('xl') {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    @include respond-to('lg') {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    @include respond-to('md') {
+      grid-template-columns: 1fr;
+    }
+  }
+}
+
+// ============================================================================
+// HOW IT WORKS SECTION
+// ============================================================================
+
+.how-it-works-section {
+  padding: $spacing-16 $spacing-6;
+
+  .section-header {
+    text-align: center;
+    margin-bottom: $spacing-12;
+
+    .section-title {
+      font-size: $font-size-4xl;
+      font-weight: $font-weight-bold;
+      color: $color-gray-900;
+      margin-bottom: $spacing-3;
+
+      @include respond-to('md') {
+        font-size: $font-size-3xl;
+      }
+    }
+
+    .section-description {
+      font-size: $font-size-lg;
+      color: $color-gray-600;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+  }
+
+  .steps-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: $spacing-6;
+
+    @include respond-to('lg') {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    @include respond-to('md') {
+      grid-template-columns: 1fr;
+    }
+
+    .step-card {
+      padding: $spacing-8;
+      text-align: center;
+      position: relative;
+
+      .step-number {
+        position: absolute;
+        top: -12px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 32px;
+        height: 32px;
+        background: linear-gradient(135deg, $color-primary 0%, $color-primary-light 100%);
+        color: $color-white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: $font-weight-bold;
+        font-size: $font-size-lg;
+      }
+
+      .step-icon {
+        font-size: 3rem;
+        margin: $spacing-4 0 $spacing-3 0;
+      }
+
+      h3 {
+        font-size: $font-size-xl;
+        font-weight: $font-weight-bold;
+        color: $color-gray-900;
+        margin-bottom: $spacing-2;
+      }
+
+      p {
+        font-size: $font-size-base;
+        color: $color-gray-600;
+        line-height: $line-height-normal;
+      }
+    }
+  }
+}
+
+// ============================================================================
+// TESTIMONIALS SECTION
+// ============================================================================
+
+.testimonials-section {
+  padding: $spacing-16 $spacing-6;
+  background: $color-white;
+
+  .section-header {
+    text-align: center;
+    margin-bottom: $spacing-12;
+
+    .section-title {
+      font-size: $font-size-4xl;
+      font-weight: $font-weight-bold;
+      color: $color-gray-900;
+      margin-bottom: $spacing-3;
+
+      @include respond-to('md') {
+        font-size: $font-size-3xl;
+      }
+    }
+
+    .section-description {
+      font-size: $font-size-lg;
+      color: $color-gray-600;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+  }
+
+  .testimonials-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: $spacing-6;
+
+    @include respond-to('lg') {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    @include respond-to('md') {
+      grid-template-columns: 1fr;
+    }
+
+    .testimonial-card {
+      padding: $spacing-6;
+      display: flex;
+      flex-direction: column;
+      gap: $spacing-4;
+
+      .testimonial-header {
+        display: flex;
+        align-items: center;
+        gap: $spacing-3;
+
+        .testimonial-avatar {
+          width: 48px;
+          height: 48px;
+          border-radius: 50%;
+          background: linear-gradient(135deg, $color-secondary 0%, $color-secondary-light 100%);
+          color: $color-white;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-weight: $font-weight-bold;
+          font-size: $font-size-lg;
+        }
+
+        .testimonial-info {
+          h4 {
+            font-size: $font-size-base;
+            font-weight: $font-weight-semibold;
+            color: $color-gray-900;
+            margin: 0;
+          }
+
+          p {
+            font-size: $font-size-sm;
+            color: $color-gray-600;
+            margin: 0;
+          }
+        }
+      }
+
+      .testimonial-text {
+        font-style: italic;
+        color: $color-gray-700;
+        line-height: $line-height-relaxed;
+        margin: 0;
+        flex: 1;
+      }
+
+      .testimonial-stars {
+        color: $color-warning;
+        font-size: $font-size-lg;
+      }
+    }
+  }
+}
+
+// ============================================================================
+// CTA SECTION
+// ============================================================================
+
+.cta-section {
+  padding: $spacing-16 $spacing-6;
+  background: linear-gradient(135deg, $color-primary 0%, $color-primary-light 100%);
+
+  .cta-content {
+    max-width: 800px;
+    margin: 0 auto;
+    text-align: center;
+
+    h2 {
+      font-size: $font-size-4xl;
+      font-weight: $font-weight-bold;
+      color: $color-white;
+      margin-bottom: $spacing-3;
+
+      @include respond-to('md') {
+        font-size: $font-size-3xl;
+      }
+    }
+
+    p {
+      font-size: $font-size-lg;
+      color: rgba($color-white, 0.9);
+      margin-bottom: $spacing-8;
+
+      @include respond-to('md') {
+        font-size: $font-size-base;
+      }
+    }
+
+    .cta-buttons {
+      display: flex;
+      gap: $spacing-4;
+      justify-content: center;
+      flex-wrap: wrap;
+
+      .btn-large {
+        padding: $spacing-4 $spacing-10;
+        font-size: $font-size-lg;
+        border-radius: $border-radius-xl;
+        border: none;
+        font-weight: $font-weight-semibold;
+        cursor: pointer;
+        @include transition(all, $transition-base);
+        text-decoration: none;
+
+        @include respond-to('md') {
+          padding: $spacing-3 $spacing-6;
+          font-size: $font-size-base;
+        }
+      }
+
+      .btn-primary {
+        background: $color-white;
+        color: $color-primary;
+
+        &:hover {
+          transform: translateY(-2px);
+          box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+      }
+
+      .btn-secondary {
+        background: transparent;
+        color: $color-white;
+        border: 2px solid $color-white;
+
+        &:hover {
+          background: rgba($color-white, 0.1);
+          transform: translateY(-2px);
+        }
+      }
+    }
+  }
+}
+
+// ============================================================================
+// UTILITY CLASSES
+// ============================================================================
+
+.glass-card {
+  @include glass();
+}
+
+.container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 $spacing-6;
+}
+
+@keyframes loading {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}

@@ -1,8 +1,367 @@
-.products-container {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 20px;
+@use '../../../styles/design-tokens.scss' as *;
+
+.products-page {
+  min-height: 100vh;
+  background: linear-gradient(135deg, $color-gray-50 0%, $color-gray-100 100%);
 }
+
+// ============================================================================
+// HERO SECTION
+// ============================================================================
+
+.products-hero {
+  position: relative;
+  min-height: 40vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: $spacing-12 $spacing-6;
+  text-align: center;
+
+  .hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(109, 40, 217, 0.15) 0%, rgba(236, 72, 153, 0.1) 100%);
+    z-index: 0;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 1;
+    max-width: 800px;
+
+    .hero-title {
+      font-size: $font-size-4xl;
+      font-weight: $font-weight-bold;
+      color: $color-gray-900;
+      margin-bottom: $spacing-3;
+
+      @include respond-to('md') {
+        font-size: $font-size-3xl;
+      }
+    }
+
+    .hero-subtitle {
+      font-size: $font-size-xl;
+      color: $color-gray-600;
+
+      @include respond-to('md') {
+        font-size: $font-size-lg;
+      }
+    }
+  }
+}
+
+// ============================================================================
+// MAIN CONTAINER
+// ============================================================================
+
+.products-container {
+  padding: $spacing-12 $spacing-6 $spacing-16;
+  min-height: 60vh;
+}
+
+.container {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+// ============================================================================
+// FILTERS SECTION
+// ============================================================================
+
+.filters-section {
+  margin-bottom: $spacing-8;
+  padding: $spacing-6;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: $spacing-6;
+  align-items: center;
+
+  @include respond-to('md') {
+    grid-template-columns: 1fr;
+    gap: $spacing-4;
+  }
+
+  .search-bar {
+    display: flex;
+    align-items: center;
+    gap: $spacing-3;
+    padding: $spacing-3 $spacing-4;
+    background: $color-white;
+    border: 1px solid $color-gray-300;
+    border-radius: $border-radius-lg;
+    height: fit-content;
+
+    svg {
+      color: $color-gray-500;
+      flex-shrink: 0;
+    }
+
+    .search-input {
+      flex: 1;
+      border: none;
+      background: none;
+      outline: none;
+      font-size: $font-size-base;
+      color: $color-gray-900;
+
+      &::placeholder {
+        color: $color-gray-400;
+      }
+    }
+  }
+
+  .filters-group {
+    display: flex;
+    gap: $spacing-4;
+
+    @include respond-to('md') {
+      width: 100%;
+      gap: $spacing-2;
+    }
+
+    .filter-item {
+      display: flex;
+      flex-direction: column;
+      gap: $spacing-2;
+
+      label {
+        font-size: $font-size-sm;
+        font-weight: $font-weight-semibold;
+        color: $color-gray-700;
+        white-space: nowrap;
+      }
+
+      .filter-select {
+        padding: $spacing-2 $spacing-3;
+        border: 1px solid $color-gray-300;
+        border-radius: $border-radius-md;
+        background: $color-white;
+        font-size: $font-size-sm;
+        color: $color-gray-700;
+        cursor: pointer;
+        @include transition(all, $transition-fast);
+        min-width: 150px;
+
+        @include respond-to('md') {
+          min-width: auto;
+          flex: 1;
+        }
+
+        &:hover,
+        &:focus {
+          border-color: $color-primary;
+          outline: none;
+        }
+      }
+    }
+  }
+}
+
+// ============================================================================
+// RESULTS INFO
+// ============================================================================
+
+.results-info {
+  margin-bottom: $spacing-6;
+  font-size: $font-size-sm;
+  color: $color-gray-600;
+  font-weight: $font-weight-medium;
+}
+
+// ============================================================================
+// LOADING STATE
+// ============================================================================
+
+.loading-state {
+  .loading-skeleton {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: $spacing-6;
+
+    @include respond-to('xl') {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    @include respond-to('lg') {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    @include respond-to('md') {
+      grid-template-columns: 1fr;
+    }
+
+    .skeleton-card {
+      background: linear-gradient(90deg, $color-gray-200 25%, $color-gray-100 50%, $color-gray-200 75%);
+      background-size: 200% 100%;
+      animation: loading 1.5s infinite;
+      border-radius: $border-radius-lg;
+      height: 400px;
+    }
+  }
+}
+
+// ============================================================================
+// EMPTY STATE
+// ============================================================================
+
+.empty-state {
+  padding: $spacing-16;
+  text-align: center;
+  margin: $spacing-8 auto;
+  max-width: 500px;
+
+  .empty-icon {
+    font-size: 4rem;
+    margin-bottom: $spacing-4;
+  }
+
+  h3 {
+    font-size: $font-size-2xl;
+    font-weight: $font-weight-bold;
+    color: $color-gray-900;
+    margin-bottom: $spacing-2;
+  }
+
+  p {
+    font-size: $font-size-base;
+    color: $color-gray-600;
+    margin-bottom: $spacing-6;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: $spacing-2;
+    padding: $spacing-3 $spacing-6;
+    background: linear-gradient(135deg, $color-primary 0%, $color-primary-light 100%);
+    color: $color-white;
+    border: none;
+    border-radius: $border-radius-lg;
+    font-weight: $font-weight-semibold;
+    cursor: pointer;
+    text-decoration: none;
+    @include transition(all, $transition-base);
+
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: $shadow-glow-primary;
+    }
+  }
+}
+
+// ============================================================================
+// PRODUCTS GRID
+// ============================================================================
+
+.products-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: $spacing-6;
+  margin-bottom: $spacing-12;
+
+  @include respond-to('xl') {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  @include respond-to('lg') {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @include respond-to('md') {
+    grid-template-columns: 1fr;
+  }
+}
+
+// ============================================================================
+// PAGINATION
+// ============================================================================
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: $spacing-6;
+  padding: $spacing-8;
+  background: $color-white;
+  border-radius: $border-radius-xl;
+  border: 1px solid $color-gray-200;
+
+  .btn-pagination {
+    display: flex;
+    align-items: center;
+    gap: $spacing-2;
+    padding: $spacing-3 $spacing-6;
+    background: linear-gradient(135deg, $color-primary 0%, $color-primary-light 100%);
+    color: $color-white;
+    border: none;
+    border-radius: $border-radius-lg;
+    font-weight: $font-weight-semibold;
+    cursor: pointer;
+    @include transition(all, $transition-fast);
+
+    &:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: $shadow-glow-primary;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    svg {
+      width: 18px;
+      height: 18px;
+    }
+  }
+
+  .pagination-info {
+    display: flex;
+    align-items: center;
+    gap: $spacing-2;
+    font-size: $font-size-base;
+    font-weight: $font-weight-semibold;
+    color: $color-gray-700;
+
+    .page-current {
+      color: $color-primary;
+      font-size: $font-size-lg;
+    }
+
+    .page-separator {
+      color: $color-gray-400;
+    }
+
+    .page-total {
+      color: $color-gray-600;
+    }
+  }
+}
+
+// ============================================================================
+// ANIMATIONS
+// ============================================================================
+
+@keyframes loading {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+// ============================================================================
+// UTILITY CLASSES
+// ============================================================================
+
+.glass-card {
+  @include glass();
+}
+
 
 .products-header {
   margin-bottom: 40px;
