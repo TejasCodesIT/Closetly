@@ -22,5 +22,6 @@ export const routes: Routes = [
   { path: 'seller-dashboard', component: SellerDashboardComponent, canActivate: [AuthGuard] },
   { path: 'chat', component: ChatComponent, canActivate: [AuthGuard] },
   { path: 'admin', component: AdminDashboardComponent, canActivate: [AuthGuard, AdminGuard] },
+  { path: 'community', redirectTo: '/home', pathMatch: 'full' }, // Placeholder for community page
   { path: '**', redirectTo: '/home' }
 ];

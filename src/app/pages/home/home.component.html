@@ -1,200 +1,148 @@
-<div class="home-page">
-  <!-- Hero Section -->
-  <section class="hero-section">
-    <div class="hero-bg"></div>
+<!-- HERO SECTION -->
+<section class="hero" style="background-image: url('https://static.codia.ai/s/image_63290a85-8904-49b0-8a7c-d7d13c5d6cfc.png');">
+  <div class="hero-inner">
     <div class="hero-content">
-      <div class="hero-overlay"></div>
-      <div class="hero-text">
-        <h1 class="hero-title">Your Fashion, Your Way</h1>
-        <p class="hero-subtitle">Rent premium fashion pieces and refresh your wardrobe without breaking the bank</p>
-        <div class="hero-buttons">
-          <button class="btn-primary" routerLink="/products">
-            <span>Explore Now</span>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <polyline points="9 18 15 12 9 6"></polyline>
-            </svg>
-          </button>
-          <button class="btn-secondary" (click)="scrollToSection('categories')">
-            <span>Learn More</span>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <polyline points="6 9 12 15 18 9"></polyline>
-            </svg>
-          </button>
-        </div>
-      </div>
-      <div class="hero-image">
-        <div class="image-placeholder">
-          <svg width="100%" height="100%" viewBox="0 0 400 500" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="heroGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" style="stop-color:#667eea;stop-opacity:1" />
-                <stop offset="100%" style="stop-color:#764ba2;stop-opacity:1" />
-              </linearGradient>
-            </defs>
-            <rect width="400" height="500" fill="url(#heroGrad)" rx="20"/>
-            <circle cx="200" cy="150" r="80" fill="rgba(255,255,255,0.2)"/>
-            <circle cx="200" cy="380" r="60" fill="rgba(255,255,255,0.15)"/>
-            <text x="200" y="260" text-anchor="middle" font-size="120" fill="rgba(255,255,255,0.3)">👗</text>
-          </svg>
-        </div>
+      <p class="hero-tag">NEW SEASON ARRIVALS</p>
+      <h1 class="hero-title">Luxury fashion,<br />shared.</h1>
+      <p class="hero-desc">Rent and resell the world's most coveted wardrobes. High-fashion at your fingertips for every occasion.</p>
+      <div class="hero-actions">
+        <button class="btn btn-primary" routerLink="/products">Explore Rentals</button>
+        <button class="btn btn-outline">
+          <img src="https://static.codia.ai/s/image_14457ce6-5a5c-4aa3-aaee-9d6d62445f21.png" alt="" class="btn-bg-img" />
+          <span>Start Selling</span>
+        </button>
       </div>
     </div>
-  </section>
-
-  <!-- Stats Section -->
-  <section class="stats-section">
-    <div class="container">
-      <div class="stats-grid">
-        <div class="stat-card glass-card" *ngFor="let stat of stats">
-          <div class="stat-icon">{{ stat.icon }}</div>
-          <div class="stat-value">{{ stat.value }}</div>
-          <div class="stat-label">{{ stat.label }}</div>
-        </div>
-      </div>
+    <div class="hero-image-wrap">
+      <img src="https://static.codia.ai/s/image_346b7f32-9cf9-4a8c-9727-12fe01a21abf.png" alt="Fashion hero" class="hero-img" />
     </div>
-  </section>
+  </div>
+</section>
 
-  <!-- Categories Section -->
-  <section class="categories-section" id="categories">
-    <div class="container">
-      <div class="section-header">
-        <h2 class="section-title">Shop by Category</h2>
-        <p class="section-description">Discover our curated collections across all fashion categories</p>
-      </div>
-      <div class="categories-grid">
-        <a *ngFor="let category of categories" [routerLink]="category.path" class="category-card glass-card"
-           [style]="'--category-gradient: ' + category.color">
-          <div class="category-bg"></div>
-          <div class="category-icon">{{ category.icon }}</div>
-          <h3 class="category-name">{{ category.name }}</h3>
-          <div class="category-arrow">→</div>
-        </a>
-      </div>
+<!-- BROWSE CATEGORIES -->
+<section class="browse-section">
+  <div class="browse-header">
+    <h2 class="section-title">Browse Categories</h2>
+    <div class="category-tabs">
+      <button class="cat-tab cat-tab--active">Women <span class="cat-arrow">&#8964;</span></button>
+      <button class="cat-tab">Men <span class="cat-arrow">&#8964;</span></button>
+      <button class="cat-tab">Accessories <span class="cat-arrow">&#8964;</span></button>
+      <button class="cat-tab">Designers <span class="cat-arrow">&#8964;</span></button>
     </div>
-  </section>
+  </div>
 
-  <!-- Featured Products Section -->
-  <section class="featured-section">
-    <div class="container">
-      <div class="section-header">
-        <h2 class="section-title">Featured Collections</h2>
-        <p class="section-description">Handpicked pieces from our most popular sellers</p>
-        <a routerLink="/products" class="view-all-link">View All →</a>
-      </div>
+  <!-- TRENDING NOW -->
+  <div class="trending-header">
+    <h3 class="trending-title">Trending Now</h3>
+    <a href="#" class="view-all" routerLink="/products">View All <img src="https://static.codia.ai/s/image_2c641ede-1beb-4068-b957-2c7a244320f7.png" alt="" width="7" height="7" /></a>
+  </div>
 
-      <div *ngIf="loading" class="loading-skeleton">
-        <div class="skeleton-card" *ngFor="let i of [1,2,3,4]"></div>
-      </div>
-
-      <div *ngIf="!loading && featuredProducts.length > 0" class="products-grid">
-        <app-product-card *ngFor="let product of featuredProducts" [product]="product"></app-product-card>
-      </div>
-    </div>
-  </section>
-
-  <!-- New Arrivals Section -->
-  <section class="new-arrivals-section">
-    <div class="container">
-      <div class="section-header">
-        <h2 class="section-title">New Arrivals</h2>
-        <p class="section-description">Latest additions to our premium collection</p>
-      </div>
-
-      <div *ngIf="!loading && newArrivals.length > 0" class="products-grid">
-        <app-product-card *ngFor="let product of newArrivals" [product]="product"></app-product-card>
-      </div>
-    </div>
-  </section>
-
-  <!-- Trending Section -->
-  <section class="trending-section">
-    <div class="container">
-      <div class="section-header">
-        <h2 class="section-title">Trending Now</h2>
-        <p class="section-description">What everyone is renting this season</p>
-      </div>
-
-      <div *ngIf="!loading && trendingProducts.length > 0" class="products-grid">
-        <app-product-card *ngFor="let product of trendingProducts" [product]="product"></app-product-card>
-      </div>
-    </div>
-  </section>
-
-  <!-- How It Works Section -->
-  <section class="how-it-works-section">
-    <div class="container">
-      <div class="section-header">
-        <h2 class="section-title">How Closetly Works</h2>
-        <p class="section-description">Simple steps to get your perfect style</p>
-      </div>
-
-      <div class="steps-grid">
-        <div class="step-card glass-card">
-          <div class="step-number">1</div>
-          <div class="step-icon">🔍</div>
-          <h3>Browse</h3>
-          <p>Explore thousands of premium fashion pieces from trusted sellers</p>
-        </div>
-
-        <div class="step-card glass-card">
-          <div class="step-number">2</div>
-          <div class="step-icon">💳</div>
-          <h3>Rent</h3>
-          <p>Select your dates and complete checkout securely in minutes</p>
-        </div>
-
-        <div class="step-card glass-card">
-          <div class="step-number">3</div>
-          <div class="step-icon">📦</div>
-          <h3>Receive</h3>
-          <p>Get your items delivered to your doorstep within 2-3 business days</p>
-        </div>
-
-        <div class="step-card glass-card">
-          <div class="step-number">4</div>
-          <div class="step-icon">✨</div>
-          <h3>Enjoy</h3>
-          <p>Wear and enjoy your rental with confidence and peace of mind</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Testimonials Section -->
-  <section class="testimonials-section">
-    <div class="container">
-      <div class="section-header">
-        <h2 class="section-title">What Our Users Say</h2>
-        <p class="section-description">Join thousands of fashion enthusiasts loving Closetly</p>
-      </div>
-
-      <div class="testimonials-grid">
-        <div class="testimonial-card glass-card" *ngFor="let testimonial of testimonials">
-          <div class="testimonial-header">
-            <div class="testimonial-avatar">{{ testimonial.avatar }}</div>
-            <div class="testimonial-info">
-              <h4>{{ testimonial.name }}</h4>
-              <p>{{ testimonial.role }}</p>
-            </div>
+  <div class="product-grid">
+    <!-- Card 1: JACQUEMUS -->
+    <div class="product-card">
+      <div class="product-img-wrap" style="background-image: url('https://static.codia.ai/s/image_7a13d8d1-af0b-40c5-8ef9-619098497d94.png');">
+        <div class="product-imgs-row">
+          <img src="https://static.codia.ai/s/image_6e574fa5-77f1-4851-9e92-b9e4661cc013.png" alt="product" width="61" height="83" style="object-fit:contain;" />
+          <div class="product-img-stack">
+            <img src="https://static.codia.ai/s/image_78f89b4a-2a05-45fc-8ec5-44869490ef7e.png" alt="product" width="59" height="81" style="object-fit:contain;" />
           </div>
-          <p class="testimonial-text">"{{ testimonial.text }}"</p>
-          <div class="testimonial-stars">★★★★★</div>
+        </div>
+      </div>
+      <div class="product-info">
+        <p class="product-brand">JACQUEMUS</p>
+        <p class="product-name">La Robe Bahia Dress</p>
+        <div class="product-price-row">
+          <span class="product-price">$45 / day</span>
+          <span class="product-retail">$600 Retail</span>
         </div>
       </div>
     </div>
-  </section>
 
-  <!-- CTA Section -->
-  <section class="cta-section">
-    <div class="container">
-      <div class="cta-content">
-        <h2>Ready to Transform Your Wardrobe?</h2>
-        <p>Start renting premium fashion today and save up to 80% on style</p>
-        <div class="cta-buttons">
-          <button class="btn-primary btn-large" routerLink="/products">Get Started</button>
-          <button class="btn-secondary btn-large" routerLink="/register">Sign Up Now</button>
+    <!-- Card 2: PRADA -->
+    <div class="product-card">
+      <div class="product-img-wrap" style="background-image: url('https://static.codia.ai/s/image_9e4710e5-ce6c-4daa-9f83-e195058a8c3f.png');">
+      </div>
+      <div class="product-info">
+        <p class="product-brand">PRADA</p>
+        <p class="product-name">Nylon Re-Edition Bag</p>
+        <div class="product-price-row">
+          <span class="product-price">$35 / day</span>
+          <span class="product-retail">$1,200 Retail</span>
         </div>
       </div>
     </div>
-  </section>
-</div>
+
+    <!-- Card 3: BALENCIAGA -->
+    <div class="product-card">
+      <div class="product-img-wrap" style="background-image: url('https://static.codia.ai/s/image_65d6183a-f6e6-4bb9-ba45-6d3d8d499fdf.png');">
+      </div>
+      <div class="product-info">
+        <p class="product-brand">BALENCIAGA</p>
+        <p class="product-name">Track Sneaker White</p>
+        <div class="product-price-row">
+          <span class="product-price">$55 / day</span>
+          <span class="product-retail">$950 Retail</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 4: VERSACE -->
+    <div class="product-card">
+      <div class="product-img-wrap" style="background-image: url('https://static.codia.ai/s/image_d0b8ddb8-8f91-4516-a9b4-fc07d57d7bf0.png');">
+      </div>
+      <div class="product-info">
+        <p class="product-brand">VERSACE</p>
+        <p class="product-name">Medusa Mini Silk Dress</p>
+        <div class="product-price-row">
+          <span class="product-price">$75 / day</span>
+          <span class="product-retail">$1,050 Retail</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES + TESTIMONIAL SECTION -->
+<section class="features-section" style="background-image: url('https://static.codia.ai/s/image_27412482-8825-43aa-8d03-38769348a1e2.png');">
+  <div class="features-inner">
+    <!-- Left: Features -->
+    <div class="features-left">
+      <h2 class="features-title">Own the look,<br />Not the wardrobe.</h2>
+      <div class="feature-item">
+        <img src="https://static.codia.ai/s/image_2eb3c384-e122-483b-a26e-2918f0e7dc75.png" alt="Sustainable" width="34" height="33" />
+        <div class="feature-text">
+          <p class="feature-name">Sustainable Luxury</p>
+          <p class="feature-desc">Reduce waste by participating in the circular fashion economy.</p>
+        </div>
+      </div>
+      <div class="feature-item">
+        <img src="https://static.codia.ai/s/image_461a3c95-94e1-466a-8ea6-f8338640e0de.png" alt="Verified" width="34" height="34" />
+        <div class="feature-text">
+          <p class="feature-name">Verified Authentic</p>
+          <p class="feature-desc">Every item is authenticated by our experts before being listed.</p>
+        </div>
+      </div>
+      <div class="feature-item">
+        <img src="https://static.codia.ai/s/image_f7807e56-6b11-46ca-b859-89d4653e520b.png" alt="Logistics" width="33" height="33" />
+        <div class="feature-text">
+          <p class="feature-name">Seamless Logistics</p>
+          <p class="feature-desc">Insured shipping and professional cleaning included in every rental.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Testimonial card -->
+    <div class="testimonial-card" style="background-image: url('https://static.codia.ai/s/image_1fa8d794-7ab8-41c8-be77-63ead5015d5e.png');">
+      <div class="testimonial-book-wrap">
+        <div class="testimonial-book" style="background-image: url('https://static.codia.ai/s/image_ef76b8f1-97d3-4bfb-adaf-0d73bded5a6f.png');">
+          <p class="book-title">Fashion</p>
+          <p class="book-subtitle">NisnvpeAiccaanound</p>
+          <img src="https://static.codia.ai/s/image_02966ccf-f670-4e53-8275-d91a463659c7.png" alt="" class="book-line" width="66" height="1" />
+          <img src="https://static.codia.ai/s/image_eb333e27-4a93-4735-be4e-7bd2a4e57b0e.png" alt="" class="book-text-img" width="82" height="29" style="object-fit:contain;" />
+        </div>
+      </div>
+      <p class="testimonial-quote">"Closetly changed how I shop."</p>
+      <p class="testimonial-author">— Sarah J, Fashion Stylist</p>
+    </div>
+  </div>
+</section>

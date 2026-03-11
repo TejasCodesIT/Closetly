@@ -40,8 +40,6 @@ export class ProductDetailComponent implements OnInit {
     private router: Router
   ) {
     this.bookingForm = this.formBuilder.group({
-      startDate: ['', Validators.required],
-      endDate: ['', Validators.required],
       message: ['']
     });
 
@@ -79,10 +77,11 @@ export class ProductDetailComponent implements OnInit {
   loadReviews(productId: number): void {
     this.reviewService.getReviewsForProduct(productId).subscribe({
       next: (reviews) => {
-        // Map reviews to new format (with rentalDays if available)
+        // Map reviews to new format (with rentalDays and reviewerAvatar if available)
         this.reviews = reviews.map(r => ({
           ...r,
           reviewerName: r.reviewerName || `Reviewer #${r.reviewerId}`,
+          reviewerAvatar: r.reviewerAvatar || 'https://static.codia.ai/s/image_2657436f-0f02-4366-827f-504162d6fb44.png',
           rentalDays: r.rentalDays || null
         }));
       },
@@ -115,8 +114,8 @@ export class ProductDetailComponent implements OnInit {
 
     this.bookingService.createBooking({
       productId: this.product.id,
-      startDate: this.bookingForm.get('startDate')?.value,
-      endDate: this.bookingForm.get('endDate')?.value,
+      startDate: this.product.rentalStart || '',
+      endDate: this.product.rentalEnd || '',
       message: this.bookingForm.get('message')?.value
     }).subscribe({
       next: () => {
@@ -193,5 +192,42 @@ export class ProductDetailComponent implements OnInit {
     const endDate = new Date(end);
     const diff = endDate.getTime() - startDate.getTime();
     return diff > 0 ? Math.ceil(diff / (1000 * 60 * 60 * 24)) : 0;
+  }
+
+  // New methods for updated UI
+  setCurrentImage(index: number): void {
+    this.currentImageIndex = index;
+  }
+
+  handleAddToBag(): void {
+    if (!this.isAuthenticated) {
+      alert('Please login to add items to bag');
+      this.router.navigate(['/login']);
+      return;
+    }
+    alert('Added to bag!');
+  }
+
+  handleChatClick(): void {
+    if (!this.isAuthenticated) {
+      alert('Please login to chat with seller');
+      this.router.navigate(['/login']);
+      return;
+    }
+    alert('Chat functionality to be implemented');
+  }
+
+  toggleReviewForm(event: Event): void {
+    event.preventDefault();
+    if (!this.isAuthenticated) {
+      alert('Please login to write a review');
+      this.router.navigate(['/login']);
+      return;
+    }
+    this.showReviewForm = !this.showReviewForm;
+  }
+
+  loadMoreReviews(): void {
+    alert('Load more reviews functionality to be implemented');
   }
 }

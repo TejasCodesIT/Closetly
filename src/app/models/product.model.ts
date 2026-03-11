@@ -4,6 +4,9 @@ export interface Seller {
   status: string;
   location: string;
   comment?: string;
+  avatar?: string;
+  badge?: string;
+  quote?: string;
 }
 
 export interface Product {

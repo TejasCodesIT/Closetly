@@ -12,6 +12,7 @@ export interface Review {
   rating: number;
   comment?: string;
   reviewerName?: string;
+  reviewerAvatar?: string;
   rentalDays?: number | null;
   deleted?: boolean;
   createdAt?: string;
