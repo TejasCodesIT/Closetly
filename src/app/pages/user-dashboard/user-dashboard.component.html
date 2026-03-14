@@ -17,6 +17,11 @@
         <img class="nav-icon" src="https://static.codia.ai/s/image_b99bf352-81f4-460e-ac03-bbd4ffb4f0a2.png" alt="Dashboard icon" width="23" height="23" />
         <span class="nav-label active-label">Dashboard</span>
       </div>
+      <!-- Wishlist -->
+      <div class="nav-item" routerLink="/wishlist">
+        <img class="nav-icon-lg" src="https://static.codia.ai/s/image_ade5b301-0327-47f6-9f7b-0299093fc8b1.png" alt="Wishlist icon" width="26" height="26" />
+        <span class="nav-label">Wishlist</span>
+      </div>
       <!-- Profile -->
       <div class="nav-item">
         <img class="nav-icon-lg" src="https://static.codia.ai/s/image_baab5201-3079-4e31-b19f-e5a92ca1e78c.png" alt="Profile icon" width="20" height="20" />
@@ -139,6 +144,27 @@
           </div>
         </div>
       </div><!-- /content-left -->
+
+      <!-- Wishlist Section -->
+      <div class="wishlist-section" *ngIf="wishlistItems.length > 0">
+        <h2 class="section-title">My Wishlist</h2>
+        <div class="wishlist-grid">
+          <div class="wishlist-item" *ngFor="let item of wishlistItems">
+            <div class="wishlist-item-image" *ngIf="item.productImages && item.productImages[0]">
+              <img [src]="item.productImages[0]" [alt]="item.productTitle" />
+            </div>
+            <div class="wishlist-item-content">
+              <h4 class="wishlist-item-title">{{ item.productTitle }}</h4>
+              <p class="wishlist-item-price" *ngIf="item.productSalePrice">${{ item.productSalePrice }}</p>
+              <p class="wishlist-item-price" *ngIf="item.productRentPricePerDay && !item.productSalePrice">${{ item.productRentPricePerDay }}/day</p>
+              <div class="wishlist-item-actions">
+                <button class="btn-view" (click)="viewProduct(item.productId)">View</button>
+                <button class="btn-remove" (click)="removeFromWishlist(item.productId)">Remove</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
 
       <!-- ── Right panel ── -->
       <aside class="right-panel">

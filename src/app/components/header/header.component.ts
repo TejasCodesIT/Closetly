@@ -59,8 +59,7 @@ export class HeaderComponent {
       this.router.navigate(['/login']);
       return;
     }
-    // TODO: Navigate to wishlist page
-    alert('Wishlist functionality to be implemented');
+    this.router.navigate(['/wishlist']);
   }
 
   handleBag(): void {
@@ -68,7 +67,6 @@ export class HeaderComponent {
       this.router.navigate(['/login']);
       return;
     }
-    // TODO: Navigate to bag/cart page
-    alert('Bag functionality to be implemented');
+    this.router.navigate(['/cart']);
   }
 }

@@ -1,58 +1,260 @@
-<div class="product-detail" *ngIf="product && !loading">
-  <!-- PAGE CONTENT -->
-  <div class="page-wrap">
-    <!-- BREADCRUMB -->
-    <nav class="breadcrumb" aria-label="Breadcrumb">
-      <a href="#">Home</a>
-      <img class="sep" src="https://static.codia.ai/s/image_50c33d3e-0bdb-47ed-bb02-800b48b117a1.png" alt=">" />
-      <a href="#">Designer Bags</a>
-      <img class="sep" src="https://static.codia.ai/s/image_53e02def-67f5-4d69-87d4-6b37e2056e88.png" alt=">" />
-      <span class="current">{{product.brand}} {{product.title}}</span>
-    </nav>
+<div data-codia-role="app_shell">
+  <div data-codia-role="scroll_content">
+    <div data-codia-role="shared_rail">
+      <!-- MAIN CONTENT -->
+      <main class="main-content" *ngIf="product && !loading">
+        <!-- BREADCRUMB -->
+        <div class="breadcrumb">
+          <a href="#" class="breadcrumb-item" routerLink="/home">Home</a>
+          <img class="breadcrumb-sep" src="https://static.codia.ai/s/image_0296a3f5-88e4-4282-b454-23cb766785d4.png" alt=">" />
+          <a href="#" class="breadcrumb-item active" routerLink="/products">Designer Bags</a>
+          <img class="breadcrumb-sep" src="https://static.codia.ai/s/image_6eb48ca4-f259-4b29-8482-11cc2ad56dd6.png" alt=">" />
+          <span class="breadcrumb-item current">{{ product.brand }} {{ product.title }}</span>
+        </div>
 
-    <!-- PRODUCT SECTION -->
-    <section class="product-section">
-      <!-- Left: Gallery -->
-      <div class="product-gallery">
-        <div class="product-main-image">
-          <img id="main-product-img"
-            [src]="product.images?.[currentImageIndex] || 'https://static.codia.ai/s/image_4ffa8115-c153-4596-bd1d-8e8f22712a15.png'"
-            [alt]="product.title" />
-        </div>
-        <div class="product-thumbnails">
-          <div class="thumb-item"
-            *ngFor="let img of product.images; let i = index"
-            [class.active]="i === currentImageIndex"
-            [attr.data-src]="img"
-            (click)="setCurrentImage(i)">
-            <img [src]="img" [alt]="'Thumbnail ' + (i + 1)" />
+        <!-- Product Row: Image + Info -->
+        <div class="product-row">
+          <!-- Left: Image Panel -->
+          <div class="product-image-panel">
+            <div class="product-main-img-wrap">
+              <img class="product-main-img"
+                   [src]="product.images && product.images[currentImageIndex] ? product.images[currentImageIndex] : 'https://static.codia.ai/s/image_9464f4dd-11c5-4954-bb2d-d9f9d5f316e4.png'"
+                   [alt]="product.title" />
+            </div>
+            <!-- Thumbnails -->
+            <div class="product-thumbs">
+              <div class="thumb-item"
+                   *ngFor="let img of product.images; let i = index; trackBy: trackByIndex"
+                   [class.active]="i === currentImageIndex"
+                   (click)="setCurrentImage(i)">
+                <img [src]="img" [alt]="'Thumbnail ' + (i + 1)" />
+              </div>
+              <div class="thumb-overlay" *ngIf="product.images && product.images.length > 4">
+                <span class="plus-text">+{{ product.images.length - 4 }}</span>
+              </div>
+            </div>
           </div>
-          <div class="thumb-more" *ngIf="product.images && product.images.length > 4">
-            <div class="thumb-more-bg"></div>
-            <span class="thumb-more-label">+{{product.images.length - 4}}</span>
+
+          <!-- Right: Product Info -->
+          <div class="product-info-panel">
+            <div class="product-brand">{{ product.brand }}</div>
+            <div class="product-rating-row">
+              <img class="star-icon" src="https://static.codia.ai/s/image_0557151d-6473-414a-a3a3-c62c0cd4cb87.png" alt="star" />
+              <span class="product-rating-val">{{ getAverageRating() }}</span>
+              <span class="product-rating-count">({{ reviews.length }} reviews)</span>
+            </div>
+            <h1 class="product-title">{{ product.title }}</h1>
+
+            <!-- Badges -->
+            <div class="product-badges">
+              <div class="badge badge-size">
+                <span>Size: {{ product.size || 'Medium' }}</span>
+              </div>
+              <div class="badge badge-condition">
+                <span>{{ product.condition || 'Excellent Condition' }}</span>
+              </div>
+              <div class="badge-auth">
+                <img src="https://static.codia.ai/s/image_54e2e025-3349-468f-b71f-ac645d553aae.png" alt="auth" />
+                <span>Authenticated</span>
+              </div>
+            </div>
+
+            <!-- Rental Period Box -->
+            <div class="rental-box" *ngIf="showBookingForm">
+              <div class="rental-box-header">
+                <span class="rental-label">Rental Period</span>
+                <a href="#" class="rental-calendar-link" (click)="toggleBookingForm()">View Calendar</a>
+              </div>
+              <form [formGroup]="bookingForm" (ngSubmit)="createBooking()">
+                <div class="rental-dates">
+                  <div class="rental-date-box">
+                    <span class="rental-date-label">START DATE</span>
+                    <div class="rental-date-row">
+                      <input type="date" formControlName="startDate" class="rental-date-input" [min]="minDate" required>
+                      <img class="rental-date-icon" src="https://static.codia.ai/s/image_fedfa40a-3c34-4242-97a9-98a07d6308f7.png" alt="calendar" />
+                    </div>
+                  </div>
+                  <div class="rental-date-box end">
+                    <span class="rental-date-label">END DATE</span>
+                    <div class="rental-date-row">
+                      <input type="date" formControlName="endDate" class="rental-date-input" [min]="bookingForm.get('startDate')?.value" required>
+                      <img class="rental-date-icon" src="https://static.codia.ai/s/image_3a7d3abe-d7de-4e47-b513-0205d59a5aeb.png" alt="calendar" />
+                    </div>
+                  </div>
+                </div>
+                <div class="rental-duration-row">
+                  <span class="rental-duration-label">Rental duration:</span>
+                  <span class="rental-duration-val">{{ getRentalDuration() }} Days</span>
+                </div>
+                <div class="rental-actions">
+                  <button type="button" class="btn-cancel" (click)="toggleBookingForm()">Cancel</button>
+                  <button type="submit" class="btn-confirm" [disabled]="!bookingForm.valid">Confirm Booking</button>
+                </div>
+              </form>
+            </div>
+
+            <!-- CTA Buttons -->
+            <div class="cta-row">
+              <button class="btn-rent" type="button" (click)="handleRentClick()" *ngIf="product.rentPricePerDay">
+                <img class="btn-rent-bg" src="https://static.codia.ai/s/image_3a30302d-a4da-4b5b-b989-1789579a0350.png" alt="" aria-hidden="true" />
+                <span class="btn-rent-label">Rent Now</span>
+                <span class="btn-rent-price">${{ product.rentPricePerDay }}/day</span>
+              </button>
+              <button class="btn-buy" type="button" (click)="handleBuyClick()" *ngIf="product.salePrice">
+                <img class="btn-buy-bg" src="https://static.codia.ai/s/image_3eb6582c-a34f-4ab1-a1f7-22199b4625e4.png" alt="" aria-hidden="true" />
+                <span class="btn-buy-label">Buy Now</span>
+                <span class="btn-buy-price">${{ product.salePrice }}</span>
+              </button>
+            </div>
+
+            <!-- Add to Bag -->
+            <button class="add-to-bag-wrap" type="button" (click)="handleAddToBag()" *ngIf="product.rentPricePerDay && !showBookingForm">
+              <img class="add-to-bag-bg" src="https://static.codia.ai/s/image_187dc26c-8f7f-49bc-b87a-8bf9c8c12c48.png" alt="" aria-hidden="true" />
+              <div class="add-to-bag-inner">
+                <img class="add-to-bag-icon" src="https://static.codia.ai/s/image_0557151d-6473-414a-a3a3-c62c0cd4cb87.png" alt="bag" />
+                <span class="add-to-bag-text">Add to Bag</span>
+              </div>
+            </button>
+
+            <!-- Separator -->
+            <img class="product-separator" src="https://static.codia.ai/s/image_60e75e2d-a1b2-47b0-b46a-05571ee15a0e.png" alt="" aria-hidden="true" />
+
+            <!-- Seller Info -->
+            <div class="seller-row">
+              <div class="seller-left">
+                <div class="seller-info-row">
+                  <img class="seller-avatar" [src]="product.seller?.avatar || 'https://static.codia.ai/s/image_68cb98eb-ec9e-4061-b7f5-9221381244be.png'" [alt]="product.seller?.name" />
+                  <div>
+                    <div class="seller-name">{{ product.seller?.name || 'Seller Name' }}</div>
+                  </div>
+                </div>
+                <div class="seller-sub">Elite Seller &bull; {{ product.seller?.location || 'Location' }}</div>
+                <p class="seller-quote">"{{ product.description || 'Product description goes here.' }}"</p>
+              </div>
+              <button class="btn-chat" type="button" (click)="startChat()">
+                <img class="btn-chat-bg" src="https://static.codia.ai/s/image_b262f9cd-6a1c-4220-bf3a-d0939b2135c2.png" alt="" aria-hidden="true" />
+                <img class="btn-chat-icon" src="https://static.codia.ai/s/image_4dd1639c-56ae-48a0-a1e0-f80f84373ac7.png" alt="chat" />
+                <span class="btn-chat-text">Chat with Seller</span>
+              </button>
+            </div>
+
+            <!-- Accordion -->
+            <div class="accordion-wrap">
+              <!-- Accordion: Product Description -->
+              <div class="accordion-item">
+                <div class="accordion-header" (click)="toggleSection('description')">
+                  <span class="accordion-title">Product Description</span>
+                  <img class="accordion-icon" src="https://static.codia.ai/s/image_c54ca1ad-e421-4c39-862a-f48b141572e6.png" alt="chevron" />
+                </div>
+                <div class="accordion-body" [class.open]="expandedSections['description']">
+                  <p>{{product?.description || 'The Jacquemus Le Grand Chiquito is an iconic structured leather tote featuring the brand\'s signature minimalist aesthetic. Crafted from smooth calfskin leather with the embossed brand logo on the flap. Includes removable shoulder strap. Size: Medium (20 x 14 x 8 cm). Color: Tan / Caramel.'}}</p>
+                </div>
+              </div>
+
+              <!-- Accordion: Shipping & Returns -->
+              <div class="accordion-item">
+                <div class="accordion-header" (click)="toggleSection('shipping')">
+                  <span class="accordion-title">Shipping &amp; Returns</span>
+                  <img class="accordion-icon" src="https://static.codia.ai/s/image_21050874-5823-4906-aa91-3ccbc1f27e56.png" alt="chevron" />
+                </div>
+                <div class="accordion-body" [class.open]="expandedSections['shipping']">
+                  <p>Free insured shipping both ways. Items ship in Closetly-branded protective packaging. Return must be initiated within 24 hours of rental end date. Extended rental periods available upon seller approval.</p>
+                </div>
+              </div>
+
+              <!-- Accordion: Authenticity Guarantee -->
+              <div class="accordion-item">
+                <div class="accordion-header" (click)="toggleSection('auth')">
+                  <span class="accordion-title">Authenticity Guarantee</span>
+                  <img class="accordion-icon" src="https://static.codia.ai/s/image_0ee599d5-cc3c-4a53-a95c-ae4b01395cc4.png" alt="chevron" />
+                </div>
+                <div class="accordion-body" [class.open]="expandedSections['auth']">
+                  <p>All items on Closetly are verified by our expert authentication team. This item has been authenticated and certified genuine. Closetly offers a full refund if any item is found to be inauthentic.</p>
+                </div>
+              </div>
+            </div>
           </div>
-        </div>
+        </div><!-- end product-row -->
+
+        <!-- Divider -->
+        <div class="divider-line"></div>
+
+        <!-- Community Reviews -->
+        <section class="reviews-section">
+          <div class="reviews-header">
+            <h2 class="reviews-title">Community Reviews</h2>
+            <a href="#" class="reviews-write-link" (click)="toggleReviewForm()" *ngIf="isAuthenticated">Write a Review</a>
+          </div>
+
+          <!-- Review Form -->
+          <div class="review-form-container" *ngIf="showReviewForm && isAuthenticated">
+            <form [formGroup]="reviewForm" (ngSubmit)="submitReview()" class="review-form">
+              <div class="form-group">
+                <label>Rating:</label>
+                <div class="rating-input">
+                  <input type="radio" id="star5" formControlName="rating" value="5">
+                  <label for="star5">★</label>
+                  <input type="radio" id="star4" formControlName="rating" value="4">
+                  <label for="star4">★</label>
+                  <input type="radio" id="star3" formControlName="rating" value="3">
+                  <label for="star3">★</label>
+                  <input type="radio" id="star2" formControlName="rating" value="2">
+                  <label for="star2">★</label>
+                  <input type="radio" id="star1" formControlName="rating" value="1">
+                  <label for="star1">★</label>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="comment">Comment:</label>
+                <textarea id="comment" formControlName="comment" rows="4" placeholder="Share your experience..."></textarea>
+              </div>
+              <div class="form-actions">
+                <button type="button" class="btn-cancel" (click)="toggleReviewForm()">Cancel</button>
+                <button type="submit" class="btn-submit" [disabled]="!reviewForm.valid">Submit Review</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="reviews-grid">
+            <!-- Review Cards -->
+            <article class="review-card" *ngFor="let review of reviews; trackBy: trackByReviewId">
+              <div class="review-user-row">
+                <img class="review-avatar" [src]="review.reviewerAvatar || 'https://static.codia.ai/s/image_11653843-c0a2-4fa1-bbeb-a4d7dacd60d7.png'" [alt]="review.reviewerName" />
+                <span class="review-username">{{ review.reviewerName || 'Anonymous' }}</span>
+              </div>
+              <div class="review-stars">
+                <img class="review-star" *ngFor="let star of getStars(review.rating)" [src]="star" alt="star" />
+              </div>
+              <p class="review-text">{{ review.comment }}</p>
+              <span class="review-badge">{{ review.rentalDays ? 'RENTED FOR ' + review.rentalDays + ' DAYS' : 'PURCHASED' }}</span>
+            </article>
+          </div>
+
+          <!-- Load More -->
+          <div class="load-more-wrap" *ngIf="reviews.length >= 3">
+            <button class="btn-load-more" type="button" (click)="loadMoreReviews()">
+              <img class="btn-load-more-bg" src="https://static.codia.ai/s/image_3eb6582c-a34f-4ab1-a1f7-22199b4625e4.png" alt="" aria-hidden="true" />
+              <span class="btn-load-more-text">Load More Reviews</span>
+            </button>
+          </div>
+        </section>
+      </main>
+
+      <!-- LOADING STATE -->
+      <div *ngIf="loading" class="loading-state">
+        <p>Loading product details...</p>
       </div>
 
-      <!-- Right: Product Info -->
-      <div class="product-info">
-        <!-- Brand + Rating -->
-        <div class="product-brand-row">
-          <span class="product-brand">{{product.brand}}</span>
-          <div class="product-rating">
-            <img src="https://static.codia.ai/s/image_82efb932-da27-4ab8-8173-9adf52d56b02.png" alt="star" />
-            <span class="product-rating-val">{{getAverageRating()}}</span>
-            <span class="product-rating-count">({{reviews.length}} reviews)</span>
-          </div>
-        </div>
-
-        <!-- Title -->
-        <h1 class="product-title">{{product.title}}</h1>
+      <!-- ERROR STATE -->
+      <div *ngIf="!loading && !product" class="error-state">
+        <p>Product not found.</p>
+        <a routerLink="/products" class="btn-primary">Back to Products</a>
+      </div>
 
         <!-- Badges -->
         <div class="product-badges">
-          <div class="badge badge-size" *ngIf="product.size">Size: {{product.size}}</div>
-          <div class="badge badge-condition" *ngIf="product.condition">{{product.condition}}</div>
+          <div class="badge badge-size" *ngIf="product?.size">Size: {{product?.size}}</div>
+          <div class="badge badge-condition" *ngIf="product?.condition">{{product?.condition}}</div>
           <div class="badge badge-auth">
             <img src="https://static.codia.ai/s/image_5fe81a0d-7e53-4b31-9ff6-d1ba4930b694.png" alt="auth dot" />
             Authenticated
@@ -60,7 +262,7 @@
         </div>
 
         <!-- Rental Period Card -->
-        <div class="rental-card" *ngIf="product.isForRent">
+        <div class="rental-card" *ngIf="product?.isForRent">
           <div class="rental-card-header">
             <span class="rental-card-title">Rental Period</span>
             <a class="rental-card-link" href="#">View Calendar</a>
@@ -69,33 +271,33 @@
             <div class="rental-date-box">
               <span class="rental-date-label">START DATE</span>
               <div class="rental-date-row">
-                <span class="rental-date-val">{{product.rentalStart || 'Oct 24, 2023'}}</span>
+                <span class="rental-date-val">{{product?.rentalStart || 'Oct 24, 2023'}}</span>
                 <img class="rental-date-icon" src="https://static.codia.ai/s/image_5d1825de-bc10-4f2c-b2a8-3b696c5d8632.png" alt="calendar" />
               </div>
             </div>
             <div class="rental-date-box">
               <span class="rental-date-label">END DATE</span>
               <div class="rental-date-row">
-                <span class="rental-date-val">{{product.rentalEnd || 'Oct 28, 2023'}}</span>
+                <span class="rental-date-val">{{product?.rentalEnd || 'Oct 28, 2023'}}</span>
                 <img class="rental-date-icon" src="https://static.codia.ai/s/image_49affc74-8bcb-4279-a5af-62f28b60fc12.png" alt="calendar" />
               </div>
             </div>
           </div>
           <div class="rental-duration-row">
             <span class="rental-duration-label">Rental duration:</span>
-            <span class="rental-duration-val">{{product.rentalDuration || 4}} Days</span>
+            <span class="rental-duration-val">{{product?.rentalDuration || 4}} Days</span>
           </div>
         </div>
 
         <!-- Action Buttons -->
         <div class="action-btns">
-          <button class="btn-rent" id="btn-rent" *ngIf="product.isForRent" (click)="handleRentClick()">
+          <button class="btn-rent" id="btn-rent" *ngIf="product?.isForRent" (click)="handleRentClick()">
             <span class="btn-rent-label">Rent Now</span>
-            <span class="btn-rent-price" *ngIf="product.rentPricePerDay">${{product.rentPricePerDay}} / day</span>
+            <span class="btn-rent-price" *ngIf="product?.rentPricePerDay">${{product?.rentPricePerDay}} / day</span>
           </button>
-          <button class="btn-buy" id="btn-buy" *ngIf="product.isForSale" (click)="handleBuyClick()">
+          <button class="btn-buy" id="btn-buy" *ngIf="product?.isForSale" (click)="handleBuyClick()">
             <span class="btn-buy-label">Buy Now</span>
-            <span class="btn-buy-price" *ngIf="product.salePrice">${{product.salePrice}}</span>
+            <span class="btn-buy-price" *ngIf="product?.salePrice">${{product?.salePrice}}</span>
           </button>
         </div>
 
@@ -121,10 +323,10 @@
         <div class="seller-section">
           <div class="seller-row">
             <div class="seller-left">
-              <img class="seller-avatar" src="{{product.seller?.avatar || 'https://static.codia.ai/s/image_68a9a3b4-36e3-4fbe-8117-3e43ae375f8e.png'}}" [alt]="product.seller?.name || 'Seller'" />
+              <img class="seller-avatar" src="{{product?.seller?.avatar || 'https://static.codia.ai/s/image_68a9a3b4-36e3-4fbe-8117-3e43ae375f8e.png'}}" [alt]="product?.seller?.name || 'Seller'" />
               <div class="seller-info">
-                <span class="seller-name">{{product.seller?.name || 'Sophie V.'}}</span>
-                <span class="seller-meta">{{product.seller?.badge || 'Elite Seller'}} &middot; {{product.seller?.location || 'Paris, FR'}}</span>
+                <span class="seller-name">{{product?.seller?.name || 'Sophie V.'}}</span>
+                <span class="seller-meta">{{product?.seller?.badge || 'Elite Seller'}} &middot; {{product?.seller?.location || 'Paris, FR'}}</span>
               </div>
             </div>
             <button class="btn-chat" (click)="handleChatClick()">
@@ -132,7 +334,7 @@
               <span class="btn-chat-label">Chat with Seller</span>
             </button>
           </div>
-          <p class="seller-quote">"{{product.seller?.quote || 'Loved this bag for fashion week but ready to share the love. Perfectly maintained in dust bag.'}}"</p>
+          <p class="seller-quote">"{{product?.seller?.quote || 'Loved this bag for fashion week but ready to share the love. Perfectly maintained in dust bag.'}}"</p>
         </div>
 
         <!-- Accordion: Product Description -->
@@ -142,8 +344,8 @@
             <span class="accordion-title">Product Description</span>
             <img class="accordion-icon" src="https://static.codia.ai/s/image_c54ca1ad-e421-4c39-862a-f48b141572e6.png" alt="chevron" />
           </div>
-          <div class="accordion-body" [class.open]="activeSection === 'description'">
-            <p>{{product.description || 'The Jacquemus Le Grand Chiquito is an iconic structured leather tote featuring the brand\'s signature minimalist aesthetic. Crafted from smooth calfskin leather with the embossed brand logo on the flap. Includes removable shoulder strap. Size: Medium (20 x 14 x 8 cm). Color: Tan / Caramel.'}}</p>
+          <div class="accordion-body" [class.open]="expandedSections['description']">
+            <p>{{product?.description || 'The Jacquemus Le Grand Chiquito is an iconic structured leather tote featuring the brand\'s signature minimalist aesthetic. Crafted from smooth calfskin leather with the embossed brand logo on the flap. Includes removable shoulder strap. Size: Medium (20 x 14 x 8 cm). Color: Tan / Caramel.'}}</p>
           </div>
         </div>
 
@@ -154,7 +356,7 @@
             <span class="accordion-title">Shipping &amp; Returns</span>
             <img class="accordion-icon" src="https://static.codia.ai/s/image_21050874-5823-4906-aa91-3ccbc1f27e56.png" alt="chevron" />
           </div>
-          <div class="accordion-body" [class.open]="activeSection === 'shipping'">
+          <div class="accordion-body" [class.open]="expandedSections['shipping']">
             <p>Free insured shipping both ways. Items ship in Closetly-branded protective packaging. Return must be initiated within 24 hours of rental end date. Extended rental periods available upon seller approval.</p>
           </div>
         </div>
@@ -166,23 +368,20 @@
             <span class="accordion-title">Authenticity Guarantee</span>
             <img class="accordion-icon" src="https://static.codia.ai/s/image_0ee599d5-cc3c-4a53-a95c-ae4b01395cc4.png" alt="chevron" />
           </div>
-          <div class="accordion-body" [class.open]="activeSection === 'auth'">
+          <div class="accordion-body" [class.open]="expandedSections['auth']">
             <p>All items on Closetly are verified by our expert authentication team. This item has been authenticated and certified genuine. Closetly offers a full refund if any item is found to be inauthentic.</p>
           </div>
         </div>
       </div>
       <!-- /product-info -->
-    </section>
-    <!-- /product-section -->
-
-    <!-- PAGE SEPARATOR -->
+    <!-- /main-content -->
     <div class="page-separator"></div>
 
     <!-- COMMUNITY REVIEWS -->
     <section class="reviews-section">
       <div class="reviews-header">
         <h2 class="reviews-title">Community Reviews</h2>
-        <a class="reviews-link" href="#" (click)="toggleReviewForm($event)">Write a Review</a>
+        <a class="reviews-link" href="#" (click)="toggleReviewForm()">Write a Review</a>
       </div>
 
       <div class="reviews-grid">

@@ -5,8 +5,12 @@ import { Router } from '@angular/router';
 import { BookingService } from '../../services/booking.service';
 import { NotificationService } from '../../services/notification.service';
 import { UserService } from '../../services/user.service';
+import { WishlistService } from '../../services/wishlist.service';
+import { ProductService } from '../../services/product.service';
 import { Booking } from '../../models/booking.model';
 import { Notification } from '../../models/notification.model';
+import { Product } from '../../models/product.model';
+import { WishlistItem } from '../../models/wishlist.model';
 
 @Component({
   selector: 'app-user-dashboard',
@@ -18,6 +22,7 @@ import { Notification } from '../../models/notification.model';
 export class UserDashboardComponent implements OnInit {
   bookings: Booking[] = [];
   notifications: Notification[] = [];
+  wishlistItems: WishlistItem[] = [];
   activeRentals: number = 0;
   totalEarnings: number = 0;
   closetValue: number = 0;
@@ -29,11 +34,14 @@ export class UserDashboardComponent implements OnInit {
     private bookingService: BookingService,
     private notificationService: NotificationService,
     private userService: UserService,
+    private wishlistService: WishlistService,
+    private productService: ProductService,
     private router: Router
   ) {}
 
   ngOnInit(): void {
     this.loadCurrentUser();
+    this.loadWishlist();
   }
 
   loadCurrentUser(): void {
@@ -46,6 +54,18 @@ export class UserDashboardComponent implements OnInit {
       },
       error: (error) => {
         console.error('Error loading current user:', error);
+      }
+    });
+  }
+
+  loadWishlist(): void {
+    this.wishlistService.getWishlistItems().subscribe({
+      next: (wishlistItems: WishlistItem[]) => {
+        this.wishlistItems = wishlistItems;
+      },
+      error: (error) => {
+        console.error('Error loading wishlist:', error);
+        this.wishlistItems = [];
       }
     });
   }
@@ -148,5 +168,21 @@ export class UserDashboardComponent implements OnInit {
       default:
         return 'Notification';
     }
+  }
+
+  removeFromWishlist(productId: number): void {
+    this.wishlistService.removeFromWishlist(productId).subscribe({
+      next: () => {
+        // The service already updates the subject, so the UI will update automatically
+        console.log('Item removed from wishlist');
+      },
+      error: (error) => {
+        console.error('Error removing from wishlist:', error);
+      }
+    });
+  }
+
+  viewProduct(productId: number): void {
+    this.router.navigate(['/products', productId]);
   }
 }
