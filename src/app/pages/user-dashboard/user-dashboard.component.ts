@@ -11,13 +11,14 @@ import { Booking } from '../../models/booking.model';
 import { Notification } from '../../models/notification.model';
 import { Product } from '../../models/product.model';
 import { WishlistItem } from '../../models/wishlist.model';
+import { SidebarComponent } from '../../components/sidebar/sidebar.component';
 
 @Component({
   selector: 'app-user-dashboard',
   templateUrl: './user-dashboard.component.html',
   styleUrls: ['./user-dashboard.component.scss'],
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule]
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, SidebarComponent]
 })
 export class UserDashboardComponent implements OnInit {
   bookings: Booking[] = [];

@@ -30,6 +30,15 @@ export interface RegisterRequest {
   longitude?: number;
 }
 
+export interface ResetPasswordRequest {
+  token: string;
+  newPassword: string;
+}
+
+export interface ForgotPasswordRequest {
+  email: string;
+}
+
 export interface ApiError {
   status: number;
   message: string;

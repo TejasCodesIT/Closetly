@@ -1,0 +1,65 @@
+<!-- SIDEBAR -->
+<nav class="sidebar" aria-label="Main navigation">
+
+  <!-- Logo block -->
+  <div class="sidebar-logo">
+    <div class="sidebar-logo-row">
+      <img class="sidebar-logo-icon" src="https://static.codia.ai/s/image_63e8a2f7-0081-471c-97bb-ae946464e161.png" alt="Closetly logo" width="50" height="50" />
+      <span class="sidebar-logo-name">Closetly</span>
+    </div>
+    <span class="sidebar-logo-tagline">PREMIUM FASHION</span>
+  </div>
+
+  <!-- Dashboard -->
+  <div class="nav-item" [class.nav-item-active-wrapper]="activeItem === 'dashboard'" (click)="navigateTo('/user-dashboard')">
+    <div class="nav-item" [class.nav-item-active]="activeItem === 'dashboard'" *ngIf="activeItem === 'dashboard'; else dashboardInactive">
+      <img src="https://static.codia.ai/s/image_0d4426f1-2051-48af-b39e-e98164a77316.png" alt="Dashboard icon" width="24" height="24" />
+      <span class="nav-item-active-label">Dashboard</span>
+    </div>
+    <ng-template #dashboardInactive>
+      <img src="https://static.codia.ai/s/image_0d4426f1-2051-48af-b39e-e98164a77316.png" alt="Dashboard icon" width="24" height="24" />
+      <span class="nav-item-label">Dashboard</span>
+    </ng-template>
+  </div>
+
+  <!-- Profile -->
+  <div class="nav-item" [class.nav-item-active-wrapper]="activeItem === 'profile'" (click)="navigateTo('/profile')">
+    <div class="nav-item-active" *ngIf="activeItem === 'profile'; else profileInactive">
+      <img src="https://static.codia.ai/s/image_b56a1d81-3e06-4e02-b64a-a51868663efe.png" alt="Profile icon" width="22" height="21" />
+      <span class="nav-item-active-label">Profile</span>
+    </div>
+    <ng-template #profileInactive>
+      <img src="https://static.codia.ai/s/image_b56a1d81-3e06-4e02-b64a-a51868663efe.png" alt="Profile icon" width="22" height="21" />
+      <span class="nav-item-label">Profile</span>
+    </ng-template>
+  </div>
+
+  <!-- My Products -->
+  <div class="nav-item-std" (click)="navigateTo('/my-products')">
+    <img src="https://static.codia.ai/s/image_9547a690-fa49-4fa5-b6fe-fe3c35163055.png" alt="My Products icon" width="20" height="26" />
+    <span class="nav-item-std-label">My Products</span>
+  </div>
+
+  <!-- Messages -->
+  <div class="nav-item-std" (click)="navigateTo('/messages')">
+    <img src="https://static.codia.ai/s/image_cf38bdc4-cb36-4bfb-96a8-8b6677d77908.png" alt="Messages icon" width="26" height="26" />
+    <span class="nav-item-std-label">Messages</span>
+  </div>
+
+  <!-- Settings -->
+  <div class="nav-item-std" (click)="navigateTo('/settings')">
+    <img src="https://static.codia.ai/s/image_d589ef01-7963-4735-800d-eab5749b2048.png" alt="Settings icon" width="26" height="26" />
+    <span class="nav-item-std-label">Settings</span>
+  </div>
+
+  <div class="sidebar-spacer"></div>
+
+  <!-- Logout -->
+  <div class="logout-wrapper">
+    <button class="logout-btn" type="button" (click)="logout()">
+      <img src="https://static.codia.ai/s/image_834e9f72-73c3-4fe8-b0bb-42a32c94c33b.png" alt="Logout icon" width="13" height="14" />
+      <span class="logout-label">Logout</span>
+    </button>
+  </div>
+
+</nav>

@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { AuthService } from '../../services/auth.service';
 import { RegisterRequest } from '../../models/auth.model';
@@ -10,13 +10,14 @@ import { RegisterRequest } from '../../models/auth.model';
   templateUrl: './register.component.html',
   styleUrls: ['./register.component.scss'],
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink]
+  imports: [CommonModule, ReactiveFormsModule]
 })
 export class RegisterComponent {
   registerForm: FormGroup;
   loading = false;
   submitted = false;
   errorMessage = '';
+  showPassword = false;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -27,18 +28,16 @@ export class RegisterComponent {
       email: ['', [Validators.required, Validators.email]],
       fullName: ['', [Validators.required, Validators.minLength(3)]],
       password: ['', [Validators.required, Validators.minLength(6)]],
-      confirmPassword: ['', Validators.required],
+      termsAccepted: [false, Validators.requiredTrue],
       latitude: [null],
       longitude: [null]
-    }, { validators: this.passwordMatchValidator });
+    });
   }
 
   get f() { return this.registerForm.controls; }
 
-  passwordMatchValidator(group: FormGroup) {
-    const password = group.get('password')?.value;
-    const confirmPassword = group.get('confirmPassword')?.value;
-    return password === confirmPassword ? null : { passwordMismatch: true };
+  togglePasswordVisibility(): void {
+    this.showPassword = !this.showPassword;
   }
 
   onSubmit() {
@@ -49,27 +48,30 @@ export class RegisterComponent {
       return;
     }
 
+
     this.loading = true;
-    const registerRequest: RegisterRequest = {
+
+    const registerData: RegisterRequest = {
       email: this.f['email'].value,
-      password: this.f['password'].value,
       fullName: this.f['fullName'].value,
-      latitude: this.f['latitude'].value || undefined,
-      longitude: this.f['longitude'].value || undefined
+      password: this.f['password'].value,
+      latitude: this.f['latitude'].value,
+      longitude: this.f['longitude'].value
     };
 
-    this.authService.register(registerRequest).subscribe({
+    this.authService.register(registerData).subscribe({
       next: () => {
-        this.router.navigate(['/products']);
+        this.loading = false;
+        this.router.navigate(['/login']);
       },
       error: (error) => {
-        this.errorMessage = error.error?.message || 'Registration failed. Please try again.';
         this.loading = false;
+        this.errorMessage = error.error?.message || 'Registration failed. Please try again.';
       }
     });
   }
 
-  getCurrentLocation() {
+  getLocation() {
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         (position) => {
@@ -80,8 +82,11 @@ export class RegisterComponent {
         },
         (error) => {
           console.error('Error getting location:', error);
+          this.errorMessage = 'Unable to get your location. Please try again.';
         }
       );
+    } else {
+      this.errorMessage = 'Geolocation is not supported by this browser.';
     }
   }
 }

@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { AuthResponse, LoginRequest, RegisterRequest, User } from '../models/auth.model';
+import { AuthResponse, LoginRequest, RegisterRequest, ResetPasswordRequest, ForgotPasswordRequest, User } from '../models/auth.model';
 
 @Injectable({
   providedIn: 'root'
@@ -26,6 +26,14 @@ export class AuthService {
       .pipe(
         tap(response => this.storeToken(response.accessToken))
       );
+  }
+
+  forgotPassword(request: ForgotPasswordRequest): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/forgot-password`, request);
+  }
+
+  resetPassword(request: ResetPasswordRequest): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/reset-password`, request);
   }
 
   loadCurrentUser() {

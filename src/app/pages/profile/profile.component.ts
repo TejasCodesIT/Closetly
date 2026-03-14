@@ -1,21 +1,25 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators, FormControl } from '@angular/forms';
 import { AuthService } from '../../services/auth.service';
 import { User } from '../../models/auth.model';
+import { SidebarComponent } from '../../components/sidebar/sidebar.component';
 
 @Component({
   selector: 'app-profile',
   templateUrl: './profile.component.html',
   styleUrls: ['./profile.component.scss'],
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule]
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, SidebarComponent]
 })
 export class ProfileComponent implements OnInit {
   currentUser: User | null = null;
   editForm: FormGroup;
-  isEditing = false;
   loading = true;
+
+  // Form controls
+  get fullNameControl() { return this.editForm.get('fullName') as FormControl; }
+  get emailControl() { return this.editForm.get('email') as FormControl; }
 
   constructor(
     private authService: AuthService,
@@ -39,20 +43,25 @@ export class ProfileComponent implements OnInit {
         longitude: this.currentUser.longitude
       });
     }
-    console.log(this.currentUser);
-    const token = localStorage.getItem('token');
     this.loading = false;
   }
 
-  toggleEdit(): void {
-    this.isEditing = !this.isEditing;
+  cancelEdit(): void {
+    // Reset form to original values
+    if (this.currentUser) {
+      this.editForm.patchValue({
+        fullName: this.currentUser.fullName,
+        email: this.currentUser.email,
+        latitude: this.currentUser.latitude,
+        longitude: this.currentUser.longitude
+      });
+    }
   }
 
   saveChanges(): void {
     if (this.editForm.invalid) return;
     // Call API to update user profile
     console.log('Updating profile:', this.editForm.value);
-    this.isEditing = false;
   }
 
   updateLocation(): void {
