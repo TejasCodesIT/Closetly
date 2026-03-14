@@ -1,0 +1,179 @@
+<div class="app-shell">
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar">
+    <!-- Brand -->
+    <div class="sidebar-brand">
+      <img class="brand-avatar" src="https://static.codia.ai/s/image_09595caf-a10b-47a6-97d5-c31abb914eea.png" alt="Closetly logo" width="50" height="50" />
+      <div>
+        <span class="brand-name">Closetly</span>
+        <span class="brand-sub">Premium Fashion</span>
+      </div>
+    </div>
+
+    <!-- Nav -->
+    <nav>
+      <!-- Active: Dashboard -->
+      <div class="nav-item active">
+        <img class="nav-icon" src="https://static.codia.ai/s/image_b99bf352-81f4-460e-ac03-bbd4ffb4f0a2.png" alt="Dashboard icon" width="23" height="23" />
+        <span class="nav-label active-label">Dashboard</span>
+      </div>
+      <!-- Profile -->
+      <div class="nav-item">
+        <img class="nav-icon-lg" src="https://static.codia.ai/s/image_baab5201-3079-4e31-b19f-e5a92ca1e78c.png" alt="Profile icon" width="20" height="20" />
+        <span class="nav-label">Profile</span>
+      </div>
+      <!-- My Products -->
+      <div class="nav-item">
+        <img class="nav-icon-lg" src="https://static.codia.ai/s/image_ade5b301-0327-47f6-9f7b-0299093fc8b1.png" alt="My Products icon" width="26" height="26" />
+        <span class="nav-label" style="font-size:18px;color:#6E7588;">My Products</span>
+      </div>
+      <!-- Messages -->
+      <div class="nav-item">
+        <img class="nav-icon-lg" src="https://static.codia.ai/s/image_96868679-47dc-4395-9b6f-38e55bfa3aa2.png" alt="Messages icon" width="26" height="26" />
+        <span class="nav-label" style="font-size:18px;color:#6C7386;">Messages</span>
+      </div>
+      <!-- Reviews -->
+      <div class="nav-item">
+        <img class="nav-icon-lg" src="https://static.codia.ai/s/image_eabb1d0c-30b4-4ef4-b8d2-2c11cf8c47c4.png" alt="Reviews icon" width="26" height="25" />
+        <span class="nav-label">Reviews</span>
+      </div>
+    </nav>
+
+    <!-- User profile at bottom -->
+    <div class="sidebar-user">
+      <div class="sidebar-user-inner">
+        <img class="sidebar-user-divider" src="https://static.codia.ai/s/image_3b57c2ee-88b5-4c6b-bea4-c437b73b5281.png" alt="" width="317" height="1" />
+        <div class="user-avatar-wrap">
+          <img class="user-avatar-img" src="https://static.codia.ai/s/image_82da7971-10cc-4f86-99e9-3ccec8e7fa14.png" alt="Alex Rivera avatar" width="50" height="50" />
+          <span class="user-avatar-letter">C</span>
+        </div>
+        <div class="user-info">
+          <span class="user-name">Alex Rivera</span>
+          <span class="user-email">alex&#64;closetly.com</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── Main + Right panel ── -->
+  <div class="main-wrap">
+
+    <!-- Topbar -->
+    <header class="topbar">
+      <h1 class="topbar-title">User Dashboard</h1>
+      <div class="topbar-actions">
+        <img class="bell-icon" src="https://static.codia.ai/s/image_81acc932-632b-49aa-8329-4a5eb8f1475b.png" alt="Notifications bell" width="50" height="50" />
+        <button class="btn-list-new" (click)="listNewItem()"><span>List New Item</span></button>
+      </div>
+    </header>
+
+    <!-- Content body -->
+    <div class="content-body">
+      <div class="content-left">
+
+        <!-- Stats row -->
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-card-bg"></div>
+            <span class="stat-label">ACTIVE RENTALS</span>
+            <span class="stat-value">{{ activeRentals }}</span>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-bg" style="border-color:#2F0F3F;"></div>
+            <span class="stat-label">TOTALEARNINGS</span>
+            <span class="stat-value large">${{ totalEarnings }}</span>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-bg" style="border-color:#300F41;border-radius:10px;"></div>
+            <span class="stat-label">CLOSET VALUE</span>
+            <span class="stat-value large" style="color:#D1D4D9;">${{ closetValue }}k</span>
+          </div>
+        </div>
+
+        <!-- My Bookings -->
+        <div class="bookings-card">
+          <div class="bookings-card-bg"></div>
+          <div class="bookings-inner">
+            <!-- Header -->
+            <div class="bookings-header">
+              <h2 class="bookings-title">My Bookings</h2>
+              <div class="bookings-tabs">
+                <div class="tab-active" [class.active]="activeTab === 'active'" (click)="switchTab('active')">
+                  <div class="tab-active-bg"></div>
+                  <span>Active</span>
+                </div>
+                <span class="tab-history" [class.active]="activeTab === 'history'" (click)="switchTab('history')">History</span>
+              </div>
+            </div>
+
+            <!-- Table header -->
+            <div class="table-header-row">
+              <span class="th-cell">ITEM</span>
+              <span class="th-cell">DATE</span>
+              <span class="th-cell">STATUS</span>
+              <span class="th-cell">ACTION</span>
+            </div>
+
+            <!-- Booking rows -->
+            <div class="booking-row" *ngFor="let booking of bookings" [class.last]="booking === bookings[bookings.length - 1]">
+              <div class="booking-item-cell">
+                <img class="booking-item-img" src="https://static.codia.ai/s/image_d508a211-08a2-4305-aa2f-6f752adf173b.png" alt="Item" width="51" height="60" />
+                <div class="booking-item-name">
+                  <span class="booking-name-line">Booking #{{ booking.id }}</span>
+                  <span class="booking-name-line">Product ID: {{ booking.productId }}</span>
+                </div>
+              </div>
+              <span class="booking-date">{{ booking.startDate | date:'MMM dd' }} - {{ booking.endDate | date:'MMM dd' }}</span>
+              <div class="booking-status">
+                <span class="badge" [ngClass]="{
+                  'badge-pending': booking.status === 'PENDING',
+                  'badge-approved': booking.status === 'APPROVED',
+                  'badge-rejected': booking.status === 'REJECTED'
+                }">{{ booking.status }}</span>
+              </div>
+              <div class="booking-action">
+                <button class="action-link" (click)="viewDetails(booking.id)">View Details</button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div><!-- /content-left -->
+
+      <!-- ── Right panel ── -->
+      <aside class="right-panel">
+
+        <!-- Notifications -->
+        <div class="notif-card">
+          <div class="notif-card-bg"></div>
+          <div class="notif-inner">
+            <div class="notif-header">
+              <span class="notif-title">Notifications</span>
+              <button class="notif-clear" (click)="clearNotifications()">Clear All</button>
+            </div>
+
+            <!-- Notification items -->
+            <div class="notif-item" *ngFor="let notif of notifications">
+              <img class="notif-icon" [src]="getNotificationIcon(notif.type || 'default')" [alt]="notif.type || 'notification'" width="39" height="40" />
+              <div class="notif-body">
+                <p class="notif-name">{{ getNotificationTitle(notif.type || 'default') }}</p>
+                <p class="notif-desc">{{ notif.content }}</p>
+                <p class="notif-time">{{ notif.createdAt | date:'short' }}</p>
+              </div>
+            </div>
+
+            <button class="view-all-btn">View All Activity</button>
+          </div>
+        </div>
+
+        <!-- Referral card -->
+        <div class="referral-card">
+          <p class="referral-title">Share your closet &amp; earn.</p>
+          <p class="referral-desc">Get up to $50 credit for every friend you refer.</p>
+          <button class="btn-refer" (click)="referFriend()">Refer a Friend</button>
+        </div>
+
+      </aside>
+    </div><!-- /content-body -->
+  </div><!-- /main-wrap -->
+</div><!-- /app-shell -->

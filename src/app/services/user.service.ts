@@ -19,4 +19,8 @@ export class UserService {
   getCurrentUser(): Observable<User> {
     return this.http.get<User>(`${this.apiUrl}/me`);
   }
+
+  getUserStats(): Observable<{activeRentals: number, totalEarnings: number, closetValue: number}> {
+    return this.http.get<{activeRentals: number, totalEarnings: number, closetValue: number}>(`${this.apiUrl}/stats`);
+  }
 }

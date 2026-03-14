@@ -5,7 +5,8 @@ import { RegisterComponent } from './pages/register/register.component';
 import { ProductsComponent } from './pages/products/products.component';
 import { ProductDetailComponent } from './pages/product-detail/product-detail.component';
 import { ProfileComponent } from './pages/profile/profile.component';
-import { SellerDashboardComponent } from './pages/seller-dashboard/seller-dashboard.component';
+import { UserDashboardComponent } from './pages/user-dashboard/user-dashboard.component';
+import { ListNewItemComponent } from './pages/list-new-item/list-new-item.component';
 import { ChatComponent } from './pages/chat/chat.component';
 import { AdminDashboardComponent } from './pages/admin-dashboard/admin-dashboard.component';
 import { AuthGuard } from './guards/auth.guard';
@@ -19,7 +20,8 @@ export const routes: Routes = [
   { path: 'products', component: ProductsComponent },
   { path: 'products/:id', component: ProductDetailComponent },
   { path: 'profile', component: ProfileComponent, canActivate: [AuthGuard] },
-  { path: 'seller-dashboard', component: SellerDashboardComponent, canActivate: [AuthGuard] },
+  { path: 'user-dashboard', component: UserDashboardComponent, canActivate: [AuthGuard] },
+  { path: 'list-new-item', component: ListNewItemComponent, canActivate: [AuthGuard] },
   { path: 'chat', component: ChatComponent, canActivate: [AuthGuard] },
   { path: 'admin', component: AdminDashboardComponent, canActivate: [AuthGuard, AdminGuard] },
   { path: 'community', redirectTo: '/home', pathMatch: 'full' }, // Placeholder for community page

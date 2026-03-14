@@ -20,6 +20,10 @@ export class BookingService {
     return this.http.get<Booking[]>(`${this.apiUrl}/product/${productId}`);
   }
 
+  getUserBookings(): Observable<Booking[]> {
+    return this.http.get<Booking[]>(`${this.apiUrl}/user`);
+  }
+
   approveBooking(bookingId: number, sellerId: number): Observable<Booking> {
     return this.http.post<Booking>(
       `${this.apiUrl}/${bookingId}/approve`,

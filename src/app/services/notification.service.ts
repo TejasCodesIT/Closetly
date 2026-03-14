@@ -24,6 +24,14 @@ export class NotificationService {
     return this.http.get<Notification[]>(`${this.apiUrl}/user/${userId}`);
   }
 
+  getUserNotifications(): Observable<Notification[]> {
+    return this.http.get<Notification[]>(`${this.apiUrl}/user`);
+  }
+
+  clearAllNotifications(): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/clear`);
+  }
+
   createNotification(notification: Notification): Observable<Notification> {
     return this.http.post<Notification>(this.apiUrl, notification);
   }

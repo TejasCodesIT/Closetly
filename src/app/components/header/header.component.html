@@ -22,6 +22,7 @@
         <img class="nav-icon-user" src="https://static.codia.ai/s/image_488a2251-0411-48dc-be39-48f8df575557.png" alt="profile" (click)="toggleMenu()" />
         <div *ngIf="showMenu" class="dropdown-menu">
           <a routerLink="/profile" class="menu-item">Profile</a>
+          <a routerLink="/user-dashboard" class="menu-item">Dashboard</a>
           <button (click)="logout()" class="menu-item logout-btn">Logout</button>
         </div>
       </div>
