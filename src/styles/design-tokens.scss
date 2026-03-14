@@ -1,0 +1,303 @@
+// ============================================================================
+// DESIGN TOKENS - Comprehensive Design System
+// ============================================================================
+
+// ============================================================================
+// COLORS
+// ============================================================================
+
+// Primary Brand Colors
+$color-primary: #6d28d9; // Deep Purple
+$color-primary-light: #a78bfa;
+$color-primary-dark: #5b21b6;
+
+// Secondary Brand Colors
+$color-secondary: #ec4899; // Pink/Magenta
+$color-secondary-light: #f472b6;
+$color-secondary-dark: #be185d;
+
+// Neutral Colors - Grays
+$color-white: #ffffff;
+$color-black: #000000;
+$color-gray-50: #f9fafb;
+$color-gray-100: #f3f4f6;
+$color-gray-200: #e5e7eb;
+$color-gray-300: #d1d5db;
+$color-gray-400: #9ca3af;
+$color-gray-500: #6b7280;
+$color-gray-600: #4b5563;
+$color-gray-700: #374151;
+$color-gray-800: #1f2937;
+$color-gray-900: #111827;
+
+// Semantic Colors
+$color-success: #10b981; // Green
+$color-success-light: #d1fae5;
+$color-warning: #f59e0b; // Amber
+$color-warning-light: #fef3c7;
+$color-error: #ef4444; // Red
+$color-error-light: #fee2e2;
+$color-info: #3b82f6; // Blue
+$color-info-light: #dbeafe;
+
+// Backgrounds & Surfaces
+$color-bg-light: #ffffff;
+$color-bg-dark: #0f172a;
+$color-surface-light: #f9fafb;
+$color-surface-dark: #1e293b;
+$color-surface-glass: rgba(255, 255, 255, 0.08);
+
+// Text Colors
+$color-text-primary: #111827;
+$color-text-secondary: #6b7280;
+$color-text-light: #9ca3af;
+$color-text-inverse: #ffffff;
+
+// ============================================================================
+// TYPOGRAPHY
+// ============================================================================
+
+// Font Families
+$font-family-base: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+$font-family-display: 'Poppins', 'Playfair Display', serif;
+$font-family-mono: 'Monaco', 'Courier New', monospace;
+
+// Font Sizes
+$font-size-xs: 0.75rem; // 12px
+$font-size-sm: 0.875rem; // 14px
+$font-size-base: 1rem; // 16px
+$font-size-lg: 1.125rem; // 18px
+$font-size-xl: 1.25rem; // 20px
+$font-size-2xl: 1.5rem; // 24px
+$font-size-3xl: 1.875rem; // 30px
+$font-size-4xl: 2.25rem; // 36px
+$font-size-5xl: 3rem; // 48px
+$font-size-6xl: 3.75rem; // 60px
+
+// Font Weights
+$font-weight-light: 300;
+$font-weight-normal: 400;
+$font-weight-medium: 500;
+$font-weight-semibold: 600;
+$font-weight-bold: 700;
+$font-weight-extrabold: 800;
+
+// Line Heights
+$line-height-tight: 1.2;
+$line-height-normal: 1.5;
+$line-height-relaxed: 1.75;
+$line-height-loose: 2;
+
+// Letter Spacing
+$letter-spacing-tight: -0.02em;
+$letter-spacing-normal: 0em;
+$letter-spacing-wide: 0.02em;
+$letter-spacing-wider: 0.05em;
+
+// ============================================================================
+// SPACING
+// ============================================================================
+
+$spacing-0: 0;
+$spacing-1: 0.25rem; // 4px
+$spacing-2: 0.5rem; // 8px
+$spacing-3: 0.75rem; // 12px
+$spacing-4: 1rem; // 16px
+$spacing-5: 1.25rem; // 20px
+$spacing-6: 1.5rem; // 24px
+$spacing-8: 2rem; // 32px
+$spacing-10: 2.5rem; // 40px
+$spacing-12: 3rem; // 48px
+$spacing-16: 4rem; // 64px
+$spacing-20: 5rem; // 80px
+$spacing-24: 6rem; // 96px
+$spacing-32: 8rem; // 128px
+
+// ============================================================================
+// BORDER RADIUS
+// ============================================================================
+
+$radius-none: 0;
+$radius-sm: 0.375rem; // 6px
+$radius-base: 0.5rem; // 8px
+$radius-md: 0.75rem; // 12px
+$radius-lg: 1rem; // 16px
+$radius-xl: 1.5rem; // 24px
+$radius-2xl: 2rem; // 32px
+$radius-full: 9999px;
+
+// Aliases for backward compatibility
+$border-radius-none: $radius-none;
+$border-radius-sm: $radius-sm;
+$border-radius-base: $radius-base;
+$border-radius-md: $radius-md;
+$border-radius-lg: $radius-lg;
+$border-radius-xl: $radius-xl;
+$border-radius-2xl: $radius-2xl;
+$border-radius-full: $radius-full;
+
+// ============================================================================
+// SHADOWS
+// ============================================================================
+
+$shadow-none: none;
+$shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+$shadow-base: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+$shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+$shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+$shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+$shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+
+// Glassmorphism Shadow
+$shadow-glass: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+
+// Color Shadows
+$shadow-primary: 0 10px 40px -15px rgba(109, 40, 217, 0.3);
+$shadow-secondary: 0 10px 40px -15px rgba(236, 72, 153, 0.3);
+
+// Glow Effects
+$shadow-glow-primary: 0 0 20px rgba(109, 40, 217, 0.4);
+$shadow-glow-secondary: 0 0 20px rgba(236, 72, 153, 0.4);
+
+// ============================================================================
+// TRANSITIONS & ANIMATIONS
+// ============================================================================
+
+// Timing Functions
+$ease-linear: linear;
+$ease-in: cubic-bezier(0.4, 0, 1, 1);
+$ease-out: cubic-bezier(0, 0, 0.2, 1);
+$ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+$ease-bounce: cubic-bezier(0.68, -0.55, 0.265, 1.55);
+
+// Transition Durations
+$transition-duration-fast: 150ms;
+$transition-duration-base: 250ms;
+$transition-duration-slow: 350ms;
+$transition-duration-slower: 500ms;
+
+// Aliases for backward compatibility / common usage
+$transition-fast: $transition-duration-fast;
+$transition-base: $transition-duration-base;
+$transition-slow: $transition-duration-slow;
+$transition-slower: $transition-duration-slower;
+
+// Standard Transitions
+$transition-color: color $transition-duration-base $ease-in-out;
+$transition-background: background-color $transition-duration-base $ease-in-out;
+$transition-transform: transform $transition-duration-base $ease-in-out;
+$transition-shadow: box-shadow $transition-duration-base $ease-in-out;
+$transition-all: all $transition-duration-base $ease-in-out;
+
+// ============================================================================
+// BREAKPOINTS
+// ============================================================================
+
+$breakpoint-xs: 320px;
+$breakpoint-sm: 640px;
+$breakpoint-md: 768px;
+$breakpoint-lg: 1024px;
+$breakpoint-xl: 1280px;
+
+// ============================================================================
+// MIXINS
+// ============================================================================
+
+// Responsive Breakpoint Mixin
+@mixin respond-to($breakpoint) {
+  @if $breakpoint == 'xs' {
+    @media (min-width: $breakpoint-xs) {
+      @content;
+    }
+  } @else if $breakpoint == 'sm' {
+    @media (min-width: $breakpoint-sm) {
+      @content;
+    }
+  } @else if $breakpoint == 'md' {
+    @media (min-width: $breakpoint-md) {
+      @content;
+    }
+  } @else if $breakpoint == 'lg' {
+    @media (min-width: $breakpoint-lg) {
+      @content;
+    }
+  } @else if $breakpoint == 'xl' {
+    @media (min-width: $breakpoint-xl) {
+      @content;
+    }
+  }
+}
+
+// Transition Mixin
+@mixin transition($property: all, $duration: $transition-base, $ease: $ease-in-out) {
+  transition: $property $duration $ease;
+}
+
+// Flexbox Utilities
+@mixin flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@mixin flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+@mixin flex-column {
+  display: flex;
+  flex-direction: column;
+}
+
+// Button Base Styles
+@mixin button-base {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: $radius-base;
+  font-family: $font-family-base;
+  font-weight: $font-weight-medium;
+  text-decoration: none;
+  cursor: pointer;
+  transition: $transition-all;
+  outline: none;
+
+  &:focus {
+    box-shadow: 0 0 0 3px rgba($color-primary, 0.3);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+// Glassmorphism Effect
+@mixin glass {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+@mixin glassmorphism {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+// Text Utilities
+@mixin text-truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@mixin text-ellipsis-multiline($lines: 2) {
+  display: -webkit-box;
+  -webkit-line-clamp: $lines;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}

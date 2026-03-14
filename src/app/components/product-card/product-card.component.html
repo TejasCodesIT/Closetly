@@ -1,0 +1,19 @@
+<div class="product-card">
+  <div class="product-image" *ngIf="product.images && product.images[0]">
+    <img [src]="product.images[0]" alt="Product: {{ product.title }}" />
+    <div class="badges">
+      <span *ngIf="product.isForSale" class="badge sale">Sale</span>
+      <span *ngIf="product.isForRent" class="badge rent">Rent</span>
+    </div>
+  </div>
+
+  <div class="product-content">
+    <h3 class="product-title">{{ product.title }}</h3>
+    <p class="product-brand" *ngIf="product.brand">{{ product.brand }}</p>
+    <p class="product-size" *ngIf="product.size">Size: {{ product.size }}</p>
+
+    <div class="product-price">{{ displayPrice }}</div>
+
+    <a [routerLink]="['/products', product.id]" class="btn btn-link">View Details</a>
+  </div>
+</div>
