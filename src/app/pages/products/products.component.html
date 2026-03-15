@@ -1,52 +1,26 @@
 <div class="products-page">
-  <!-- Hero Section -->
-  <section class="products-hero">
-    <div class="hero-overlay"></div>
-    <div class="hero-content">
-      <h1 class="hero-title">Browse Our Collection</h1>
-      <p class="hero-subtitle">Discover premium fashion pieces curated for you</p>
-    </div>
-  </section>
-
   <!-- Main Content -->
   <div class="products-container">
     <div class="container">
-      <!-- Filters Section -->
-      <div class="filters-section glass-card">
-        <div class="search-bar">
+      <!-- Top Controls: Filter Button and Sort -->
+      <div class="top-controls">
+        <button class="filter-button" (click)="openFilterPanel()">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="11" cy="11" r="8"></circle>
-            <path d="m21 21-4.35-4.35"></path>
+            <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
           </svg>
-          <input
-            type="text"
-            placeholder="Search products..."
-            [(ngModel)]="searchQuery"
-            (keyup.enter)="onSearchChange()"
-            class="search-input"
-          />
-        </div>
+          Filters
+        </button>
 
-        <div class="filters-group">
-          <div class="filter-item">
-            <label>Sort By:</label>
-            <select [(ngModel)]="sortBy" (change)="onFilterChange()" class="filter-select">
-              <option *ngFor="let option of sortOptions" [value]="option.value">
-                {{ option.label }}
-              </option>
-            </select>
-          </div>
-
-          <div class="filter-item">
-            <label>Type:</label>
-            <select [(ngModel)]="filterType" (change)="onFilterChange()" class="filter-select">
-              <option *ngFor="let filter of filterTypes" [value]="filter.value">
-                {{ filter.label }}
-              </option>
-            </select>
-          </div>
+        <div class="sort-section">
+          <label>Sort By</label>
+          <select [(ngModel)]="sortBy" (change)="onFilterChange()" class="sort-select">
+            <option *ngFor="let option of sortOptions" [value]="option.value">
+              {{ option.label }}
+            </option>
+          </select>
         </div>
       </div>
+
 
       <!-- Results Info -->
       <div class="results-info" *ngIf="!loading && products.length > 0">
@@ -105,4 +79,25 @@
       </div>
     </div>
   </div>
+
+  <!-- Mobile Filter Panel -->
+  <app-mobile-filter-panel
+    *ngIf="isFilterPanelOpen"
+    [sortBy]="sortBy"
+    [filterType]="filterType"
+    [filterBrand]="filterBrand"
+    [filterSize]="filterSize"
+    [filterCondition]="filterCondition"
+    [priceMin]="priceMin"
+    [priceMax]="priceMax"
+    [sortOptions]="sortOptions"
+    [filterTypes]="filterTypes"
+    [brandOptions]="brandOptions"
+    [sizeOptions]="sizeOptions"
+    [conditionOptions]="conditionOptions"
+    (closePanel)="closeFilterPanel()"
+    (applyFilters)="applyFilters()"
+    (clearFilters)="clearFilters()"
+    (filtersChange)="onFilterChange()">
+  </app-mobile-filter-panel>
 </div>

@@ -42,8 +42,23 @@ export class ProductService {
       .set('size', size.toString());
 
     if (filters) {
-      if (filters.category) {
-        params = params.set('category', filters.category);
+      if (filters.search) {
+        params = params.set('search', filters.search);
+      }
+      if (filters.sort) {
+        params = params.set('sort', filters.sort);
+      }
+      if (filters.type) {
+        params = params.set('type', filters.type);
+      }
+      if (filters.brand) {
+        params = params.set('brand', filters.brand);
+      }
+      if (filters.size) {
+        params = params.set('size', filters.size);
+      }
+      if (filters.condition) {
+        params = params.set('condition', filters.condition);
       }
       if (filters.priceMin) {
         params = params.set('priceMin', filters.priceMin);

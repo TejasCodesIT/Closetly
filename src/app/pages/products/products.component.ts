@@ -5,13 +5,14 @@ import { RouterLink } from '@angular/router';
 import { ProductService } from '../../services/product.service';
 import { Product } from '../../models/product.model';
 import { ProductCardComponent } from '../../components/product-card/product-card.component';
+import { MobileFilterPanelComponent } from '../../components/mobile-filter-panel/mobile-filter-panel.component';
 
 @Component({
   selector: 'app-products',
   templateUrl: './products.component.html',
   styleUrls: ['./products.component.scss'],
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, ProductCardComponent]
+  imports: [CommonModule, FormsModule, RouterLink, ProductCardComponent, MobileFilterPanelComponent]
 })
 export class ProductsComponent implements OnInit {
   products: Product[] = [];
@@ -23,6 +24,13 @@ export class ProductsComponent implements OnInit {
   searchQuery = '';
   sortBy = 'newest';
   filterType = '';
+  filterBrand = '';
+  filterSize = '';
+  filterCondition = '';
+  priceMin = '';
+  priceMax = '';
+
+  isFilterPanelOpen = false;
 
   sortOptions = [
     { value: 'newest', label: 'Newest' },
@@ -37,6 +45,32 @@ export class ProductsComponent implements OnInit {
     { value: 'buy', label: 'For Sale' }
   ];
 
+  brandOptions = [
+    { value: '', label: 'All Brands' },
+    { value: 'gucci', label: 'Gucci' },
+    { value: 'prada', label: 'Prada' },
+    { value: 'louis-vuitton', label: 'Louis Vuitton' },
+    { value: 'chanel', label: 'Chanel' },
+    { value: 'dior', label: 'Dior' }
+  ];
+
+  sizeOptions = [
+    { value: '', label: 'All Sizes' },
+    { value: 'xs', label: 'XS' },
+    { value: 's', label: 'S' },
+    { value: 'm', label: 'M' },
+    { value: 'l', label: 'L' },
+    { value: 'xl', label: 'XL' }
+  ];
+
+  conditionOptions = [
+    { value: '', label: 'All Conditions' },
+    { value: 'new', label: 'New' },
+    { value: 'like-new', label: 'Like New' },
+    { value: 'good', label: 'Good' },
+    { value: 'fair', label: 'Fair' }
+  ];
+
   constructor(private productService: ProductService) {}
 
   ngOnInit(): void {
@@ -45,7 +79,18 @@ export class ProductsComponent implements OnInit {
 
   loadProducts(): void {
     this.loading = true;
-    this.productService.listProducts(this.currentPage, this.pageSize).subscribe({
+    const filters: any = {};
+
+    if (this.searchQuery) filters.search = this.searchQuery;
+    if (this.sortBy) filters.sort = this.sortBy;
+    if (this.filterType) filters.type = this.filterType;
+    if (this.filterBrand) filters.brand = this.filterBrand;
+    if (this.filterSize) filters.size = this.filterSize;
+    if (this.filterCondition) filters.condition = this.filterCondition;
+    if (this.priceMin) filters.priceMin = this.priceMin;
+    if (this.priceMax) filters.priceMax = this.priceMax;
+
+    this.productService.searchProducts(this.currentPage, this.pageSize, filters).subscribe({
       next: (page) => {
         this.products = page.content;
         this.totalElements = page.totalElements;
@@ -72,6 +117,31 @@ export class ProductsComponent implements OnInit {
   onFilterChange(): void {
     this.currentPage = 0;
     this.loadProducts();
+  }
+
+  openFilterPanel(): void {
+    this.isFilterPanelOpen = true;
+  }
+
+  closeFilterPanel(): void {
+    this.isFilterPanelOpen = false;
+  }
+
+  applyFilters(): void {
+    this.closeFilterPanel();
+    this.onFilterChange();
+  }
+
+  clearFilters(): void {
+    this.sortBy = 'newest';
+    this.filterType = '';
+    this.filterBrand = '';
+    this.filterSize = '';
+    this.filterCondition = '';
+    this.priceMin = '';
+    this.priceMax = '';
+    this.closeFilterPanel();
+    this.onFilterChange();
   }
 
   nextPage(): void {

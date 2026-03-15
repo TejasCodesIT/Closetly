@@ -1,25 +1,71 @@
 <!-- NAV -->
 <nav class="nav">
   <div class="nav-inner">
-    <a routerLink="/" class="nav-logo">
-      <img src="https://static.codia.ai/s/image_20fd8944-c1ee-4ac4-a4ca-5560cb6ccc37.png" alt="Closetly logo icon" />
-      <span class="nav-logo-text">Closetly</span>
-    </a>
+    <div class="nav-left">
+      <button
+        type="button"
+        class="nav-hamburger"
+        (click)="toggleMobileNav()"
+        aria-label="Open navigation"
+        [attr.aria-expanded]="isMobileNavOpen"
+      >
+        <span class="hamburger-line"></span>
+        <span class="hamburger-line"></span>
+        <span class="hamburger-line"></span>
+      </button>
+
+      <a routerLink="/" class="nav-logo">
+        <img src="https://static.codia.ai/s/image_20fd8944-c1ee-4ac4-a4ca-5560cb6ccc37.png" alt="Closetly logo icon" />
+        <span class="nav-logo-text">Closetly</span>
+      </a>
+    </div>
+
     <div class="nav-links">
       <a routerLink="/products" [class.active]="isActiveRoute('/products')">Rent</a>
       <a routerLink="/products?type=buy">Buy</a>
       <a routerLink="/seller-dashboard" *ngIf="isAuthenticated">Sell</a>
       <a routerLink="/community">Community</a>
     </div>
-    <div class="nav-search">
-      <img src="https://static.codia.ai/s/image_22f4ba94-96a5-4915-9751-ad59ca7fde59.png" alt="search icon" />
-      <input type="text" placeholder="Search brands, styles, or creators..." />
+
+    <div class="nav-search" [class.open]="isSearchOpen">
+      <button type="button" class="nav-search-toggle" (click)="toggleSearch()" aria-label="Search">
+        <img src="https://static.codia.ai/s/image_22f4ba94-96a5-4915-9751-ad59ca7fde59.png" alt="search icon" />
+      </button>
+
+      <div class="nav-search-input" [class.visible]="isSearchOpen">
+        <input
+          type="text"
+          placeholder="Search brands, styles, or creators..."
+          [value]="searchQuery"
+          (input)="searchQuery = $any($event.target).value"
+          (keydown.enter)="submitSearch()"
+        />
+        <button type="button" class="nav-search-close" (click)="closeSearch()" aria-label="Close search">
+          &times;
+        </button>
+      </div>
     </div>
+
     <div class="nav-icons">
-      <img class="nav-icon-heart" src="https://static.codia.ai/s/image_e72b14c4-b938-46ca-85be-1ec9d11210fb.png" alt="wishlist" (click)="handleWishlist()" />
-      <img class="nav-icon-bag" src="https://static.codia.ai/s/image_a32e452e-5bf1-4d13-9433-7cec49e3811a.png" alt="bag" (click)="handleBag()" />
+      <img
+        class="nav-icon-heart"
+        src="https://static.codia.ai/s/image_e72b14c4-b938-46ca-85be-1ec9d11210fb.png"
+        alt="wishlist"
+        (click)="handleWishlist()"
+      />
+      <img
+        class="nav-icon-bag"
+        src="https://static.codia.ai/s/image_a32e452e-5bf1-4d13-9433-7cec49e3811a.png"
+        alt="bag"
+        (click)="handleBag()"
+      />
       <div class="user-menu" *ngIf="isAuthenticated">
-        <img class="nav-icon-user" src="https://static.codia.ai/s/image_488a2251-0411-48dc-be39-48f8df575557.png" alt="profile" (click)="toggleMenu()" />
+        <img
+          class="nav-icon-user"
+          src="https://static.codia.ai/s/image_488a2251-0411-48dc-be39-48f8df575557.png"
+          alt="profile"
+          (click)="toggleMenu()"
+        />
         <div *ngIf="showMenu" class="dropdown-menu">
           <a routerLink="/profile" class="menu-item">Profile</a>
           <a routerLink="/user-dashboard" class="menu-item">Dashboard</a>
@@ -27,9 +73,40 @@
         </div>
       </div>
       <div *ngIf="!isAuthenticated" class="auth-links">
-        <a routerLink="/login" class="btn-login">Login</a>
-        <a routerLink="/register" class="btn-register">Register</a>
-      </div>
+
+  <a
+    routerLink="/login"
+    routerLinkActive="active"
+    [routerLinkActiveOptions]="{ exact: true }"
+    class="btn-login"
+  >
+    Login
+  </a>
+
+  <a
+    routerLink="/register"
+    routerLinkActive="active"
+    [routerLinkActiveOptions]="{ exact: true }"
+    class="btn-register"
+  >
+    Sign Up
+  </a>
+
+</div>
+    </div>
+  </div>
+
+  <div class="mobile-nav-drawer" [class.open]="isMobileNavOpen" (click)="closeMobileNav()">
+    <div class="mobile-nav-panel" (click)="$event.stopPropagation()">
+      <button type="button" class="mobile-nav-close" (click)="closeMobileNav()" aria-label="Close navigation">
+        &times;
+      </button>
+      <nav class="mobile-nav-links">
+        <a routerLink="/products" (click)="closeMobileNav()">Rent</a>
+        <a routerLink="/products?type=buy" (click)="closeMobileNav()">Buy</a>
+        <a routerLink="/seller-dashboard" *ngIf="isAuthenticated" (click)="closeMobileNav()">Sell</a>
+        <a routerLink="/community" (click)="closeMobileNav()">Community</a>
+      </nav>
     </div>
   </div>
 </nav>

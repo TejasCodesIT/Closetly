@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink, Router, NavigationEnd } from '@angular/router';
+import { RouterLink, RouterLinkActive, Router, NavigationEnd } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { User } from '../../models/auth.model';
 import { filter } from 'rxjs/operators';
@@ -10,7 +10,7 @@ import { filter } from 'rxjs/operators';
   templateUrl: './header.component.html',
   styleUrls: ['./header.component.scss'],
   standalone: true,
-  imports: [CommonModule, RouterLink]
+  imports: [CommonModule, RouterLink, RouterLinkActive]
 })
 export class HeaderComponent {
   isAuthenticated = false;
@@ -18,6 +18,11 @@ export class HeaderComponent {
   isAdmin = false;
   showMenu = false;
   currentRoute = '';
+
+  // Responsive UI state
+  isSearchOpen = false;
+  isMobileNavOpen = false;
+  searchQuery = '';
 
   constructor(
     private authService: AuthService,
@@ -30,11 +35,11 @@ export class HeaderComponent {
     });
 
     // Track current route for active link highlighting
-    this.router.events.pipe(
-      filter(event => event instanceof NavigationEnd)
-    ).subscribe((event: NavigationEnd) => {
-      this.currentRoute = event.url;
-    });
+   this.router.events.pipe(
+  filter(event => event instanceof NavigationEnd)
+).subscribe((event: NavigationEnd) => {
+  this.currentRoute = event.url;
+});
 
     // Set initial route
     this.currentRoute = this.router.url;
@@ -42,6 +47,47 @@ export class HeaderComponent {
 
   toggleMenu(): void {
     this.showMenu = !this.showMenu;
+  }
+
+  toggleSearch(): void {
+    this.isSearchOpen = !this.isSearchOpen;
+
+    if (this.isSearchOpen) {
+      // Close mobile nav when search opens to prevent overlap.
+      this.isMobileNavOpen = false;
+    } else {
+      this.searchQuery = '';
+    }
+  }
+
+  closeSearch(): void {
+    this.isSearchOpen = false;
+    this.searchQuery = '';
+  }
+
+  submitSearch(): void {
+    const query = this.searchQuery?.trim();
+    if (!query) {
+      this.closeSearch();
+      return;
+    }
+
+    // Example search routing; adjust as needed.
+    this.router.navigate(['/products'], { queryParams: { q: query } });
+    this.closeSearch();
+  }
+
+  toggleMobileNav(): void {
+    this.isMobileNavOpen = !this.isMobileNavOpen;
+
+    if (this.isMobileNavOpen) {
+      // Close search when the navigation drawer is open.
+      this.isSearchOpen = false;
+    }
+  }
+
+  closeMobileNav(): void {
+    this.isMobileNavOpen = false;
   }
 
   logout(): void {
