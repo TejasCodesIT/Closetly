@@ -3,7 +3,7 @@ import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angula
 import { Router, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { AuthService } from '../../services/auth.service';
-import { ForgotPasswordRequest, ResetPasswordRequest } from '../../models/auth.model';
+import { ForgotPasswordRequest } from '../../models/auth.model';
 
 @Component({
   selector: 'app-forgot-password',
@@ -13,9 +13,7 @@ import { ForgotPasswordRequest, ResetPasswordRequest } from '../../models/auth.m
   imports: [CommonModule, ReactiveFormsModule, RouterLink]
 })
 export class ForgotPasswordComponent {
-  step: 'request' | 'reset' = 'request';
-  requestForm: FormGroup;
-  resetForm: FormGroup;
+  forgotForm: FormGroup;
   loading = false;
   submitted = false;
   errorMessage = '';
@@ -26,89 +24,38 @@ export class ForgotPasswordComponent {
     private router: Router,
     private authService: AuthService
   ) {
-    this.requestForm = this.formBuilder.group({
+    this.forgotForm = this.formBuilder.group({
       email: ['', [Validators.required, Validators.email]]
     });
-
-    this.resetForm = this.formBuilder.group({
-      token: ['', [Validators.required]],
-      newPassword: ['', [Validators.required, Validators.minLength(6)]],
-      confirmPassword: ['', [Validators.required]]
-    }, { validators: this.passwordMatchValidator });
   }
 
-  get requestF() { return this.requestForm.controls; }
-  get resetF() { return this.resetForm.controls; }
+  get f() { return this.forgotForm.controls; }
 
-  passwordMatchValidator(group: FormGroup) {
-    const password = group.get('newPassword')?.value;
-    const confirmPassword = group.get('confirmPassword')?.value;
-    return password === confirmPassword ? null : { passwordMismatch: true };
-  }
-
-  onRequestSubmit() {
+  onSubmit() {
     this.submitted = true;
     this.errorMessage = '';
     this.successMessage = '';
 
-    if (this.requestForm.invalid) {
+    if (this.forgotForm.invalid) {
       return;
     }
 
     this.loading = true;
-
     const request: ForgotPasswordRequest = {
-      email: this.requestF['email'].value
+      email: this.f['email'].value
     };
 
     this.authService.forgotPassword(request).subscribe({
-      next: () => {
+      next: (response) => {
         this.loading = false;
-        this.successMessage = 'Password reset email sent successfully. Please check your email for the reset token.';
-        this.step = 'reset';
+        this.successMessage = 'If the email exists, a reset link has been sent.';
+        this.forgotForm.reset();
+        this.submitted = false;
       },
       error: (error) => {
         this.loading = false;
-        this.errorMessage = error.error?.message || 'Failed to send reset email. Please try again.';
+        this.errorMessage = error.error?.message || 'An error occurred. Please try again.';
       }
     });
-  }
-
-  onResetSubmit() {
-    this.submitted = true;
-    this.errorMessage = '';
-    this.successMessage = '';
-
-    if (this.resetForm.invalid) {
-      return;
-    }
-
-    this.loading = true;
-
-    const resetRequest: ResetPasswordRequest = {
-      token: this.resetF['token'].value,
-      newPassword: this.resetF['newPassword'].value
-    };
-
-    this.authService.resetPassword(resetRequest).subscribe({
-      next: () => {
-        this.loading = false;
-        this.successMessage = 'Password reset successfully. You can now log in with your new password.';
-        setTimeout(() => {
-          this.router.navigate(['/login']);
-        }, 3000);
-      },
-      error: (error) => {
-        this.loading = false;
-        this.errorMessage = error.error?.message || 'Failed to reset password. Please try again.';
-      }
-    });
-  }
-
-  backToRequest() {
-    this.step = 'request';
-    this.errorMessage = '';
-    this.successMessage = '';
-    this.submitted = false;
   }
 }
