@@ -82,8 +82,8 @@
       background: white;
       border: none;
       border-radius: 50%;
-      width: 40px;
-      height: 40px;
+      width: 30px;
+      height: 30px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -124,30 +124,29 @@
       margin-bottom: 6px;
     }
 
-    .price-box {
-      margin-top: 6px;
+   .price-box {
+  margin-top: 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px; // spacing between buy & rent
+  min-height: 22px; // keeps alignment consistent
 
-      .buy {
-        font-size: 16px;
-        font-weight: 700;
-        color: #222;
-      }
+  .price {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1;
 
-      .rent {
-        font-size: 14px;
-        color: #ff9800;
-
-        span {
-          font-size: 11px;
-        }
-      }
-
-      .both {
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-      }
+    &.buy {
+      color: #4caf50; // ✅ green
     }
+
+    &.rent {
+      color: #ff9800; // ✅ orange
+      font-size: 13px;
+    }
+  }
+}
 
     /* ✅ VIEW BUTTON */
     .view-btn {
@@ -167,5 +166,37 @@
         background: #3a1f47;
       }
     }
+    .bag-btn {
+  margin-top: 8px;
+  width: 100%;
+  padding: 10px;
+  border: none;
+  border-radius: 8px;
+  background: #ff4d6d;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.3s;
+
+  &:hover {
+    background: #e63e5c;
+  }
+}
+  }
+}
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid #aaa;
+  border-top: 2px solid #a855f7;
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+  display: inline-block;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
   }
 }

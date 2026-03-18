@@ -160,13 +160,14 @@ export class WishlistService {
   }
 
   addToWishlist(productId: number): Observable<WishlistItem> {
+    console.log('Adding to wishlist:', productId);
     if (!this.authService.isAuthenticated()) {
       const currentIds = this.loadGuestWishlistIds();
       if (currentIds.includes(productId)) {
         const existingItem = this.wishlistSubject.value.find(item => item.productId === productId);
         return of(existingItem ?? this.buildGuestWishlistItem(productId));
       }
-
+      
       const newIds = [...currentIds, productId];
       this.saveGuestWishlistIds(newIds);
 

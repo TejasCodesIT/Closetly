@@ -1,17 +1,20 @@
+<!-- BREADCRUMB -->
+<div class="breadcrumb" *ngIf="product">
+  <span (click)="goHome()">Home</span>
+  <span class="sep">></span>
+  <span class="current">{{ product.title }}</span>
+</div>
+
+<!-- PRODUCT DETAIL -->
 <div class="product-detail" *ngIf="!loading && product">
 
   <!-- LEFT: IMAGES -->
   <div class="image-section">
 
-    <!-- MAIN IMAGE (ONLY ONE) -->
     <div class="main-image">
-      <img
-        [src]="getImages()[currentImageIndex]"
-        alt="product"
-      />
+      <img [src]="getImages()[currentImageIndex]" alt="product" />
     </div>
 
-    <!-- THUMBNAILS -->
     <div class="thumbnail-list">
       <img
         *ngFor="let img of getImages(); let i = index"
@@ -26,48 +29,29 @@
   <!-- RIGHT: INFO -->
   <div class="info-section">
 
-    <h2 class="brand">{{ product.brand }}</h2>
+    <h2 class="brand">{{ product.brand }} • Premium Selection</h2>
 
     <h1 class="title">{{ product.title }}</h1>
 
-    <!-- PRICE -->
-    <div class="price-box">
+    <!-- SIZE + CONDITION -->
+    <!-- <div class="meta">
+      <span>Size {{ product.size }}</span>
+      <span class="dot">•</span>
+      <span>{{ product.condition }}</span>
+    </div> -->
 
-      <div *ngIf="product.isForRent" class="rent">
-        ₹{{ product.rentPricePerDay }} <span>/day</span>
+    <!-- PRICE CARDS -->
+    <div class="price-cards">
+
+      <div class="price-card rent-card" *ngIf="product.isForRent">
+        <p>Rent per day</p>
+        <h2>₹{{ product.rentPricePerDay }}</h2>
       </div>
 
-      <div *ngIf="product.isForSale" class="buy">
-        ₹{{ product.salePrice }}
+      <div class="price-card buy-card" *ngIf="product.isForSale">
+        <p>Buy Now</p>
+        <h2>₹{{ product.salePrice }}</h2>
       </div>
-
-    </div>
-
-    <!-- ACTION BUTTONS -->
-    <div class="actions">
-
-      <button 
-        *ngIf="product.isForRent"
-        class="rent-btn"
-        (click)="handleRentClick()"
-      >
-        Rent Now
-      </button>
-
-      <button 
-        *ngIf="product.isForSale"
-        class="buy-btn"
-        (click)="handleBuyClick()"
-      >
-        Buy Now
-      </button>
-
-      <button 
-        class="bag-btn"
-        (click)="handleAddToBag()"
-      >
-        Add to Bag
-      </button>
 
     </div>
 
@@ -86,26 +70,40 @@
         <p><strong>Category:</strong> {{ product.brand }}</p>
         <p><strong>Size:</strong> {{ product.size }}</p>
         <p><strong>Condition:</strong> {{ product.condition }}</p>
-        <p><strong>Stock:</strong> {{ product.quantity }}</p>
+        <!-- <p><strong>Stock:</strong> {{ product.quantity }}</p> -->
       </div>
     </div>
 
-    <!-- REVIEWS -->
-    <div class="section">
-      <h3 (click)="toggleSection('reviews')">
-        Reviews ({{ reviews.length }})
-      </h3>
+    <!-- ACTION BUTTONS -->
+    <div class="action-buttons">
 
-      <div *ngIf="expandedSections['reviews']">
+      <button 
+        *ngIf="product.isForRent"
+        class="primary-btn"
+        (click)="handleRentClick()"
+      >
+        Book Rental
+      </button>
 
-        <div class="review" *ngFor="let r of reviews; trackBy: trackByReviewId">
-          <div class="stars">
-            <img *ngFor="let s of getStars(r.rating)" [src]="s" />
-          </div>
-          <p>{{ r.comment }}</p>
-        </div>
+      <button 
+        *ngIf="product.isForSale"
+        class="secondary-btn"
+        (click)="handleBuyClick()"
+      >
+        Buy Now • ₹{{ product.salePrice }}
+      </button>
 
-      </div>
+      <button 
+  class="wishlist-btn"
+  (click)="handleAddToWishlist()"
+  [disabled]="isWishlistLoading"
+>
+  {{ isWishlistLoading 
+      ? 'Updating...' 
+      : (isWishlisted ? '♥ Wishlisted' : '♡ Add to Wishlist') 
+  }}
+</button>
+
     </div>
 
   </div>

@@ -1,8 +1,9 @@
-import { Component, Input } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { Product } from '../../models/product.model';
 import { WishlistService } from '../../services/wishlist.service';
+import { mapTo } from 'rxjs/internal/operators/mapTo';
 
 @Component({
   selector: 'app-product-card',
@@ -13,8 +14,19 @@ import { WishlistService } from '../../services/wishlist.service';
 })
 export class ProductCardComponent {
   @Input() product!: Product;
+  @Input() showWishlistButton: boolean = true;
+@Input() showViewButton: boolean = true;
+@Input() isClickable: boolean = true; // for routerLink
+@Input() wishlistMode: 'add' | 'remove' = 'add';
 
+@Input() showAddToBagButton: boolean = false;
+
+@Output() addToBag = new EventEmitter<any>();
+
+@Output() remove = new EventEmitter<number>();
   currentIndex = 0;
+  wishlistLoading = false;
+  
 
   constructor(
     private wishlistService: WishlistService,
@@ -29,6 +41,16 @@ export class ProductCardComponent {
   changeImage(index: number) {
     this.currentIndex = index;
   }
+  handleWishlistClick() {
+  if (this.wishlistMode === 'add') {
+    this.toggleWishlist();
+  } else {
+    this.remove.emit(this.product.id); // 👈 send ID to parent
+  }
+}
+handleAddToBag() {
+  this.addToBag.emit(this.product);
+}
 
   goToDetails(): void {
     this.router.navigate(['/products', this.product.id]);
@@ -43,10 +65,22 @@ export class ProductCardComponent {
   }
 
   toggleWishlist(): void {
-    if (this.isInWishlist()) {
-      this.wishlistService.removeFromWishlist(this.product.id).subscribe();
-    } else {
-      this.wishlistService.addToWishlist(this.product.id).subscribe();
+  if (this.wishlistLoading) return;
+
+  this.wishlistLoading = true;
+
+  const request$ = this.isInWishlist()
+    ? this.wishlistService.removeFromWishlist(this.product.id)
+    : this.wishlistService.addToWishlist(this.product.id).pipe(mapTo(void 0));
+
+  request$.subscribe({
+    next: () => {
+      this.wishlistLoading = false;
+    },
+    error: (err) => {
+      console.error(err);
+      this.wishlistLoading = false;
     }
-  }
+  });
+}
 }

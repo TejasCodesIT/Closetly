@@ -1,14 +1,15 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { WishlistService } from '../../services/wishlist.service';
 import { WishlistItem } from '../../models/wishlist.model';
 import { AddToCartDialogComponent } from '../../components/add-to-cart-dialog/add-to-cart-dialog.component';
+import { ProductCardComponent } from '../../components/product-card/product-card.component';
 
 @Component({
   selector: 'app-wishlist',
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink,ProductCardComponent],
   templateUrl: './wishlist.component.html',
   styleUrl: './wishlist.component.scss'
 })
@@ -16,6 +17,7 @@ export class WishlistComponent implements OnInit {
   wishlistItems: WishlistItem[] = [];
   loading = false;
   itemBadges: Map<number, { text: string; class: string }> = new Map();
+@Input() wishlistMode: 'add' | 'remove' = 'add';
 
   constructor(
     private wishlistService: WishlistService,
@@ -26,6 +28,19 @@ export class WishlistComponent implements OnInit {
   ngOnInit(): void {
     this.loadWishlist();
   }
+
+  mapToProduct(item: WishlistItem): any {
+  return {
+    id: item.productId,
+    title: item.productTitle,
+    images: item.productImages || [],
+    brand: item.productBrand,
+    isForSale: !!item.productSalePrice,
+    isForRent: !!item.productRentPricePerDay,
+    salePrice: item.productSalePrice,
+    rentPricePerDay: item.productRentPricePerDay
+  };
+}
 
   loadWishlist(): void {
     this.loading = true;

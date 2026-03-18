@@ -16,11 +16,20 @@
 
     <!-- WISHLIST -->
     <button
-      class="wishlist-btn"
-      [class.active]="isInWishlist()"
-      (click)="toggleWishlist(); $event.stopPropagation()"
-      aria-label="Add to wishlist">
+  *ngIf="showWishlistButton"
+  class="wishlist-btn"
+  [class.active]="isInWishlist()"
+  [disabled]="wishlistLoading"
+  (click)="handleWishlistClick(); $event.stopPropagation()">
 
+  <!-- LOADING -->
+  <ng-container *ngIf="wishlistLoading; else normalIcon">
+    <span class="spinner"></span>
+  </ng-container>
+
+  <!-- NORMAL ICON -->
+  <ng-template #normalIcon>
+    <ng-container *ngIf="wishlistMode === 'add'">
       <svg viewBox="0 0 24 24">
         <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 
         2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 
@@ -29,9 +38,16 @@
         22 8.5c0 3.78-3.4 6.86-8.55 
         11.54L12 21.35z"/>
       </svg>
+    </ng-container>
 
-    </button>
+    <ng-container *ngIf="wishlistMode === 'remove'">
+      <svg viewBox="0 0 24 24">
+        <path d="M6 6L18 18M18 6L6 18"/>
+      </svg>
+    </ng-container>
+  </ng-template>
 
+</button>
   </div>
 
   <!-- CONTENT -->
@@ -41,27 +57,29 @@
 
     <!-- PRICE -->
     <div class="price-box">
+  <span 
+    *ngIf="product.isForSale" 
+    class="price buy">
+    ₹{{ product.salePrice }}
+  </span>
 
-      <!-- ONLY BUY -->
-      <div *ngIf="product.isForSale && !product.isForRent" class="buy">
-        ₹{{ product.salePrice }}
-      </div>
+  <span 
+    *ngIf="product.isForRent" 
+    class="price rent">
+    ₹{{ product.rentPricePerDay }}/day
+  </span>
+</div>
 
-      <!-- ONLY RENT -->
-      <div *ngIf="product.isForRent && !product.isForSale" class="rent">
-        ₹{{ product.rentPricePerDay }} <span>/day</span>
-      </div>
-
-      <!-- BOTH -->
-      <div *ngIf="product.isForSale && product.isForRent" class="both">
-        <span class="buy">₹{{ product.salePrice }}</span>
-        <span class="rent">₹{{ product.rentPricePerDay }}/day</span>
-      </div>
-
-    </div>
+<button
+  *ngIf="showAddToBagButton"
+  class="bag-btn"
+  (click)="handleAddToBag(); $event.stopPropagation()">
+  Add to Bag
+</button>
 
     <!-- VIEW DETAILS BUTTON -->
     <button 
+      *ngIf="showViewButton"
       class="view-btn"
       (click)="goToDetails(); $event.stopPropagation()">
       View Details

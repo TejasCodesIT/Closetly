@@ -14,6 +14,7 @@ import { Review, ReviewRequest } from '../../models/review.model';
 import { CartItemType } from '../../models/cart.model';
 import { AuthService } from '../../services/auth.service';
 import { AddToCartDialogComponent } from '../../components/add-to-cart-dialog/add-to-cart-dialog.component';
+import { WishlistService } from '../../services/wishlist.service';
 
 @Component({
   selector: 'app-product-detail',
@@ -31,7 +32,8 @@ export class ProductDetailComponent implements OnInit {
 
   bookingForm: FormGroup;
   reviewForm: FormGroup;
-
+  isWishlisted=false;
+  isWishlistLoading = false;
   showBookingForm = false;
   showReviewForm = false;
   isAuthenticated = false;
@@ -50,7 +52,8 @@ export class ProductDetailComponent implements OnInit {
     private authService: AuthService,
     private formBuilder: FormBuilder,
     private router: Router,
-    private dialog: MatDialog
+    private dialog: MatDialog,
+    private wishlistService: WishlistService
   ) {
     const today = new Date();
     this.minDate = today.toISOString().split('T')[0];
@@ -62,7 +65,7 @@ export class ProductDetailComponent implements OnInit {
     });
 
     this.reviewForm = this.formBuilder.group({
-      rating: [5, [Validators.required, Validators.min(1), Validators.max(5)]],
+      rating: [, [Validators.required, Validators.min(1), Validators.max(5)]],
       comment: ['', [Validators.required, Validators.minLength(10)]]
     });
   }
@@ -81,27 +84,43 @@ export class ProductDetailComponent implements OnInit {
     // ✅ Default open sections
     this.expandedSections = {
       desc: true,
-      details: false,
-      reviews: false
+      details: true,
+      reviews: true
     };
+    // ✅ Check wishlist status
+    
   }
 
   loadProduct(id: number): void {
-    this.loading = true;
+  this.loading = true;
 
-    this.productService.getProduct(id).subscribe({
-      next: (product) => {
-        this.product = product;
-        this.currentImageIndex = 0; // reset image
-        this.loadReviews(id);
-        this.loading = false;
-      },
-      error: (error) => {
-        console.error('Error loading product:', error);
-        this.loading = false;
-      }
-    });
-  }
+  this.productService.getProduct(id).subscribe({
+    next: (product) => {
+      this.product = product;
+      this.currentImageIndex = 0;
+
+      // ✅ CHECK WISHLIST STATUS
+      this.isWishlisted = this.wishlistService.isInWishlist(product.id);
+
+      this.loadReviews(id);
+      this.loading = false;
+    },
+    error: (error) => {
+      console.error('Error loading product:', error);
+      this.loading = false;
+    }
+  });
+}
+  goHome(): void {
+  this.router.navigate(['/']);
+}
+
+goToCategory(category: string): void {
+  // Adjust route based on your app
+  this.router.navigate(['/products'], {
+    queryParams: { category }
+  });
+}
 
   loadReviews(productId: number): void {
     this.reviewService.getReviewsForProduct(productId).subscribe({
@@ -225,6 +244,35 @@ export class ProductDetailComponent implements OnInit {
         });
       });
   }
+  handleAddToWishlist(): void {
+  if (!this.product || this.isWishlistLoading) return;
+
+  this.isWishlistLoading = true;
+
+  if (this.isWishlisted) {
+    this.wishlistService.removeFromWishlist(this.product.id).subscribe({
+      next: () => {
+        this.isWishlisted = false;
+        this.isWishlistLoading = false;
+      },
+      error: (err) => {
+        console.error(err);
+        this.isWishlistLoading = false;
+      }
+    });
+  } else {
+    this.wishlistService.addToWishlist(this.product.id).subscribe({
+      next: () => {
+        this.isWishlisted = true;
+        this.isWishlistLoading = false;
+      },
+      error: (err) => {
+        console.error(err);
+        this.isWishlistLoading = false;
+      }
+    });
+  }
+}
 
   getAverageRating(): number {
     if (this.reviews.length === 0) return 0;

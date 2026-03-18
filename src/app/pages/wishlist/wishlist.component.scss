@@ -46,6 +46,12 @@ body {
 .separator {
   color: #6f7486;
 }
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 20px;
+  margin-top: 20px;
+}
 
 /* HEADER */
 
