@@ -51,20 +51,10 @@ export interface ProductRequest {
 }
 
 export interface ProductPage {
-  content: Product[];
-  pageable: Pageable;
-  totalPages: number;
+  products: Product[];
   totalElements: number;
-  last: boolean;
-  first: boolean;
-  numberOfElements: number;
-  empty: boolean;
+  totalPages: number;
+  currentPage: number;
+  pageSize: number;
 }
 
-export interface Pageable {
-  pageNumber: number;
-  pageSize: number;
-  offset: number;
-  paged: boolean;
-  unpaged: boolean;
-}

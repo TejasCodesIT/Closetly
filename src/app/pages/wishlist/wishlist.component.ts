@@ -59,6 +59,9 @@ export class WishlistComponent implements OnInit {
       }
     });
   }
+  viewProductDetails(productId: number): void {
+    this.router.navigate(['/products', productId]);
+  }
 
   addToBag(item: WishlistItem): void {
     const dialogRef = this.dialog.open(AddToCartDialogComponent, {

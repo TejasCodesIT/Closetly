@@ -4,6 +4,8 @@ import { RouterLink, RouterLinkActive, Router, NavigationEnd } from '@angular/ro
 import { AuthService } from '../../services/auth.service';
 import { User } from '../../models/auth.model';
 import { filter } from 'rxjs/operators';
+import { ActivatedRoute } from '@angular/router';
+
 
 @Component({
   selector: 'app-header',
@@ -26,8 +28,20 @@ export class HeaderComponent {
 
   constructor(
     private authService: AuthService,
-    private router: Router
-  ) {
+    private router: Router,
+    private route: ActivatedRoute
+  )  {
+    
+
+    this.route.queryParams.subscribe(params => {
+  if (params['q']) {
+    this.searchQuery = params['q'];
+    this.isSearchOpen = true; // keep search bar open
+  } else {
+    this.searchQuery = '';
+  }
+});
+
     this.authService.currentUser$.subscribe(user => {
       this.currentUser = user;
       this.isAuthenticated = !!user;
@@ -61,21 +75,26 @@ export class HeaderComponent {
   }
 
   closeSearch(): void {
-    this.isSearchOpen = false;
-    this.searchQuery = '';
+  this.isSearchOpen = false;
+  this.searchQuery = '';
+
+  if (this.router.url.includes('/products')) {
+    this.router.navigate(['/products']);
+  }
+}
+
+ submitSearch(): void {
+  const query = this.searchQuery?.trim();
+
+  if (!query) {
+    return;
   }
 
-  submitSearch(): void {
-    const query = this.searchQuery?.trim();
-    if (!query) {
-      this.closeSearch();
-      return;
-    }
+  this.router.navigate(['/products'], { queryParams: { q: query } });
 
-    // Example search routing; adjust as needed.
-    this.router.navigate(['/products'], { queryParams: { q: query } });
-    this.closeSearch();
-  }
+  // keep search open so text remains visible
+  this.isSearchOpen = true;
+}
 
   toggleMobileNav(): void {
     this.isMobileNavOpen = !this.isMobileNavOpen;

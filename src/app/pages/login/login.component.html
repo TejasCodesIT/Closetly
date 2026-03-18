@@ -6,7 +6,7 @@
     <div class="left-panel">
       <img
         class="hero-img"
-        src="https://static.codia.ai/s/image_61667f29-9f67-4992-b2e6-cfac859bec94.png"
+    src="https://static.codia.ai/s/image_22afa8e7-ff17-4188-a11c-38239d559faf.png"
         alt="Luxury handbag"
       />
       <div class="brand-overlay">
@@ -67,16 +67,8 @@
                 <a routerLink="/forgot-password" class="forgot-link">Forgot Password?</a>
               </div>
               <div class="pw-input-wrapper">
-                <img
-                  class="pw-icon"
-                  src="https://static.codia.ai/s/image_b78968d1-289b-48f7-b493-2f9f2069b4e8.png"
-                  alt="lock icon"
-                />
-                <img
-                  class="pw-divider"
-                  src="https://static.codia.ai/s/image_2f4e19e3-8ebe-442f-855d-f9c07afe1daf.png"
-                  alt=""
-                />
+               
+                
                 <input
                   [type]="showPassword ? 'text' : 'password'"
                   id="password"
@@ -98,16 +90,7 @@
               </div>
             </div>
 
-            <!-- Keep signed in -->
-            <div class="keep-signed-row">
-              <input
-                type="checkbox"
-                class="keep-checkbox"
-                id="keep-signed"
-                formControlName="keepSignedIn"
-              />
-              <label class="keep-label" for="keep-signed">Keep me signed in</label>
-            </div>
+            
 
             <!-- Sign In button -->
             <button class="signin-btn" type="submit" [disabled]="loading">
@@ -156,26 +139,12 @@
             <button class="social-btn social-btn-google" type="button" (click)="loginWithGoogle()">
               <span class="social-btn-bg"></span>
               <span class="social-btn-content">
-                <img
-                  class="social-icon social-icon-g"
-                  src="https://static.codia.ai/s/image_005e3f33-4e98-4983-9e83-4c9fe1d38bf1.png"
-                  alt="Google"
-                />
+                
                 <span class="social-btn-text">Google</span>
               </span>
             </button>
             <!-- Facebook -->
-            <button class="social-btn social-btn-facebook" type="button" (click)="loginWithFacebook()">
-              <span class="social-btn-bg"></span>
-              <span class="social-btn-content">
-                <img
-                  class="social-icon social-icon-fb"
-                  src="https://static.codia.ai/s/image_09b379b9-88fb-4462-9fb3-688c5216d6a8.png"
-                  alt="Facebook"
-                />
-                <span class="social-btn-text">Facebook</span>
-              </span>
-            </button>
+           
           </div>
 
           <!-- Footer -->

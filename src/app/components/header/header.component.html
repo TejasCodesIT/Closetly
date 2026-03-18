@@ -1,4 +1,4 @@
-<!-- NAV -->
+
 <nav class="nav">
   <div class="nav-inner">
     <div class="nav-left">
@@ -21,9 +21,9 @@
     </div>
 
     <div class="nav-links">
-      <a routerLink="/products" [class.active]="isActiveRoute('/products')">Rent</a>
-      <a routerLink="/products?type=buy">Buy</a>
-      <a routerLink="/seller-dashboard" *ngIf="isAuthenticated">Sell</a>
+      <a routerLink="/products" [queryParams]="{ type: 'rent' }">On Rent</a>
+      <a routerLink="/products" [queryParams]="{ type: 'buy' }">For Buy</a>
+      <a routerLink="/seller-dashboard" *ngIf="isAuthenticated" routerLink="list-new-item" >Sell/Rent</a>
       <a routerLink="/community">Community</a>
     </div>
 

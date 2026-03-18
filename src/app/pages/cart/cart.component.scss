@@ -2,35 +2,28 @@
   max-width: 1200px;
   margin: 0 auto;
   padding: 20px;
+   background: #1C1022;
 }
 
 .breadcrumb {
   display: flex;
-  align-items: center;
   gap: 8px;
-  margin-bottom: 24px;
+  // padding-top: 32px;
   font-size: 12px;
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+}
 
-  a {
-    color: #666;
-    text-decoration: none;
+.breadcrumb a {
+  color: #8f2fff;
+  text-decoration: none;
+  font-weight: 600;
+}
 
-    &:hover {
-      color: #000;
-    }
-  }
+.breadcrumb .current {
+  color: #b8bcc7;
+}
 
-  .current {
-    color: #000;
-    font-weight: 600;
-  }
-
-  .breadcrumb-arrow {
-    opacity: 0.5;
-  }
+.separator {
+  color: #6f7486;
 }
 
 .page-header {

@@ -4,11 +4,13 @@ import { FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-mobile-filter-panel',
+  standalone: true,
   imports: [CommonModule, FormsModule],
   templateUrl: './mobile-filter-panel.component.html',
-  styleUrl: './mobile-filter-panel.component.scss'
+  styleUrls: ['./mobile-filter-panel.component.scss']
 })
 export class MobileFilterPanelComponent {
+
   @Input() sortBy = '';
   @Input() filterType = '';
   @Input() filterBrand = '';
@@ -16,6 +18,7 @@ export class MobileFilterPanelComponent {
   @Input() filterCondition = '';
   @Input() priceMin = '';
   @Input() priceMax = '';
+
   @Input() sortOptions: any[] = [];
   @Input() filterTypes: any[] = [];
   @Input() brandOptions: any[] = [];
@@ -23,23 +26,26 @@ export class MobileFilterPanelComponent {
   @Input() conditionOptions: any[] = [];
 
   @Output() closePanel = new EventEmitter<void>();
-  @Output() applyFilters = new EventEmitter<void>();
+  @Output() applyFilters = new EventEmitter<any>();
   @Output() clearFilters = new EventEmitter<void>();
-  @Output() filtersChange = new EventEmitter<void>();
 
   onClose(): void {
     this.closePanel.emit();
   }
 
   onApply(): void {
-    this.applyFilters.emit();
+    this.applyFilters.emit({
+      sortBy: this.sortBy,
+      filterType: this.filterType,
+      filterBrand: this.filterBrand,
+      filterSize: this.filterSize,
+      filterCondition: this.filterCondition,
+      priceMin: this.priceMin,
+      priceMax: this.priceMax
+    });
   }
 
   onClear(): void {
     this.clearFilters.emit();
-  }
-
-  onFilterChange(): void {
-    this.filtersChange.emit();
   }
 }

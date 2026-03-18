@@ -1,129 +1,115 @@
 <div data-codia-role="app_shell">
-
-
   <div data-codia-role="scroll_content">
     <div data-codia-role="shared_rail">
-    <!-- MAIN CONTENT -->
-    <main class="main-content">
-      <!-- BREADCRUMB -->
-      <nav class="breadcrumb" aria-label="Breadcrumb">
-        <a href="#" routerLink="/home">HOME</a>
-        <img class="breadcrumb-arrow" src="https://static.codia.ai/s/image_0fd6b728-7e3e-4c45-b5b5-d982e2d93b1d.png" alt="" width="5" height="8" />
-        <a href="#" routerLink="/user-dashboard">ACCOUNT</a>
-        <img class="breadcrumb-arrow" src="https://static.codia.ai/s/image_a1095178-f973-45dc-b150-0b9b6f5c0401.png" alt="" width="5" height="8" />
-        <span class="current">WISHLIST</span>
-      </nav>
 
-      <!-- PAGE HEADER -->
-      <div class="page-header">
-        <div class="page-title-group">
-          <h1>My Wishlist</h1>
-              <p class="page-subtitle">You have {{ wishlistItems.length }} curated item{{ wishlistItems.length !== 1 ? 's' : '' }} saved for later.</p>
-        </div>
-        
-      </div>
+      <!-- MAIN CONTENT -->
+      <main class="main-content">
 
-      <!-- LOADING STATE -->
-      <div *ngIf="loading" class="loading-state">
-        <p>Loading your wishlist...</p>
-      </div>
+        <!-- BREADCRUMB -->
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a routerLink="/home">HOME</a>
+          <span class="separator">›</span>
+          <span class="current">WISHLIST</span>
+        </nav>
 
-      <!-- EMPTY STATE -->
-      <div *ngIf="!loading && wishlistItems.length === 0" class="empty-state">
-        <p>Your wishlist is empty. Start browsing products to add some items!</p>
-        <a routerLink="/products" class="browse-btn">Browse Products</a>
-      </div>
-
-      <!-- PRODUCTS GRID -->
-      <div *ngIf="!loading && wishlistItems.length > 0" class="products-grid">
-        <article class="product-card" *ngFor="let item of wishlistItems">
-          <div class="card-img-section">
-            <img class="card-product-img" [src]="item.productImages && item.productImages[0] ? item.productImages[0] : 'https://via.placeholder.com/348x457'" [alt]="item.productTitle" />
-            <span class="card-badge" [ngClass]="getProductBadge(item).class">
-              <span>{{ getProductBadge(item).text }}</span>
-            </span>
-            <img class="card-close-btn" src="https://static.codia.ai/s/image_f093d2ec-672a-49dd-a430-26fa2472ce24.png" alt="remove" width="43" height="56" (click)="removeFromWishlist(item.productId)" />
+        <!-- PAGE HEADER -->
+        <div class="page-header">
+          <div class="page-title-group">
+            <!-- <h1>My Wishlist</h1> -->
+            <p class="page-subtitle">
+              You have {{ wishlistItems.length }} curated item{{ wishlistItems.length !== 1 ? 's' : '' }} saved for later.
+            </p>
           </div>
-          <div class="card-info-section">
-            <span class="card-brand">{{ item.productBrand || 'BRAND' }}</span>
-            <span class="card-name">{{ item.productTitle }}</span>
-            <img class="card-divider-img" src="https://static.codia.ai/s/image_8a516506-44ee-4830-85e9-7af357d790cd.png" alt="" />
-            <div class="card-pricing">
-              <div class="price-group" *ngIf="item.productRentPricePerDay">
-                <span class="price-label">RENT</span>
-                <div class="price-rent-wrap">
-                  <span class="price-rent">{{ getRentPrice(item) }}</span>
-                  <span class="price-per-day">/day</span>
+        </div>
+
+        <!-- LOADING -->
+        <div *ngIf="loading" class="loading-state">
+          Loading your wishlist...
+        </div>
+
+        <!-- EMPTY -->
+        <!-- EMPTY -->
+<div *ngIf="!loading && wishlistItems.length === 0" class="empty-state">
+  <div class="empty-box">
+    
+    <div class="empty-icon">🛍️</div>
+
+    <h2>No products yet</h2>
+    <p>Looks like your closet is empty. Start exploring and add items you love.</p>
+
+    <div class="empty-actions">
+      <button class="primary-btn" routerLink="/products">
+        Explore Products
+      </button>
+    </div>
+
+  </div>
+</div>
+
+        <!-- PRODUCTS -->
+        <div *ngIf="!loading && wishlistItems.length > 0" class="products-grid">
+
+          <article class="product-card" *ngFor="let item of wishlistItems">
+
+            <!-- IMAGE -->
+            <div class="card-img-section">
+
+              <img
+                class="card-product-img"
+                [src]="item.productImages && item.productImages[0] ? item.productImages[0] : 'https://via.placeholder.com/348x457'"
+                [alt]="item.productTitle"
+                (click)="viewProductDetails(item.productId)"
+              />
+
+              <span class="card-badge" [ngClass]="getProductBadge(item).class">
+                {{ getProductBadge(item).text }}
+              </span>
+
+              <button class="remove-btn" (click)="removeFromWishlist(item.productId)">
+                ✕
+              </button>
+
+            </div>
+
+            <!-- INFO -->
+            <div class="card-info-section" >
+
+              <span class="card-brand" (click)="viewProductDetails(item.productId)">
+                {{ item.productBrand || 'BRAND' }}
+              </span>
+
+              <span class="card-name" (click)="viewProductDetails(item.productId)">
+                {{ item.productTitle }}
+              </span>
+
+              <div class="card-pricing" (click)="viewProductDetails(item.productId)">
+
+                <div class="price-group" *ngIf="item.productRentPricePerDay">
+                  <span class="price-label">RENT</span>
+                  <div class="price-rent-wrap">
+                    <span class="price-rent">{{ getRentPrice(item) }}</span>
+                    <span class="price-per-day">/day</span>
+                  </div>
                 </div>
+
+                <div class="price-buy-group" *ngIf="item.productSalePrice">
+                  <span class="price-label">BUY</span>
+                  <span class="price-buy">{{ getBuyPrice(item) }}</span>
+                </div>
+
               </div>
-              <div class="price-buy-group" *ngIf="item.productSalePrice">
-                <span class="price-label">BUY</span>
-                <span class="price-buy">{{ getBuyPrice(item) }}</span>
-              </div>
+
+              <button class="add-to-bag-btn" (click)="addToBag(item)">
+                Add to Bag
+              </button>
+
             </div>
-            <button class="add-to-bag-btn" (click)="addToBag(item)">Add to Bag</button>
-          </div>
-        </article>
-      </div>
-    </main>
 
-    <!-- FOOTER -->
-    <footer class="site-footer">
-      <div class="footer-inner">
-        <div class="footer-top">
-          <!-- Brand -->
-          <div class="footer-brand">
-            <div class="footer-logo-wrap">
-              <img class="footer-logo-icon" src="https://static.codia.ai/s/image_da212969-7a89-4d57-b824-fc72eb068e9e.png" alt="Closetly" width="24" height="27" />
-              <span class="footer-logo-text">Closetly</span>
-            </div>
-            <p class="footer-tagline">Premium fashion rental and resale marketplace for the modern wardrobe.</p>
-          </div>
+          </article>
 
-          <!-- Shop -->
-          <div class="footer-col">
-            <p class="footer-col-title">SHOP</p>
-            <ul>
-              <li><a routerLink="/products">New Arrivals</a></li>
-              <li><a href="#">Trending Now</a></li>
-              <li><a href="#">Rentals</a></li>
-              <li><a href="#">Resale</a></li>
-            </ul>
-          </div>
-
-          <!-- Support -->
-          <div class="footer-col">
-            <p class="footer-col-title">SUPPORT</p>
-            <ul>
-              <li><a href="#">How it Works</a></li>
-              <li><a href="#">Shipping &amp; Returns</a></li>
-              <li><a href="#">FAQ</a></li>
-              <li><a href="#">Contact Us</a></li>
-            </ul>
-          </div>
-
-          <!-- Connect -->
-          <div class="footer-col">
-            <p class="footer-col-title">CONNECT</p>
-            <div class="footer-connect-icons">
-              <img class="footer-connect-icon" src="https://static.codia.ai/s/image_5d04368d-26b4-4ce7-972c-eb36462a1af9.png" alt="website" width="51" height="51" />
-              <img class="footer-connect-icon" src="https://static.codia.ai/s/image_878787c2-0c79-4319-800c-43ed70bbfff7.png" alt="email" width="51" height="50" />
-              <img class="footer-connect-icon" src="https://static.codia.ai/s/image_db4daf3b-bba0-4710-9334-cff2be019c9b.png" alt="social" width="51" height="51" />
-            </div>
-          </div>
         </div>
 
-        <div class="footer-divider"></div>
-
-        <div class="footer-bottom">
-          <span class="footer-copy">&copy; 2026 Closetly Inc. All rights reserved.</span>
-          <div class="footer-legal">
-            <a href="#">Privacy Policy</a>
-            <a href="#">Terms of Service</a>
-          </div>
-        </div>
-      </div>
-    </footer>
+      </main>
 
     </div>
   </div>

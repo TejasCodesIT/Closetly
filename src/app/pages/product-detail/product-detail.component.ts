@@ -3,6 +3,8 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
+import { take } from 'rxjs/operators';
+
 import { ProductService } from '../../services/product.service';
 import { ReviewService } from '../../services/review.service';
 import { BookingService } from '../../services/booking.service';
@@ -21,15 +23,19 @@ import { AddToCartDialogComponent } from '../../components/add-to-cart-dialog/ad
   imports: [CommonModule, FormsModule, ReactiveFormsModule]
 })
 export class ProductDetailComponent implements OnInit {
+
   product: Product | null = null;
   reviews: Review[] = [];
   loading = true;
   currentImageIndex = 0;
+
   bookingForm: FormGroup;
   reviewForm: FormGroup;
+
   showBookingForm = false;
   showReviewForm = false;
   isAuthenticated = false;
+
   minDate: string;
 
   // Accordion state
@@ -46,7 +52,6 @@ export class ProductDetailComponent implements OnInit {
     private router: Router,
     private dialog: MatDialog
   ) {
-    // Set minimum date to today
     const today = new Date();
     this.minDate = today.toISOString().split('T')[0];
 
@@ -64,16 +69,30 @@ export class ProductDetailComponent implements OnInit {
 
   ngOnInit(): void {
     this.isAuthenticated = this.authService.isAuthenticated();
-    const productId = this.route.snapshot.paramMap.get('id');
-    if (productId) {
-      this.loadProduct(parseInt(productId, 10));
-    }
+
+    // ✅ FIX: Handle route change (important)
+    this.route.paramMap.subscribe(params => {
+      const productId = params.get('id');
+      if (productId) {
+        this.loadProduct(+productId);
+      }
+    });
+
+    // ✅ Default open sections
+    this.expandedSections = {
+      desc: true,
+      details: false,
+      reviews: false
+    };
   }
 
   loadProduct(id: number): void {
+    this.loading = true;
+
     this.productService.getProduct(id).subscribe({
       next: (product) => {
         this.product = product;
+        this.currentImageIndex = 0; // reset image
         this.loadReviews(id);
         this.loading = false;
       },
@@ -95,110 +114,33 @@ export class ProductDetailComponent implements OnInit {
     });
   }
 
+  // ✅ Image fallback handler
+  getImages(): string[] {
+    return this.product?.images?.length
+      ? this.product.images
+      : ['https://via.placeholder.com/400x500'];
+  }
+
   setCurrentImage(index: number): void {
     this.currentImageIndex = index;
   }
 
-  toggleBookingForm(): void {
-    if (!this.isAuthenticated) {
-      this.router.navigate(['/login']);
-      return;
-    }
-    this.showBookingForm = !this.showBookingForm;
-  }
-
-  createBooking(): void {
-    if (!this.bookingForm.valid || !this.product) return;
-
-    const bookingRequest = {
-      productId: this.product.id,
-      startDate: this.bookingForm.get('startDate')?.value,
-      endDate: this.bookingForm.get('endDate')?.value,
-      message: this.bookingForm.get('message')?.value || ''
-    };
-
-    this.bookingService.createBooking(bookingRequest).subscribe({
-      next: () => {
-        alert('Booking request sent successfully!');
-        this.showBookingForm = false;
-        this.bookingForm.reset({ startDate: this.minDate });
-      },
-      error: (error) => {
-        console.error('Error creating booking:', error);
-        alert('Error creating booking. Please try again.');
-      }
-    });
-  }
-
-  startChat(): void {
-    if (!this.isAuthenticated) {
-      this.router.navigate(['/login']);
-      return;
-    }
-    // TODO: Implement chat functionality
-    alert('Chat functionality to be implemented');
-  }
-
-  toggleAccordion(section: string): void {
+  toggleSection(section: string): void {
     this.expandedSections[section] = !this.expandedSections[section];
-  }
-
-  toggleReviewForm(): void {
-    if (!this.isAuthenticated) {
-      this.router.navigate(['/login']);
-      return;
-    }
-    this.showReviewForm = !this.showReviewForm;
-  }
-
-  submitReview(): void {
-    if (!this.reviewForm.valid || !this.product) return;
-
-    this.authService.currentUser$.subscribe(user => {
-      if (!user) {
-        alert('Please login to submit a review.');
-        return;
-      }
-
-      const reviewData: ReviewRequest = {
-        productId: this.product!.id,
-        reviewerId: user.id,
-        rating: this.reviewForm.get('rating')?.value,
-        comment: this.reviewForm.get('comment')?.value
-      };
-
-      this.reviewService.createReview(reviewData).subscribe({
-        next: () => {
-          alert('Review submitted successfully!');
-          this.showReviewForm = false;
-          this.reviewForm.reset({ rating: 5 });
-          if (this.product) {
-            this.loadReviews(this.product.id);
-          }
-        },
-        error: (error) => {
-          console.error('Error submitting review:', error);
-          alert('Error submitting review. Please try again.');
-        }
-      });
-    });
   }
 
   handleRentClick(): void {
     if (!this.product) return;
-    // Open rental dialog or navigate to booking
     this.router.navigate(['/booking', this.product.id]);
   }
 
   handleBuyClick(): void {
     if (!this.product) return;
-    // Add to cart for purchase
     this.addToCart(CartItemType.BUY);
   }
 
   handleAddToBag(): void {
     if (!this.product) return;
-    // Open add to cart dialog
     this.openAddToCartDialog();
   }
 
@@ -239,41 +181,49 @@ export class ProductDetailComponent implements OnInit {
     });
   }
 
-  submitBooking(): void {
-    if (!this.bookingForm.valid || !this.product) return;
-
-    const bookingData = {
-      productId: this.product.id,
-      startDate: this.bookingForm.get('startDate')?.value,
-      endDate: this.bookingForm.get('endDate')?.value,
-      type: 'RENTAL'
-    };
-
-    this.bookingService.createBooking(bookingData).subscribe({
-      next: (response) => {
-        alert('Booking submitted successfully!');
-        this.bookingForm.reset();
-      },
-      error: (error) => {
-        console.error('Error submitting booking:', error);
-        alert('Error submitting booking. Please try again.');
-      }
-    });
+  toggleReviewForm(): void {
+    if (!this.isAuthenticated) {
+      this.router.navigate(['/login']);
+      return;
+    }
+    this.showReviewForm = !this.showReviewForm;
   }
 
-  handleChatClick(): void {
-    if (!this.product?.seller) return;
-    // Navigate to chat with seller
-    this.router.navigate(['/chat', this.product.seller.id]);
-  }
+  submitReview(): void {
+    if (!this.reviewForm.valid || !this.product) return;
 
-  toggleSection(section: string): void {
-    this.expandedSections[section] = !this.expandedSections[section];
-  }
+    // ✅ FIX: prevent memory leak
+    this.authService.currentUser$
+      .pipe(take(1))
+      .subscribe(user => {
+        if (!user) {
+          alert('Please login to submit a review.');
+          return;
+        }
 
-  loadMoreReviews(): void {
-    // TODO: Implement pagination
-    alert('Load more reviews functionality to be implemented');
+        const reviewData: ReviewRequest = {
+          productId: this.product!.id,
+          reviewerId: user.id,
+          rating: this.reviewForm.get('rating')?.value,
+          comment: this.reviewForm.get('comment')?.value
+        };
+
+        this.reviewService.createReview(reviewData).subscribe({
+          next: () => {
+            alert('Review submitted successfully!');
+            this.showReviewForm = false;
+            this.reviewForm.reset({ rating: 5 });
+
+            if (this.product) {
+              this.loadReviews(this.product.id);
+            }
+          },
+          error: (error) => {
+            console.error('Error submitting review:', error);
+            alert('Error submitting review. Please try again.');
+          }
+        });
+      });
   }
 
   getAverageRating(): number {
@@ -282,32 +232,16 @@ export class ProductDetailComponent implements OnInit {
     return Math.round((sum / this.reviews.length) * 10) / 10;
   }
 
-  getRentalDuration(): number {
-    const startDate = this.bookingForm.get('startDate')?.value;
-    const endDate = this.bookingForm.get('endDate')?.value;
-
-    if (!startDate || !endDate) return 0;
-
-    const start = new Date(startDate);
-    const end = new Date(endDate);
-    const diff = end.getTime() - start.getTime();
-    return diff > 0 ? Math.ceil(diff / (1000 * 60 * 60 * 24)) : 0;
-  }
-
   getStars(rating: number): string[] {
     const stars: string[] = [];
     for (let i = 1; i <= 5; i++) {
-      if (i <= rating) {
-        stars.push('https://static.codia.ai/s/image_5f5bf197-1cd5-4eb0-a030-0ab9d77dff0b.png'); // filled star
-      } else {
-        stars.push('https://static.codia.ai/s/image_0557151d-6473-414a-a3a3-c62c0cd4cb87.png'); // empty star
-      }
+      stars.push(
+        i <= rating
+          ? 'https://static.codia.ai/s/image_5f5bf197-1cd5-4eb0-a030-0ab9d77dff0b.png'
+          : 'https://static.codia.ai/s/image_0557151d-6473-414a-a3a3-c62c0cd4cb87.png'
+      );
     }
     return stars;
-  }
-
-  trackByIndex(index: number): number {
-    return index;
   }
 
   trackByReviewId(index: number, review: Review): number {

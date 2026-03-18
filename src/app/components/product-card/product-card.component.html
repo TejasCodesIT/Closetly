@@ -1,28 +1,72 @@
-<div class="product-card">
-  <div class="product-image" *ngIf="product.images && product.images[0]">
-    <img [src]="product.images[0]" alt="Product: {{ product.title }}" />
+<div class="product-card" [routerLink]="['/products', product.id]">
+
+  <!-- IMAGE -->
+  <div class="product-image" *ngIf="product.images?.length">
+
+    <img 
+      [src]="product.images?.[0] || 'https://via.placeholder.com/300x400'" 
+      alt="Product: {{ product.title }}" 
+    />
+
+    <!-- BADGES -->
     <div class="badges">
-      <span *ngIf="product.isForSale" class="badge sale">Sale</span>
+      <span *ngIf="product.isForSale" class="badge sale">Buy</span>
       <span *ngIf="product.isForRent" class="badge rent">Rent</span>
     </div>
+
+    <!-- WISHLIST -->
     <button
       class="wishlist-btn"
       [class.active]="isInWishlist()"
-      (click)="toggleWishlist()"
+      (click)="toggleWishlist(); $event.stopPropagation()"
       aria-label="Add to wishlist">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="currentColor"/>
+
+      <svg viewBox="0 0 24 24">
+        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 
+        2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 
+        4.5 2.09C13.09 3.81 14.76 3 
+        16.5 3 19.58 3 22 5.42 
+        22 8.5c0 3.78-3.4 6.86-8.55 
+        11.54L12 21.35z"/>
       </svg>
+
     </button>
+
   </div>
 
+  <!-- CONTENT -->
   <div class="product-content">
-    <h3 class="product-title">{{ product.title }}</h3>
-    <p class="product-brand" *ngIf="product.brand">{{ product.brand }}</p>
-    <p class="product-size" *ngIf="product.size">Size: {{ product.size }}</p>
 
-    <div class="product-price">{{ displayPrice }}</div>
+    <p class="brand" *ngIf="product.brand">{{ product.brand }}</p>
 
-    <a [routerLink]="['/products', product.id]" class="btn btn-link">View Details</a>
+    <!-- PRICE -->
+    <div class="price-box">
+
+      <!-- ONLY BUY -->
+      <div *ngIf="product.isForSale && !product.isForRent" class="buy">
+        ₹{{ product.salePrice }}
+      </div>
+
+      <!-- ONLY RENT -->
+      <div *ngIf="product.isForRent && !product.isForSale" class="rent">
+        ₹{{ product.rentPricePerDay }} <span>/day</span>
+      </div>
+
+      <!-- BOTH -->
+      <div *ngIf="product.isForSale && product.isForRent" class="both">
+        <span class="buy">₹{{ product.salePrice }}</span>
+        <span class="rent">₹{{ product.rentPricePerDay }}/day</span>
+      </div>
+
+    </div>
+
+    <!-- VIEW DETAILS BUTTON -->
+    <button 
+      class="view-btn"
+      (click)="goToDetails(); $event.stopPropagation()">
+      View Details
+    </button>
+
   </div>
+
 </div>

@@ -1,6 +1,6 @@
 import { Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { Product } from '../../models/product.model';
 import { WishlistService } from '../../services/wishlist.service';
 
@@ -14,15 +14,28 @@ import { WishlistService } from '../../services/wishlist.service';
 export class ProductCardComponent {
   @Input() product!: Product;
 
-  constructor(private wishlistService: WishlistService) {}
+  currentIndex = 0;
 
-  get displayPrice(): string {
-    if (this.product.isForSale && this.product.salePrice) {
-      return `$${this.product.salePrice}`;
-    } else if (this.product.isForRent && this.product.rentPricePerDay) {
-      return `$${this.product.rentPricePerDay}/day`;
-    }
-    return 'N/A';
+  constructor(
+    private wishlistService: WishlistService,
+    private router: Router
+  ) {}
+
+  get currentImage(): string {
+    return this.product?.images?.[this.currentIndex] 
+      || 'https://via.placeholder.com/300x400';
+  }
+
+  changeImage(index: number) {
+    this.currentIndex = index;
+  }
+
+  goToDetails(): void {
+    this.router.navigate(['/products', this.product.id]);
+  }
+
+  addToCart() {
+    console.log('Add to cart', this.product.id);
   }
 
   isInWishlist(): boolean {
@@ -31,23 +44,9 @@ export class ProductCardComponent {
 
   toggleWishlist(): void {
     if (this.isInWishlist()) {
-      this.wishlistService.removeFromWishlist(this.product.id).subscribe({
-        next: () => {
-          console.log('Removed from wishlist');
-        },
-        error: (error) => {
-          console.error('Error removing from wishlist:', error);
-        }
-      });
+      this.wishlistService.removeFromWishlist(this.product.id).subscribe();
     } else {
-      this.wishlistService.addToWishlist(this.product.id).subscribe({
-        next: () => {
-          console.log('Added to wishlist');
-        },
-        error: (error) => {
-          console.error('Error adding to wishlist:', error);
-        }
-      });
+      this.wishlistService.addToWishlist(this.product.id).subscribe();
     }
   }
 }

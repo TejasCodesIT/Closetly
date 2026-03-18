@@ -13,7 +13,7 @@
     <div class="filter-content">
       <div class="filter-group">
         <label>Sort By</label>
-        <select [(ngModel)]="sortBy" (change)="onFilterChange()" class="filter-select">
+        <select [(ngModel)]="sortBy" class="filter-select">
           <option *ngFor="let option of sortOptions" [value]="option.value">
             {{ option.label }}
           </option>
@@ -21,17 +21,17 @@
       </div>
 
       <div class="filter-group">
-        <label>Type</label>
-        <select [(ngModel)]="filterType" (change)="onFilterChange()" class="filter-select">
-          <option *ngFor="let filter of filterTypes" [value]="filter.value">
-            {{ filter.label }}
-          </option>
-        </select>
+        <label>Category</label>
+        <select [(ngModel)]="filterType" class="filter-select">
+  <option *ngFor="let type of filterTypes" [value]="type.value">
+    {{ type.label }}
+  </option>
+</select>
       </div>
 
       <div class="filter-group">
         <label>Brand</label>
-        <select [(ngModel)]="filterBrand" (change)="onFilterChange()" class="filter-select">
+        <select [(ngModel)]="filterBrand" class="filter-select">
           <option *ngFor="let brand of brandOptions" [value]="brand.value">
             {{ brand.label }}
           </option>
@@ -40,7 +40,7 @@
 
       <div class="filter-group">
         <label>Size</label>
-        <select [(ngModel)]="filterSize" (change)="onFilterChange()" class="filter-select">
+        <select [(ngModel)]="filterSize" class="filter-select">
           <option *ngFor="let size of sizeOptions" [value]="size.value">
             {{ size.label }}
           </option>
@@ -49,7 +49,7 @@
 
       <div class="filter-group">
         <label>Condition</label>
-        <select [(ngModel)]="filterCondition" (change)="onFilterChange()" class="filter-select">
+        <select [(ngModel)]="filterCondition" class="filter-select">
           <option *ngFor="let condition of conditionOptions" [value]="condition.value">
             {{ condition.label }}
           </option>
@@ -59,9 +59,8 @@
       <div class="filter-group">
         <label>Price Range</label>
         <div class="price-inputs">
-          <input type="number" [(ngModel)]="priceMin" (input)="onFilterChange()" placeholder="Min" class="price-input">
-          <span>-</span>
-          <input type="number" [(ngModel)]="priceMax" (input)="onFilterChange()" placeholder="Max" class="price-input">
+          <input type="number" [(ngModel)]="priceMin" placeholder="Min" class="price-input">
+<input type="number" [(ngModel)]="priceMax" placeholder="Max" class="price-input">
         </div>
       </div>
     </div>

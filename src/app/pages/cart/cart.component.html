@@ -5,15 +5,17 @@
       <main class="main-content">
         <!-- BREADCRUMB -->
         <nav class="breadcrumb" aria-label="Breadcrumb">
-          <a href="#" routerLink="/home">HOME</a>
-          <img class="breadcrumb-arrow" src="https://static.codia.ai/s/image_0fd6b728-7e3e-4c45-b5b5-d982e2d93b1d.png" alt="" width="5" height="8" />
-          <span class="current">SHOPPING BAG</span>
+          <a routerLink="/home">HOME</a>
+          <span class="separator">›</span>
+          <!-- <a routerLink="/user-dashboard">ACCOUNT</a> -->
+          <!-- <span class="separator">›</span> -->
+          <span class="current">Bag</span>
         </nav>
 
         <!-- PAGE HEADER -->
         <div class="page-header">
           <div class="page-title-group">
-            <h1>Shopping Bag</h1>
+            
             <p class="page-subtitle" *ngIf="cartItems.length > 0">
               You have {{ totalItems }} item{{ totalItems !== 1 ? 's' : '' }} in your bag.
             </p>
@@ -86,42 +88,6 @@
         </div>
       </main>
 
-      <!-- FOOTER -->
-      <footer class="site-footer">
-        <div class="footer-inner">
-          <div class="footer-top">
-            <!-- Brand -->
-            <div class="footer-brand">
-              <div class="footer-logo-wrap">
-                <img class="footer-logo-icon" src="https://static.codia.ai/s/image_da212969-7a89-4d57-b824-fc72eb068e9e.png" alt="Closetly" width="24" height="27" />
-                <span class="footer-logo-text">Closetly</span>
-              </div>
-              <p class="footer-tagline">Premium fashion rental and resale marketplace for the modern wardrobe.</p>
-            </div>
-
-            <!-- Shop -->
-            <div class="footer-col">
-              <p class="footer-col-title">SHOP</p>
-              <ul>
-                <li><a routerLink="/products">New Arrivals</a></li>
-                <li><a href="#">Trending Now</a></li>
-                <li><a href="#">Rentals</a></li>
-                <li><a href="#">Resale</a></li>
-              </ul>
-            </div>
-
-            <!-- Support -->
-            <div class="footer-col">
-              <p class="footer-col-title">SUPPORT</p>
-              <ul>
-                <li><a href="#">How it Works</a></li>
-                <li><a href="#">Shipping &amp; Returns</a></li>
-                <li><a href="#">FAQ</a></li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </footer>
     </div>
   </div>
 </div>

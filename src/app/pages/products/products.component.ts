@@ -2,27 +2,47 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import { ProductService } from '../../services/product.service';
 import { Product } from '../../models/product.model';
 import { ProductCardComponent } from '../../components/product-card/product-card.component';
 import { MobileFilterPanelComponent } from '../../components/mobile-filter-panel/mobile-filter-panel.component';
+
+interface ProductSearchResponse {
+  products: Product[];
+  totalElements: number;
+  totalPages: number;
+  currentPage: number;
+  pageSize: number;
+}
 
 @Component({
   selector: 'app-products',
   templateUrl: './products.component.html',
   styleUrls: ['./products.component.scss'],
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, ProductCardComponent, MobileFilterPanelComponent]
+  imports: [
+    CommonModule,
+    FormsModule,
+    RouterLink,
+    ProductCardComponent,
+    MobileFilterPanelComponent
+  ]
 })
 export class ProductsComponent implements OnInit {
+
   products: Product[] = [];
+
   pageSize = 20;
   currentPage = 0;
   totalElements = 0;
   totalPages = 0;
+
   loading = false;
+
   searchQuery = '';
   sortBy = 'newest';
+
   filterType = '';
   filterBrand = '';
   filterSize = '';
@@ -31,6 +51,16 @@ export class ProductsComponent implements OnInit {
   priceMax = '';
 
   isFilterPanelOpen = false;
+
+  tempFilters = {
+  sortBy: 'newest',
+  filterType: '',
+  filterBrand: '',
+  filterSize: '',
+  filterCondition: '',
+  priceMin: '',
+  priceMax: ''
+};
 
   sortOptions = [
     { value: 'newest', label: 'Newest' },
@@ -71,47 +101,68 @@ export class ProductsComponent implements OnInit {
     { value: 'fair', label: 'Fair' }
   ];
 
-  constructor(private productService: ProductService) {}
+  constructor(private productService: ProductService, private route: ActivatedRoute) {}
 
   ngOnInit(): void {
+
+  this.route.queryParams.subscribe(params => {
+
+    if (params['q']) {
+      this.searchQuery = params['q'];
+    }
+
+    if (params['type']) {
+      this.filterType = params['type'];
+    }
+
+    this.currentPage = 0;
     this.loadProducts();
-  }
+  });
+
+}
 
   loadProducts(): void {
+
     this.loading = true;
-    const filters: any = {};
 
-    if (this.searchQuery) filters.search = this.searchQuery;
-    if (this.sortBy) filters.sort = this.sortBy;
-    if (this.filterType) filters.type = this.filterType;
-    if (this.filterBrand) filters.brand = this.filterBrand;
-    if (this.filterSize) filters.size = this.filterSize;
-    if (this.filterCondition) filters.condition = this.filterCondition;
-    if (this.priceMin) filters.priceMin = this.priceMin;
-    if (this.priceMax) filters.priceMax = this.priceMax;
+    const filters: any = {
+      search: this.searchQuery || null,
+      sort: this.sortBy || null,
+      type: this.filterType || null,
+      brand: this.filterBrand || null,
+      size: this.filterSize || null,
+      condition: this.filterCondition || null,
+      priceMin: this.priceMin || null,
+      priceMax: this.priceMax || null
+    };
 
-    this.productService.searchProducts(this.currentPage, this.pageSize, filters).subscribe({
-      next: (page) => {
-        this.products = page.content;
-        this.totalElements = page.totalElements;
-        this.totalPages = page.totalPages;
-        this.loading = false;
-      },
-      error: (error) => {
-        console.error('Error loading products:', error);
-        this.loading = false;
-      }
-    });
+    this.productService
+      .searchProducts(this.currentPage, this.pageSize, filters)
+      .subscribe({
+
+        next: (response: ProductSearchResponse) => {
+
+         this.products = response.products ?? [];
+this.totalElements = response.totalElements ?? 0;
+this.totalPages = response.totalPages ?? 0;
+this.currentPage = response.currentPage ?? 0;
+this.pageSize = response.pageSize ?? 20;
+
+          this.loading = false;
+        },
+
+        error: (error) => {
+          console.error('Error loading products:', error);
+          this.products = [];
+          this.loading = false;
+        }
+
+      });
   }
 
   onSearchChange(): void {
-    if (this.searchQuery.trim() || this.sortBy || this.filterType) {
-      this.currentPage = 0;
-      this.loadProducts();
-    } else {
-      this.currentPage = 0;
-      this.loadProducts();
-    }
+    this.currentPage = 0;
+    this.loadProducts();
   }
 
   onFilterChange(): void {
@@ -127,36 +178,65 @@ export class ProductsComponent implements OnInit {
     this.isFilterPanelOpen = false;
   }
 
-  applyFilters(): void {
-    this.closeFilterPanel();
-    this.onFilterChange();
-  }
+  applyFilters(filters: any): void {
+
+  this.sortBy = filters.sortBy;
+  this.filterType = filters.filterType;
+  this.filterBrand = filters.filterBrand;
+  this.filterSize = filters.filterSize;
+  this.filterCondition = filters.filterCondition;
+  this.priceMin = filters.priceMin;
+  this.priceMax = filters.priceMax;
+
+  this.currentPage = 0;
+
+  this.closeFilterPanel();
+
+  this.loadProducts();
+}
 
   clearFilters(): void {
-    this.sortBy = 'newest';
-    this.filterType = '';
-    this.filterBrand = '';
-    this.filterSize = '';
-    this.filterCondition = '';
-    this.priceMin = '';
-    this.priceMax = '';
-    this.closeFilterPanel();
-    this.onFilterChange();
-  }
+
+  this.sortBy = 'newest';
+  this.filterType = '';
+  this.filterBrand = '';
+  this.filterSize = '';
+  this.filterCondition = '';
+  this.priceMin = '';
+  this.priceMax = '';
+
+  this.currentPage = 0;
+
+  this.loadProducts();
+}
 
   nextPage(): void {
+
     if (!this.isLastPage) {
+
       this.currentPage++;
+
       this.loadProducts();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+      });
     }
   }
 
   previousPage(): void {
+
     if (!this.isFirstPage) {
+
       this.currentPage--;
+
       this.loadProducts();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+      });
     }
   }
 
@@ -167,4 +247,6 @@ export class ProductsComponent implements OnInit {
   get isLastPage(): boolean {
     return this.currentPage >= this.totalPages - 1;
   }
+  
+
 }
