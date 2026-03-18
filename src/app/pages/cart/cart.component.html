@@ -15,7 +15,6 @@
         <!-- PAGE HEADER -->
         <div class="page-header">
           <div class="page-title-group">
-            
             <p class="page-subtitle" *ngIf="cartItems.length > 0">
               You have {{ totalItems }} item{{ totalItems !== 1 ? 's' : '' }} in your bag.
             </p>
@@ -38,24 +37,19 @@
           <div class="cart-items">
             <article class="cart-item" *ngFor="let item of cartItems">
               <div class="item-image">
-                <img [src]="item.productImages && item.productImages[0] ? item.productImages[0] : 'https://via.placeholder.com/150x200'"
-                     [alt]="item.productTitle" />
+                <img [src]="item.images && item.images[0] ? item.images[0] : 'https://via.placeholder.com/150x200'"
+                     [alt]="item.title" />
               </div>
               <div class="item-details">
                 <div class="item-info">
-                  <span class="item-brand">{{ item.productBrand || 'BRAND' }}</span>
-                  <h3 class="item-title">{{ item.productTitle }}</h3>
-                  <span class="item-type">{{ getItemTypeLabel(item) }}</span>
-                  <div class="item-dates" *ngIf="item.type === CartItemType.RENT && item.startDate && item.endDate">
-                    <span class="date-range">{{ item.startDate | date:'MMM dd' }} - {{ item.endDate | date:'MMM dd, yyyy' }}</span>
-                    <span class="duration">({{ getRentalDuration(item) }})</span>
-                  </div>
+                  <span class="item-brand">{{ item.brand || 'BRAND' }}</span>
+                  <h3 class="item-title">{{ item.title }}</h3>
+                  <span class="item-type">{{ getItemTypeLabel() }}</span>
                 </div>
                 <div class="item-pricing">
                   <div class="price-info">
-                    <span class="price-label">{{ item.type === CartItemType.RENT ? 'RENT' : 'BUY' }}</span>
-                    <span class="price-amount">${{ getItemPrice(item) }}{{ item.type === CartItemType.RENT ? '/day' : '' }}</span>
-                    <span class="quantity" *ngIf="item.quantity > 1">Qty: {{ item.quantity }}</span>
+                    <span class="price-label">BUY</span>
+                    <span class="price-amount">₹{{ getItemPrice(item) }}</span>
                   </div>
                   <button class="remove-btn" (click)="removeFromCart(item.id)">
                     <img src="https://static.codia.ai/s/image_f093d2ec-672a-49dd-a430-26fa2472ce24.png" alt="Remove" />
@@ -71,14 +65,14 @@
               <h3>Order Summary</h3>
               <div class="summary-row">
                 <span>Items ({{ totalItems }})</span>
-                <span>${{ totalValue.toFixed(2) }}</span>
+                <span>₹{{ totalValue.toFixed(2) }}</span>
               </div>
               <div class="summary-row total">
                 <span>Total</span>
-                <span>${{ totalValue.toFixed(2) }}</span>
+                <span>₹{{ totalValue.toFixed(2) }}</span>
               </div>
               <button class="checkout-btn" (click)="checkout()" [disabled]="loading">
-                {{ loading ? 'Processing...' : 'Checkout' }}
+                Checkout
               </button>
               <button class="clear-cart-btn" (click)="clearCart()" [disabled]="loading">
                 Clear Bag

@@ -1,15 +1,8 @@
 import { Component, Inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
 import { MatDialogRef, MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
-import { MatSelectModule } from '@angular/material/select';
-import { MatDatepickerModule } from '@angular/material/datepicker';
-import { MatNativeDateModule } from '@angular/material/core';
 import { CartService } from '../../services/cart.service';
-import { AddToCartRequest, CartItemType } from '../../models/cart.model';
 import { Product } from '../../models/product.model';
 
 @Component({
@@ -17,14 +10,8 @@ import { Product } from '../../models/product.model';
   standalone: true,
   imports: [
     CommonModule,
-    FormsModule,
     MatDialogModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatButtonModule,
-    MatSelectModule,
-    MatDatepickerModule,
-    MatNativeDateModule
+    MatButtonModule
   ],
   templateUrl: './add-to-cart-dialog.component.html',
   styles: [`
@@ -88,68 +75,22 @@ import { Product } from '../../models/product.model';
       gap: 16px;
     }
 
-    .date-field, .quantity-field {
-      width: 100%;
-    }
-
     mat-dialog-actions {
       padding: 16px 24px 24px 24px;
     }
   `]
 })
 export class AddToCartDialogComponent {
-  selectedType: CartItemType = CartItemType.BUY;
-  startDate: Date | null = null;
-  endDate: Date | null = null;
-  quantity: number = 1;
-  minDate: Date = new Date();
-  maxDate: Date = new Date(Date.now() + 90 * 24 * 60 * 60 * 1000); // 90 days from now
-
-  // Expose enum to template
-  CartItemType = CartItemType;
-
   constructor(
     public dialogRef: MatDialogRef<AddToCartDialogComponent>,
     @Inject(MAT_DIALOG_DATA) public data: { product: Product },
     private cartService: CartService
-  ) {
-    // Set default type based on available options
-    if (data.product.salePrice) {
-      this.selectedType = CartItemType.BUY;
-    } else if (data.product.rentPricePerDay) {
-      this.selectedType = CartItemType.RENT;
-    }
-  }
-
-  onTypeChange(): void {
-    // Reset dates when switching types
-    if (this.selectedType === CartItemType.BUY) {
-      this.startDate = null;
-      this.endDate = null;
-    }
-  }
-
-  isValid(): boolean {
-    if (this.selectedType === CartItemType.RENT) {
-      return !!(this.startDate && this.endDate && this.startDate < this.endDate);
-    }
-    return this.quantity > 0;
-  }
+  ) {}
 
   onAddToCart(): void {
-    if (!this.isValid()) return;
-
-    const request: AddToCartRequest = {
-      productId: this.data.product.id,
-      type: this.selectedType,
-      quantity: this.selectedType === CartItemType.BUY ? this.quantity : 1,
-      startDate: this.selectedType === CartItemType.RENT && this.startDate ? this.startDate.toISOString().split('T')[0] : undefined,
-      endDate: this.selectedType === CartItemType.RENT && this.endDate ? this.endDate.toISOString().split('T')[0] : undefined
-    };
-
-    this.cartService.addToCart(request).subscribe({
-      next: (item) => {
-        this.dialogRef.close(item);
+    this.cartService.addToCart(this.data.product).subscribe({
+      next: () => {
+        this.dialogRef.close(true);
       },
       error: (error) => {
         console.error('Error adding to cart:', error);

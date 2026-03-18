@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { CartService } from '../../services/cart.service';
-import { CartItem, CartItemType } from '../../models/cart.model';
+import { Product } from '../../models/product.model';
 
 @Component({
   selector: 'app-cart',
@@ -12,13 +12,10 @@ import { CartItem, CartItemType } from '../../models/cart.model';
   styleUrl: './cart.component.scss'
 })
 export class CartComponent implements OnInit {
-  cartItems: CartItem[] = [];
+  cartItems: Product[] = [];
   loading = false;
   totalValue = 0;
   totalItems = 0;
-
-  // Expose enum to template
-  CartItemType = CartItemType;
 
   constructor(
     private cartService: CartService,
@@ -32,7 +29,7 @@ export class CartComponent implements OnInit {
   loadCart(): void {
     this.loading = true;
     this.cartService.getCartItems().subscribe({
-      next: (items: CartItem[]) => {
+      next: (items: Product[]) => {
         this.cartItems = items;
         this.calculateTotals();
         this.loading = false;
@@ -45,11 +42,10 @@ export class CartComponent implements OnInit {
     });
   }
 
-  removeFromCart(cartItemId: string): void {
-    this.cartService.removeFromCart(cartItemId).subscribe({
+  removeFromCart(productId: number): void {
+    this.cartService.removeFromCart(productId).subscribe({
       next: () => {
-        // Cart service will update the subject automatically
-        this.loadCart(); // Reload to get updated data
+        this.loadCart();
       },
       error: (error) => {
         console.error('Error removing item from cart:', error);
@@ -70,46 +66,19 @@ export class CartComponent implements OnInit {
   }
 
   checkout(): void {
-    this.loading = true;
-    this.cartService.checkoutCart().subscribe({
-      next: (result) => {
-        this.loading = false;
-        if (result.success) {
-          // Redirect to orders/bookings page
-          this.router.navigate(['/user-dashboard']);
-        }
-      },
-      error: (error) => {
-        console.error('Error during checkout:', error);
-        this.loading = false;
-      }
-    });
+    this.router.navigate(['/checkout']);
   }
 
   calculateTotals(): void {
-    this.totalItems = this.cartItems.reduce((total, item) => total + item.quantity, 0);
-    this.totalValue = this.cartItems.reduce((total, item) => {
-      const price = item.type === CartItemType.RENT ? item.productRentPricePerDay || 0 : item.productSalePrice || 0;
-      return total + (price * item.quantity);
-    }, 0);
+    this.totalItems = this.cartItems.length;
+    this.totalValue = this.cartItems.reduce((total, item) => total + this.getItemPrice(item), 0);
   }
 
-  getItemPrice(item: CartItem): number {
-    return item.type === CartItemType.RENT ? item.productRentPricePerDay || 0 : item.productSalePrice || 0;
+  getItemPrice(item: Product): number {
+    return item.buyPrice ?? item.salePrice ?? 0;
   }
 
-  getItemTypeLabel(item: CartItem): string {
-    return item.type === CartItemType.RENT ? 'RENTAL' : 'PURCHASE';
-  }
-
-  getRentalDuration(item: CartItem): string {
-    if (item.type === CartItemType.RENT && item.startDate && item.endDate) {
-      const start = new Date(item.startDate);
-      const end = new Date(item.endDate);
-      const diffTime = Math.abs(end.getTime() - start.getTime());
-      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-      return `${diffDays} day${diffDays > 1 ? 's' : ''}`;
-    }
-    return '';
+  getItemTypeLabel(): string {
+    return 'PURCHASE';
   }
 }

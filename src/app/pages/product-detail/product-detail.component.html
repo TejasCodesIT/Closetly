@@ -43,14 +43,14 @@
     <!-- PRICE CARDS -->
     <div class="price-cards">
 
-      <div class="price-card rent-card" *ngIf="product.isForRent">
+      <div class="price-card rent-card" *ngIf="canRent()">
         <p>Rent per day</p>
-        <h2>₹{{ product.rentPricePerDay }}</h2>
+        <h2>₹{{ getRentPricePerDay() }}</h2>
       </div>
 
-      <div class="price-card buy-card" *ngIf="product.isForSale">
+      <div class="price-card buy-card" *ngIf="canBuy()">
         <p>Buy Now</p>
-        <h2>₹{{ product.salePrice }}</h2>
+        <h2>₹{{ getBuyPrice() }}</h2>
       </div>
 
     </div>
@@ -78,19 +78,21 @@
     <div class="action-buttons">
 
       <button 
-        *ngIf="product.isForRent"
+        *ngIf="canRent()"
         class="primary-btn"
         (click)="handleRentClick()"
+        [disabled]="!canRent()"
       >
-        Book Rental
+        Rent Now
       </button>
 
       <button 
-        *ngIf="product.isForSale"
+        *ngIf="canBuy()"
         class="secondary-btn"
         (click)="handleBuyClick()"
+        [disabled]="!canBuy()"
       >
-        Buy Now • ₹{{ product.salePrice }}
+        Buy Now • ₹{{ getBuyPrice() }}
       </button>
 
       <button 
@@ -104,6 +106,31 @@
   }}
 </button>
 
+    </div>
+
+    <!-- RENT FORM (only for RENT/BOTH) -->
+    <div class="rent-form" *ngIf="showBookingForm && canRent()">
+      <h3>Rental details</h3>
+      <form [formGroup]="bookingForm" (ngSubmit)="submitBooking()">
+        <div class="field">
+          <label>Start Date</label>
+          <input type="date" formControlName="startDate" [min]="minDate" />
+        </div>
+
+        <div class="field">
+          <label>End Date</label>
+          <input type="date" formControlName="endDate" [min]="bookingForm.get('startDate')?.value || minDate" />
+        </div>
+
+        <div class="field">
+          <label>Message (optional)</label>
+          <textarea rows="3" formControlName="message" placeholder="Any notes for the seller?"></textarea>
+        </div>
+
+        <button class="primary-btn" type="submit" [disabled]="!bookingForm.valid">
+          Submit Rental Request
+        </button>
+      </form>
     </div>
 
   </div>

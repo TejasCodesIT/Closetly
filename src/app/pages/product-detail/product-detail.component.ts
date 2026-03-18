@@ -11,10 +11,10 @@ import { BookingService } from '../../services/booking.service';
 import { CartService } from '../../services/cart.service';
 import { Product } from '../../models/product.model';
 import { Review, ReviewRequest } from '../../models/review.model';
-import { CartItemType } from '../../models/cart.model';
 import { AuthService } from '../../services/auth.service';
 import { AddToCartDialogComponent } from '../../components/add-to-cart-dialog/add-to-cart-dialog.component';
 import { WishlistService } from '../../services/wishlist.service';
+import { BookingRequest } from '../../models/booking.model';
 
 @Component({
   selector: 'app-product-detail',
@@ -91,6 +91,32 @@ export class ProductDetailComponent implements OnInit {
     
   }
 
+  private getEffectiveProductType(): 'RENT' | 'BUY' | 'BOTH' {
+    if (!this.product) return 'BUY';
+    if (this.product.productType) return this.product.productType;
+    if (this.product.isForRent && this.product.isForSale) return 'BOTH';
+    if (this.product.isForRent) return 'RENT';
+    return 'BUY';
+  }
+
+  canRent(): boolean {
+    const t = this.getEffectiveProductType();
+    return t === 'RENT' || t === 'BOTH';
+  }
+
+  canBuy(): boolean {
+    const t = this.getEffectiveProductType();
+    return t === 'BUY' || t === 'BOTH';
+  }
+
+  getBuyPrice(): number {
+    return this.product?.buyPrice ?? this.product?.salePrice ?? 0;
+  }
+
+  getRentPricePerDay(): number {
+    return this.product?.rentPricePerDay ?? 0;
+  }
+
   loadProduct(id: number): void {
   this.loading = true;
 
@@ -150,39 +176,28 @@ goToCategory(category: string): void {
 
   handleRentClick(): void {
     if (!this.product) return;
-    this.router.navigate(['/booking', this.product.id]);
+    if (!this.canRent()) return;
+    this.showBookingForm = !this.showBookingForm;
+    this.showReviewForm = false;
   }
 
   handleBuyClick(): void {
     if (!this.product) return;
-    this.addToCart(CartItemType.BUY);
-  }
-
-  handleAddToBag(): void {
-    if (!this.product) return;
-    this.openAddToCartDialog();
-  }
-
-  private addToCart(type: CartItemType, startDate?: string, endDate?: string): void {
-    if (!this.product) return;
-
-    const request = {
-      productId: this.product.id,
-      type,
-      quantity: 1,
-      startDate,
-      endDate
-    };
-
-    this.cartService.addToCart(request).subscribe({
+    if (!this.canBuy()) return;
+    this.cartService.addToCart(this.product).subscribe({
       next: () => {
-        alert(`${type === CartItemType.BUY ? 'Purchase' : 'Rental'} added to cart successfully!`);
+        this.router.navigate(['/checkout']);
       },
       error: (error) => {
         console.error('Error adding to cart:', error);
         alert('Error adding to cart. Please try again.');
       }
     });
+  }
+
+  handleAddToBag(): void {
+    if (!this.product) return;
+    this.openAddToCartDialog();
   }
 
   private openAddToCartDialog(): void {
@@ -194,8 +209,36 @@ goToCategory(category: string): void {
     });
 
     dialogRef.afterClosed().subscribe(result => {
-      if (result) {
-        this.addToCart(result.type, result.startDate, result.endDate);
+      // Dialog-based cart is deprecated for BUY/RENT separation.
+      // Keep the dialog for now but don't mix flows here.
+    });
+  }
+
+  submitBooking(): void {
+    if (!this.product) return;
+    if (!this.canRent()) return;
+    if (!this.bookingForm.valid) return;
+    if (!this.isAuthenticated) {
+      this.router.navigate(['/login']);
+      return;
+    }
+
+    const request: BookingRequest = {
+      productId: this.product.id,
+      startDate: this.bookingForm.get('startDate')?.value,
+      endDate: this.bookingForm.get('endDate')?.value,
+      message: this.bookingForm.get('message')?.value
+    };
+
+    this.bookingService.createBooking(request).subscribe({
+      next: () => {
+        alert('Booking request sent!');
+        this.showBookingForm = false;
+        this.bookingForm.patchValue({ message: '' });
+      },
+      error: (error) => {
+        console.error('Error creating booking:', error);
+        alert('Could not create booking. Please try again.');
       }
     });
   }
@@ -206,6 +249,7 @@ goToCategory(category: string): void {
       return;
     }
     this.showReviewForm = !this.showReviewForm;
+    if (this.showReviewForm) this.showBookingForm = false;
   }
 
   submitReview(): void {

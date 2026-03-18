@@ -16,8 +16,16 @@ export interface Product {
   brand?: string;
   size?: string;
   condition?: string;
-  salePrice?: number;
+  /**
+   * Preferred field for UI logic.
+   * If backend doesn't send it yet, UI may infer it from `isForRent` / `isForSale`.
+   */
+  productType?: 'RENT' | 'BUY' | 'BOTH';
   rentPricePerDay?: number;
+  buyPrice?: number;
+
+  // Backwards-compatible fields used in existing UI/API payloads
+  salePrice?: number;
   isForSale: boolean;
   isForRent: boolean;
   quantity: number;
@@ -41,8 +49,12 @@ export interface ProductRequest {
   brand?: string;
   size?: string;
   condition?: string;
-  salePrice?: number;
+  productType?: 'RENT' | 'BUY' | 'BOTH';
   rentPricePerDay?: number;
+  buyPrice?: number;
+
+  // Backwards-compatible fields
+  salePrice?: number;
   isForSale: boolean;
   isForRent: boolean;
   quantity: number;
