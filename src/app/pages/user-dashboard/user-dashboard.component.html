@@ -1,9 +1,14 @@
 <div class="app-shell">
   <!-- ── Sidebar ── -->
-  <app-sidebar activeItem="dashboard"></app-sidebar>
+  <app-sidebar [pendingBookingRequests]="pendingRequestsCount"></app-sidebar>
 
   <!-- ── Main + Right panel ── -->
   <div class="main-wrap">
+
+    <!-- Toast -->
+    <div class="toast" *ngIf="toastMessage" [class.toast-success]="toastType === 'success'" [class.toast-error]="toastType === 'error'">
+      {{ toastMessage }}
+    </div>
 
     <!-- Topbar -->
     <header class="topbar">
@@ -18,8 +23,8 @@
     <div class="content-body">
       <div class="content-left">
 
-        <!-- Stats row -->
-        <div class="stats-row">
+        <!-- Dashboard: Stats row -->
+        <div class="stats-row" *ngIf="activeSection === 'dashboard'">
           <div class="stat-card">
             <div class="stat-card-bg"></div>
             <span class="stat-label">ACTIVE RENTALS</span>
@@ -37,8 +42,8 @@
           </div>
         </div>
 
-        <!-- My Bookings -->
-        <div class="bookings-card">
+        <!-- Dashboard: keep existing My Bookings card (do not delete) -->
+        <div class="bookings-card" *ngIf="activeSection === 'dashboard'">
           <div class="bookings-card-bg"></div>
           <div class="bookings-inner">
             <!-- Header -->
@@ -61,8 +66,8 @@
               <span class="th-cell">ACTION</span>
             </div>
 
-            <!-- Booking rows -->
-            <div class="booking-row" *ngFor="let booking of bookings" [class.last]="booking === bookings[bookings.length - 1]">
+            <!-- Booking rows (fallback to customer requests in overview) -->
+            <div class="booking-row" *ngFor="let booking of myRequests" [class.last]="booking === myRequests[myRequests.length - 1]">
               <div class="booking-item-cell">
                 <img class="booking-item-img" src="https://static.codia.ai/s/image_d508a211-08a2-4305-aa2f-6f752adf173b.png" alt="Item" width="51" height="60" />
                 <div class="booking-item-name">
@@ -85,10 +90,91 @@
 
           </div>
         </div>
+
+        <!-- My Bookings (Customer view) -->
+        <div class="bookings-card" *ngIf="activeSection === 'myBookings'">
+          <div class="bookings-card-bg"></div>
+          <div class="bookings-inner">
+            <div class="bookings-header">
+              <h2 class="bookings-title">My Bookings</h2>
+            </div>
+
+            <div class="table-header-row">
+              <span class="th-cell">ITEM</span>
+              <span class="th-cell">DATE</span>
+              <span class="th-cell">STATUS</span>
+              <span class="th-cell">ACTION</span>
+            </div>
+
+            <div class="booking-row" *ngFor="let booking of myRequests" [class.last]="booking === myRequests[myRequests.length - 1]">
+              <div class="booking-item-cell">
+                <img class="booking-item-img" [src]="bookingProductImage(booking)" [alt]="bookingProductName(booking)" width="51" height="60" />
+                <div class="booking-item-name">
+                  <span class="booking-name-line">{{ bookingProductName(booking) }}</span>
+                  <span class="booking-name-line">Booking #{{ booking.id }}</span>
+                </div>
+              </div>
+              <span class="booking-date">{{ booking.startDate | date:'MMM dd' }} - {{ booking.endDate | date:'MMM dd' }}</span>
+              <div class="booking-status">
+                <span [class]="getStatusBadgeClass(booking.status)">{{ booking.status }}</span>
+              </div>
+              <div class="booking-action">
+                <button class="action-link" (click)="viewDetails(booking.id)">View Details</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Booking Requests (Seller view) -->
+        <div class="bookings-card" *ngIf="activeSection === 'bookingRequests'">
+          <div class="bookings-card-bg"></div>
+          <div class="bookings-inner">
+            <div class="bookings-header">
+              <h2 class="bookings-title">Booking Requests</h2>
+            </div>
+
+            <div class="table-header-row">
+              <span class="th-cell">ITEM</span>
+              <span class="th-cell">DATE</span>
+              <span class="th-cell">STATUS</span>
+              <span class="th-cell">ACTION</span>
+            </div>
+
+            <div class="booking-row" *ngFor="let booking of myProductBookings" [class.last]="booking === myProductBookings[myProductBookings.length - 1]">
+              <div class="booking-item-cell">
+                <div class="booking-item-name">
+                  <span class="booking-name-line">{{ bookingProductName(booking) }}</span>
+                  <span class="booking-name-line">{{ bookingCustomerName(booking) }}</span>
+                </div>
+              </div>
+              <span class="booking-date">{{ booking.startDate | date:'MMM dd' }} - {{ booking.endDate | date:'MMM dd' }}</span>
+              <div class="booking-status">
+                <span [class]="getStatusBadgeClass(booking.status)">{{ booking.status }}</span>
+              </div>
+              <div class="booking-action">
+                <div class="action-link-stack" *ngIf="booking.status === 'PENDING'; else notPending">
+                  <button class="action-link large" (click)="approveBooking(booking.id)" [disabled]="isBookingActionLoading(booking.id)">
+                    {{ isBookingActionLoading(booking.id) ? 'Approving...' : 'Approve' }}
+                  </button>
+                  <button class="action-link large" (click)="rejectBooking(booking.id)" [disabled]="isBookingActionLoading(booking.id)">
+                    {{ isBookingActionLoading(booking.id) ? 'Rejecting...' : 'Reject' }}
+                  </button>
+                </div>
+                <ng-template #notPending>
+                  <button class="action-link" (click)="viewDetails(booking.id)">View Details</button>
+                </ng-template>
+              </div>
+            </div>
+
+            <div class="empty-state" *ngIf="myProductBookings.length === 0">
+              No booking requests found.
+            </div>
+          </div>
+        </div>
       </div><!-- /content-left -->
 
       <!-- Wishlist Section -->
-      <div class="wishlist-section" *ngIf="wishlistItems.length > 0">
+      <div class="wishlist-section" *ngIf="activeSection === 'dashboard' && wishlistItems.length > 0">
         <h2 class="section-title">My Wishlist</h2>
         <div class="wishlist-grid">
           <div class="wishlist-item" *ngFor="let item of wishlistItems">
@@ -108,40 +194,7 @@
         </div>
       </div>
 
-      <!-- ── Right panel ── -->
-      <aside class="right-panel">
-
-        <!-- Notifications -->
-        <div class="notif-card">
-          <div class="notif-card-bg"></div>
-          <div class="notif-inner">
-            <div class="notif-header">
-              <span class="notif-title">Notifications</span>
-              <button class="notif-clear" (click)="clearNotifications()">Clear All</button>
-            </div>
-
-            <!-- Notification items -->
-            <div class="notif-item" *ngFor="let notif of notifications">
-              <img class="notif-icon" [src]="getNotificationIcon(notif.type || 'default')" [alt]="notif.type || 'notification'" width="39" height="40" />
-              <div class="notif-body">
-                <p class="notif-name">{{ getNotificationTitle(notif.type || 'default') }}</p>
-                <p class="notif-desc">{{ notif.content }}</p>
-                <p class="notif-time">{{ notif.createdAt | date:'short' }}</p>
-              </div>
-            </div>
-
-            <button class="view-all-btn">View All Activity</button>
-          </div>
-        </div>
-
-        <!-- Referral card -->
-        <div class="referral-card">
-          <p class="referral-title">Share your closet &amp; earn.</p>
-          <p class="referral-desc">Get up to $50 credit for every friend you refer.</p>
-          <button class="btn-refer" (click)="referFriend()">Refer a Friend</button>
-        </div>
-
-      </aside>
+     
     </div><!-- /content-body -->
   </div><!-- /main-wrap -->
 </div><!-- /app-shell -->

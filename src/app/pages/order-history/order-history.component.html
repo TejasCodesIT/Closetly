@@ -1,0 +1,29 @@
+<header class="page-header">
+  <div>
+    <h1>Order History</h1>
+    <p class="subtitle">Completed rentals for tracking and rebooking.</p>
+  </div>
+</header>
+
+<div class="state" *ngIf="loading">Loading…</div>
+<div class="state" *ngIf="!loading && bookings.length === 0">No completed rentals yet.</div>
+
+<section class="list" *ngIf="!loading && bookings.length > 0">
+  <article class="card item" *ngFor="let b of bookings">
+    <img class="img" [src]="b.productImage || 'https://via.placeholder.com/80x100'" [alt]="titleFor(b)" />
+    <div class="info">
+      <div class="name">{{ titleFor(b) }}</div>
+      <div class="meta">
+        <span>{{ b.startDate | date:'MMM dd, yyyy' }} → {{ b.endDate | date:'MMM dd, yyyy' }}</span>
+        <span class="dot">•</span>
+        <span>{{ durationDays(b) }} day{{ durationDays(b) !== 1 ? 's' : '' }}</span>
+      </div>
+      <div class="price-row">
+        <span class="label">Total</span>
+        <span class="value">—</span>
+      </div>
+    </div>
+    <button class="btn" type="button" (click)="rebook(b)">Rebook</button>
+  </article>
+</section>
+

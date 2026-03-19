@@ -44,26 +44,11 @@ export class AdminService {
   constructor(private http: HttpClient) {}
 
   /**
-   * Load complete admin dashboard data
+   * Load initial dashboard data (summary only).
+   * Lists are loaded per-tab with filters/pagination.
    */
-  loadDashboardData(): Observable<AdminDashboardResponse> {
-    this.loadingSubject.next(true);
-    this.errorSubject.next(null);
-
-    return this.http.get<AdminDashboardResponse>(`${this.apiUrl}/dashboard`).pipe(
-      tap(response => {
-        this.summarySubject.next(response.summary);
-        this.reportedProductsSubject.next(response.reportedProducts);
-        this.reviewModerationSubject.next(response.reviewModerations);
-        this.systemLogsSubject.next(response.systemLogs);
-        this.loadingSubject.next(false);
-      }),
-      catchError(error => {
-        this.handleError(error);
-        return throwError(() => error);
-      }),
-      shareReplay(1)
-    );
+  loadDashboardData(): Observable<AdminStatsResponse> {
+    return this.loadSummary();
   }
 
   /**
@@ -136,7 +121,8 @@ export class AdminService {
     if (params.sortBy) httpParams = httpParams.set('sortBy', params.sortBy);
     if (filters?.status) httpParams = httpParams.set('status', filters.status);
 
-    return this.http.get<ReviewModerationResponse>(`${this.apiUrl}/review-moderation`, { params: httpParams }).pipe(
+    // Backend: GET /api/admin/reviews
+    return this.http.get<ReviewModerationResponse>(`${this.apiUrl}/reviews`, { params: httpParams }).pipe(
       tap(response => {
         this.reviewModerationSubject.next(response.data);
         this.loadingSubject.next(false);
@@ -166,7 +152,8 @@ export class AdminService {
     if (filters?.level) httpParams = httpParams.set('level', filters.level);
     if (filters?.module) httpParams = httpParams.set('module', filters.module);
 
-    return this.http.get<SystemLogsResponse>(`${this.apiUrl}/system-logs`, { params: httpParams }).pipe(
+    // Backend: GET /api/admin/logs
+    return this.http.get<SystemLogsResponse>(`${this.apiUrl}/logs`, { params: httpParams }).pipe(
       tap(response => {
         this.systemLogsSubject.next(response.data);
         this.loadingSubject.next(false);
@@ -179,13 +166,11 @@ export class AdminService {
   }
 
   /**
-   * Update reported product status
+   * Update product report status
    */
   updateReportedProductStatus(productId: number, status: string): Observable<ReportedProduct> {
-    return this.http.patch<ReportedProduct>(
-      `${this.apiUrl}/reported-products/${productId}`,
-      { status }
-    ).pipe(
+    // Backend: PUT /api/admin/products/{id}/status
+    return this.http.put<ReportedProduct>(`${this.apiUrl}/products/${productId}/status`, { status }).pipe(
       catchError(error => {
         this.handleError(error);
         return throwError(() => error);
@@ -197,10 +182,8 @@ export class AdminService {
    * Update review moderation status
    */
   updateReviewModerationStatus(reviewId: number, status: 'approved' | 'rejected'): Observable<ReviewModeration> {
-    return this.http.patch<ReviewModeration>(
-      `${this.apiUrl}/review-moderation/${reviewId}`,
-      { status }
-    ).pipe(
+    // Backend: PUT /api/admin/reviews/{id}/status
+    return this.http.put<ReviewModeration>(`${this.apiUrl}/reviews/${reviewId}/status`, { status }).pipe(
       catchError(error => {
         this.handleError(error);
         return throwError(() => error);
@@ -215,7 +198,8 @@ export class AdminService {
     this.loadingSubject.next(true);
     this.errorSubject.next(null);
 
-    return this.http.post<ExportReportResponse>(`${this.apiUrl}/export-report`, request).pipe(
+    // Backend: POST /api/admin/export
+    return this.http.post<ExportReportResponse>(`${this.apiUrl}/export`, request).pipe(
       tap(() => {
         this.loadingSubject.next(false);
       }),
@@ -261,7 +245,7 @@ export class AdminService {
    * Refresh all dashboard data
    */
   refreshDashboard(): void {
-    this.loadDashboardData().subscribe();
+    this.loadSummary().subscribe();
   }
 
   /**

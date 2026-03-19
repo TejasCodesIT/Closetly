@@ -1,211 +1,65 @@
-<div class="page-layout">
-  <!-- SIDEBAR -->
-  <app-sidebar activeItem="profile"></app-sidebar>
+<main class="profile-page">
+  <header class="profile-top">
+    <div class="title">
+      <h1>My Profile</h1>
+      <p class="subtitle">Manage your account details and security.</p>
+    </div>
+    <button class="btn-primary" type="button" *ngIf="!isEditMode" (click)="enterEditMode()">Edit Profile</button>
+  </header>
 
-  <!-- MAIN CONTENT -->
-  <main class="main-content">
-
-    <!-- Profile header row -->
-    <div class="profile-header">
-      <!-- Avatar -->
-      <div class="profile-avatar-wrap">
-        <img class="profile-avatar" src="https://static.codia.ai/s/image_08635a5a-c9f1-4539-badd-2f71c76a0702.png" alt="Profile avatar" width="161" height="161" />
-        <img class="profile-avatar-edit" src="https://static.codia.ai/s/image_4eadf772-acf2-4855-842c-271ddeb9014f.png" alt="Edit avatar" width="37" height="37" />
-      </div>
-
-      <!-- Name/info -->
-      <div class="profile-info">
-        <div class="profile-name-row">
-          <span class="profile-name">{{ currentUser?.fullName || 'User' }}</span>
-          <div class="profile-badge">
-            <span class="profile-badge-text">PREMIUM SELLER</span>
-          </div>
-        </div>
-        <div class="profile-since">Member since {{ currentUser && currentUser.createdAt ? (currentUser.createdAt | date:'MMMM yyyy') : 'June 2023' }}</div>
-        <div class="profile-status">
-          <img src="https://static.codia.ai/s/image_b67b0a35-e463-4cf7-9c93-f791cded68f8.png" alt="Active status icon" width="15" height="14" />
-          <span class="profile-status-text">Active Account</span>
-        </div>
-      </div>
-
-      <!-- Cancel / Save -->
-      <div class="profile-actions">
-        <button class="btn-cancel" type="button" (click)="cancelEdit()">
-          <span class="btn-cancel-text">Cancel</span>
-        </button>
-        <button class="btn-save" type="button" (click)="saveChanges()">
-          <span class="btn-save-text">Save Changes</span>
-        </button>
+  <section class="profile-card">
+    <div class="avatar-block">
+      <img class="avatar" src="https://static.codia.ai/s/image_08635a5a-c9f1-4539-badd-2f71c76a0702.png" alt="Profile image" />
+      <div class="avatar-actions" *ngIf="isEditMode">
+        <label class="btn-secondary">
+          Upload photo
+          <input type="file" accept="image/*" (change)="onProfileImageSelected($event)" hidden />
+        </label>
+        <div class="hint" *ngIf="selectedImageFile">{{ selectedImageFile.name }}</div>
       </div>
     </div>
 
-    <!-- Content grid -->
-    <div class="content-grid">
+    <form class="details" [formGroup]="editForm">
+      <div class="field">
+        <label>Full Name</label>
+        <input type="text" formControlName="fullName" [readonly]="!isEditMode" />
+      </div>
 
-      <!-- LEFT COLUMN -->
-      <div class="content-left">
+      <div class="field">
+        <label>Email</label>
+        <input type="email" formControlName="email" readonly />
+      </div>
 
-        <!-- Account Details Card -->
-        <section class="card-account">
-          <div class="card-section-header">
-            <img src="https://static.codia.ai/s/image_e3404d22-84ff-4ace-a484-9675fbdc68db.png" alt="Account icon" width="26" height="26" />
-            <h2 class="card-section-title">Account Details</h2>
-          </div>
+      <div class="field">
+        <label>Phone</label>
+        <input type="tel" formControlName="phoneNumber" placeholder="Optional" [readonly]="!isEditMode" />
+      </div>
 
-          <div class="fields-row">
-            <div class="field-group">
-              <label class="field-label" for="full-name">Full Name</label>
-              <input class="field-input" id="full-name" type="text" [formControl]="fullNameControl" />
-            </div>
-            <div class="field-group">
-              <label class="field-label" for="email">Email Address</label>
-              <input class="field-input field-input-email" id="email" type="email" [formControl]="emailControl" />
-            </div>
-          </div>
+      <div class="actions" *ngIf="isEditMode">
+        <button class="btn-secondary" type="button" (click)="cancelEdit()">Cancel</button>
+        <button class="btn-primary" type="button" (click)="saveChanges()" [disabled]="editForm.invalid">Save</button>
+      </div>
+    </form>
+  </section>
 
-          <div class="password-section">
-            <label class="field-label" for="password">Password</label>
-            <div class="password-row">
-              <div class="password-dots">
-                <img src="https://static.codia.ai/s/image_ba169aa8-7edf-4a1f-8c0b-cf1f202c776e.png" alt="Password dots" width="165" height="12" />
-              </div>
-              <button class="btn-change-pw" type="button">
-                <span class="btn-change-pw-text">Change Password</span>
-              </button>
-            </div>
-          </div>
-        </section>
-
-        <!-- Location Services Card -->
-        <section class="card-location">
-          <div class="location-header">
-            <div class="location-header-left">
-              <img src="https://static.codia.ai/s/image_07e5fbae-d594-4c82-9aff-1889d8cd48f3.png" alt="Location pin icon" width="21" height="26" />
-              <h2 class="card-section-title">Location Services</h2>
-            </div>
-            <div class="location-update">
-              <img src="https://static.codia.ai/s/image_e5cecc3d-490c-4c6c-8c4d-655acce51231.png" alt="Update icon" width="15" height="15" />
-              <span class="location-update-text">Update Current</span>
-            </div>
-          </div>
-
-          <div class="location-body">
-            <div class="map-container">
-              <img class="map-bg" src="https://static.codia.ai/s/image_3d0d7e9a-5ea3-412b-b057-cd94bd5301d2.png" alt="Map" width="487" height="160" />
-              <img class="map-pin" src="https://static.codia.ai/s/image_0f6db232-f61d-4311-af4f-567f1ed779f9.png" alt="Map pin" width="31" height="38" />
-            </div>
-            <div class="location-coords">
-              <div class="coord-group">
-                <span class="coord-label">LATITUDE</span>
-                <div class="coord-value">
-                  <span class="coord-num">{{ editForm.get('latitude')?.value || 40.7128 }}°</span>
-                  <span class="coord-dir">N</span>
-                </div>
-              </div>
-              <div class="coord-group">
-                <span class="coord-label">LONGITUDE</span>
-                <div class="coord-value">
-                  <span class="coord-num">{{ editForm.get('longitude')?.value || 74.0060 }}°</span>
-                  <span class="coord-dir">W</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-      </div><!-- end .content-left -->
-
-      <!-- RIGHT COLUMN -->
-      <div class="content-right">
-
-        <!-- Roles & Permissions Card -->
-        <section class="card-roles">
-          <div class="card-subtitle">ROLES &amp; PERMISSIONS</div>
-
-          <!-- Seller (active) -->
-          <div class="nav-item-active-wrapper" style="padding:3px 4px;">
-            <div class="role-item">
-              <div class="role-left">
-                <img src="https://static.codia.ai/s/image_50821122-42fa-4150-8c58-3b7820fcf4d3.png" alt="Seller icon" width="26" height="23" />
-                <span class="role-name">Seller</span>
-              </div>
-              <div class="role-check">
-                <img src="https://static.codia.ai/s/image_25b9c0c7-7d47-4f05-8af5-053ef739bd78.png" alt="Check" width="25" height="25" />
-              </div>
-            </div>
-          </div>
-
-          <!-- Buyer (active) -->
-          <div style="padding:3px 4px;">
-            <div class="role-item role-item-inactive">
-              <div class="role-left">
-                <img src="https://static.codia.ai/s/image_b7eedf85-e9bb-497a-a7ad-5ede6d5bde7f.png" alt="Buyer icon" width="26" height="25" />
-                <span class="role-name">Buyer</span>
-              </div>
-              <div class="role-check">
-                <img src="https://static.codia.ai/s/image_907af42e-e499-4810-b7c1-a0a785ef2616.png" alt="Check" width="25" height="26" />
-              </div>
-            </div>
-          </div>
-
-          <!-- Moderator (locked) -->
-          <div style="padding:5px 0 1px 4px;">
-            <div class="role-item role-item-gray">
-              <div class="role-left">
-                <img src="https://static.codia.ai/s/image_361c556a-0d8f-408f-941f-b0b7c3c063e2.png" alt="Moderator icon" width="23" height="25" />
-                <span class="role-name role-name-inactive">Moderator</span>
-              </div>
-              <div class="role-check">
-                <img src="https://static.codia.ai/s/image_c35ae172-bb5c-4f1e-828c-b791b4e42bbb.png" alt="Lock" width="21" height="27" />
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- Privacy & Visibility Card -->
-        <section class="card-privacy">
-          <div class="card-subtitle" style="padding-left:16px;">PRIVACY &amp; VISIBILITY</div>
-
-          <!-- Public Profile -->
-          <div class="privacy-item">
-            <div class="privacy-item-text">
-              <span class="privacy-item-title">Public Profile</span>
-              <span class="privacy-item-desc">Allow others to view your closet</span>
-            </div>
-            <div class="toggle">
-              <img src="https://static.codia.ai/s/image_f0b4af1e-ec4c-491b-a454-32d3ed8e3998.png" alt="Toggle on" width="51" height="26" />
-            </div>
-          </div>
-
-          <!-- Account Enabled -->
-          <div class="privacy-account-item">
-            <div class="privacy-account-row">
-              <div class="privacy-account-text">
-                <span class="privacy-account-title">Account Enabled</span>
-                <span class="privacy-account-desc">Temporarily deactivate account</span>
-              </div>
-              <div class="toggle-small">
-                <img src="https://static.codia.ai/s/image_15ed9a96-4c27-4b32-ab34-5fb229b8e304.png" alt="Toggle on" width="50" height="25" />
-              </div>
-            </div>
-          </div>
-
-          <!-- Divider -->
-          <div class="divider" style="padding: 0 16px;">
-            <img src="https://static.codia.ai/s/image_ab7d3eb3-3f9e-49c4-a3bc-257eaf136135.png" alt="" width="291" height="9" />
-          </div>
-
-          <!-- Delete Account -->
-          <div class="delete-row">
-            <img src="https://static.codia.ai/s/image_9dc23512-2ecd-4bf1-a6c5-e0e985cf378a.png" alt="Delete icon" width="12" height="15" />
-            <span class="delete-text">Delete Account Permanently</span>
-          </div>
-        </section>
-
-      </div><!-- end .content-right -->
-
-    </div><!-- end .content-grid -->
-
-  </main><!-- end .main-content -->
-
-</div><!-- end .page-layout -->
+  <section class="security-card">
+    <h2>Change Password</h2>
+    <form class="security-form" [formGroup]="passwordForm">
+      <div class="field">
+        <label>Current password</label>
+        <input type="password" formControlName="currentPassword" />
+      </div>
+      <div class="field">
+        <label>New password</label>
+        <input type="password" formControlName="newPassword" />
+      </div>
+      <div class="field">
+        <label>Confirm new password</label>
+        <input type="password" formControlName="confirmPassword" />
+      </div>
+      <button class="btn-primary" type="button" (click)="changePassword()" [disabled]="passwordForm.invalid">
+        Update Password
+      </button>
+    </form>
+  </section>
+</main>

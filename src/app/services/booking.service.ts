@@ -24,19 +24,21 @@ export class BookingService {
     return this.http.get<Booking[]>(`${this.apiUrl}/user`);
   }
 
-  approveBooking(bookingId: number, sellerId: number): Observable<Booking> {
-    return this.http.post<Booking>(
-      `${this.apiUrl}/${bookingId}/approve`,
-      null,
-      { params: { sellerId: sellerId.toString() } }
-    );
+
+  getMyRequests(): Observable<Booking[]> {
+    return this.http.get<Booking[]>(`${this.apiUrl}/my-requests`);
   }
 
-  rejectBooking(bookingId: number, sellerId: number): Observable<Booking> {
-    return this.http.post<Booking>(
-      `${this.apiUrl}/${bookingId}/reject`,
-      null,
-      { params: { sellerId: sellerId.toString() } }
-    );
+  // Seller view: bookings on my products
+  getMyProductBookings(): Observable<Booking[]> {
+    return this.http.get<Booking[]>(`${this.apiUrl}/my-products`);
+  }
+
+  approveBooking(bookingId: number): Observable<Booking> {
+    return this.http.post<Booking>(`${this.apiUrl}/${bookingId}/approve`, {});
+  }
+
+  rejectBooking(bookingId: number): Observable<Booking> {
+    return this.http.post<Booking>(`${this.apiUrl}/${bookingId}/reject`, {});
   }
 }

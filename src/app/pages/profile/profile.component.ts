@@ -3,23 +3,26 @@ import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators, FormControl } from '@angular/forms';
 import { AuthService } from '../../services/auth.service';
 import { User } from '../../models/auth.model';
-import { SidebarComponent } from '../../components/sidebar/sidebar.component';
 
 @Component({
   selector: 'app-profile',
   templateUrl: './profile.component.html',
   styleUrls: ['./profile.component.scss'],
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, SidebarComponent]
+  imports: [CommonModule, FormsModule, ReactiveFormsModule]
 })
 export class ProfileComponent implements OnInit {
   currentUser: User | null = null;
   editForm: FormGroup;
+  passwordForm: FormGroup;
   loading = true;
+  isEditMode = false;
+  selectedImageFile: File | null = null;
 
   // Form controls
   get fullNameControl() { return this.editForm.get('fullName') as FormControl; }
   get emailControl() { return this.editForm.get('email') as FormControl; }
+  get phoneControl() { return this.editForm.get('phoneNumber') as FormControl; }
 
   constructor(
     private authService: AuthService,
@@ -28,8 +31,15 @@ export class ProfileComponent implements OnInit {
     this.editForm = this.formBuilder.group({
       fullName: ['', Validators.required],
       email: ['', [Validators.required, Validators.email]],
+      phoneNumber: [''],
       latitude: [null],
       longitude: [null]
+    });
+
+    this.passwordForm = this.formBuilder.group({
+      currentPassword: ['', Validators.required],
+      newPassword: ['', [Validators.required, Validators.minLength(8)]],
+      confirmPassword: ['', [Validators.required, Validators.minLength(8)]]
     });
   }
 
@@ -47,11 +57,13 @@ export class ProfileComponent implements OnInit {
   }
 
   cancelEdit(): void {
+    this.isEditMode = false;
     // Reset form to original values
     if (this.currentUser) {
       this.editForm.patchValue({
         fullName: this.currentUser.fullName,
         email: this.currentUser.email,
+        phoneNumber: (this.currentUser as any).phoneNumber || '',
         latitude: this.currentUser.latitude,
         longitude: this.currentUser.longitude
       });
@@ -62,6 +74,29 @@ export class ProfileComponent implements OnInit {
     if (this.editForm.invalid) return;
     // Call API to update user profile
     console.log('Updating profile:', this.editForm.value);
+    this.isEditMode = false;
+  }
+
+  enterEditMode(): void {
+    this.isEditMode = true;
+  }
+
+  onProfileImageSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0] ?? null;
+    this.selectedImageFile = file;
+  }
+
+  changePassword(): void {
+    if (this.passwordForm.invalid) return;
+    const { newPassword, confirmPassword } = this.passwordForm.value;
+    if (newPassword !== confirmPassword) {
+      alert('New password and confirm password do not match.');
+      return;
+    }
+    // Call API to change password
+    console.log('Changing password');
+    this.passwordForm.reset();
   }
 
   updateLocation(): void {

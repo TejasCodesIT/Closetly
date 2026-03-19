@@ -1,0 +1,41 @@
+<header class="page-header">
+  <div>
+    <h1>Booking Requests</h1>
+    <p class="subtitle">Bookings made on your listed products.</p>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Request tabs">
+  <button class="tab" [class.active]="tab === 'pending'" (click)="setTab('pending')" type="button">Pending</button>
+  <button class="tab" [class.active]="tab === 'approved'" (click)="setTab('approved')" type="button">Approved</button>
+  <button class="tab" [class.active]="tab === 'rejected'" (click)="setTab('rejected')" type="button">Rejected</button>
+</nav>
+
+<div class="state" *ngIf="loading">Loading…</div>
+<div class="state" *ngIf="!loading && filtered().length === 0">No requests found.</div>
+
+<section class="list" *ngIf="!loading && filtered().length > 0">
+  <article class="card booking" *ngFor="let b of filtered()">
+    <div class="info">
+      <div class="top">
+        <div class="name">{{ titleFor(b) }}</div>
+        <span [class]="badgeClass(b.status)">{{ b.status }}</span>
+      </div>
+      <div class="meta">
+        <span class="customer">{{ customerFor(b) }}</span>
+        <span class="dot">•</span>
+        <span>{{ b.startDate | date:'MMM dd, yyyy' }} → {{ b.endDate | date:'MMM dd, yyyy' }}</span>
+      </div>
+    </div>
+
+    <div class="actions" *ngIf="b.status === 'PENDING'">
+      <button class="btn approve" type="button" (click)="approve(b.id)" [disabled]="isActionLoading(b.id)">
+        {{ isActionLoading(b.id) ? 'Approving…' : 'Approve' }}
+      </button>
+      <button class="btn reject" type="button" (click)="reject(b.id)" [disabled]="isActionLoading(b.id)">
+        {{ isActionLoading(b.id) ? 'Rejecting…' : 'Reject' }}
+      </button>
+    </div>
+  </article>
+</section>
+

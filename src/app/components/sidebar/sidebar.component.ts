@@ -1,16 +1,17 @@
 import { Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule, Router } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-sidebar',
-  imports: [CommonModule, RouterModule],
+  standalone: true,
+  imports: [CommonModule, RouterLink, RouterLinkActive],
   templateUrl: './sidebar.component.html',
   styleUrl: './sidebar.component.scss'
 })
 export class SidebarComponent {
-  @Input() activeItem: string = 'dashboard';
+  @Input() pendingBookingRequests: number = 0;
 
   constructor(
     private authService: AuthService,
@@ -22,7 +23,7 @@ export class SidebarComponent {
     this.router.navigate(['/login']);
   }
 
-  navigateTo(route: string): void {
-    this.router.navigate([route]);
+  go(path: string): void {
+    this.router.navigate([path]);
   }
 }

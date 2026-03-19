@@ -3,7 +3,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
-import { take } from 'rxjs/operators';
+import { take, finalize } from 'rxjs/operators';
 
 import { ProductService } from '../../services/product.service';
 import { ReviewService } from '../../services/review.service';
@@ -30,17 +30,21 @@ export class ProductDetailComponent implements OnInit {
   loading = true;
   currentImageIndex = 0;
 
+  // ✅ Loading states
+  isBookingLoading = false;
+  isBuyLoading = false;
+  isWishlistLoading = false;
+
   bookingForm: FormGroup;
   reviewForm: FormGroup;
-  isWishlisted=false;
-  isWishlistLoading = false;
+
+  isWishlisted = false;
   showBookingForm = false;
   showReviewForm = false;
   isAuthenticated = false;
 
   minDate: string;
 
-  // Accordion state
   expandedSections: { [key: string]: boolean } = {};
 
   constructor(
@@ -73,7 +77,6 @@ export class ProductDetailComponent implements OnInit {
   ngOnInit(): void {
     this.isAuthenticated = this.authService.isAuthenticated();
 
-    // ✅ FIX: Handle route change (important)
     this.route.paramMap.subscribe(params => {
       const productId = params.get('id');
       if (productId) {
@@ -81,14 +84,21 @@ export class ProductDetailComponent implements OnInit {
       }
     });
 
-    // ✅ Default open sections
     this.expandedSections = {
       desc: true,
       details: true,
       reviews: true
     };
-    // ✅ Check wishlist status
-    
+
+    // ✅ Date validation
+    this.bookingForm.valueChanges.subscribe(() => {
+      const start = this.bookingForm.get('startDate')?.value;
+      const end = this.bookingForm.get('endDate')?.value;
+
+      if (start && end && end < start) {
+        this.bookingForm.get('endDate')?.setErrors({ invalid: true });
+      }
+    });
   }
 
   private getEffectiveProductType(): 'RENT' | 'BUY' | 'BOTH' {
@@ -118,48 +128,34 @@ export class ProductDetailComponent implements OnInit {
   }
 
   loadProduct(id: number): void {
-  this.loading = true;
+    this.loading = true;
 
-  this.productService.getProduct(id).subscribe({
-    next: (product) => {
-      this.product = product;
-      this.currentImageIndex = 0;
-
-      // ✅ CHECK WISHLIST STATUS
-      this.isWishlisted = this.wishlistService.isInWishlist(product.id);
-
-      this.loadReviews(id);
-      this.loading = false;
-    },
-    error: (error) => {
-      console.error('Error loading product:', error);
-      this.loading = false;
-    }
-  });
-}
-  goHome(): void {
-  this.router.navigate(['/']);
-}
-
-goToCategory(category: string): void {
-  // Adjust route based on your app
-  this.router.navigate(['/products'], {
-    queryParams: { category }
-  });
-}
-
-  loadReviews(productId: number): void {
-    this.reviewService.getReviewsForProduct(productId).subscribe({
-      next: (reviews) => {
-        this.reviews = reviews;
+    this.productService.getProduct(id).subscribe({
+      next: (product) => {
+        this.product = product;
+        this.currentImageIndex = 0;
+        this.isWishlisted = this.wishlistService.isInWishlist(product.id);
+        this.loadReviews(id);
+        this.loading = false;
       },
       error: (error) => {
-        console.error('Error loading reviews:', error);
+        console.error('Error loading product:', error);
+        this.loading = false;
       }
     });
   }
 
-  // ✅ Image fallback handler
+  goHome(): void {
+    this.router.navigate(['/']);
+  }
+
+  loadReviews(productId: number): void {
+    this.reviewService.getReviewsForProduct(productId).subscribe({
+      next: (reviews) => this.reviews = reviews,
+      error: (error) => console.error('Error loading reviews:', error)
+    });
+  }
+
   getImages(): string[] {
     return this.product?.images?.length
       ? this.product.images
@@ -175,168 +171,84 @@ goToCategory(category: string): void {
   }
 
   handleRentClick(): void {
-    if (!this.product) return;
-    if (!this.canRent()) return;
+    if (!this.product || !this.canRent() || this.isBookingLoading) return;
     this.showBookingForm = !this.showBookingForm;
     this.showReviewForm = false;
   }
 
   handleBuyClick(): void {
-    if (!this.product) return;
-    if (!this.canBuy()) return;
-    this.cartService.addToCart(this.product).subscribe({
-      next: () => {
-        this.router.navigate(['/checkout']);
-      },
-      error: (error) => {
-        console.error('Error adding to cart:', error);
-        alert('Error adding to cart. Please try again.');
-      }
-    });
-  }
+    if (!this.product || !this.canBuy() || this.isBuyLoading) return;
 
-  handleAddToBag(): void {
-    if (!this.product) return;
-    this.openAddToCartDialog();
-  }
+    this.isBuyLoading = true;
 
-  private openAddToCartDialog(): void {
-    if (!this.product) return;
-
-    const dialogRef = this.dialog.open(AddToCartDialogComponent, {
-      data: { product: this.product },
-      width: '500px'
-    });
-
-    dialogRef.afterClosed().subscribe(result => {
-      // Dialog-based cart is deprecated for BUY/RENT separation.
-      // Keep the dialog for now but don't mix flows here.
-    });
+    this.cartService.addToCart(this.product)
+      .pipe(finalize(() => this.isBuyLoading = false))
+      .subscribe({
+        next: () => this.router.navigate(['/checkout']),
+        error: (error) => {
+          console.error(error);
+          alert('Error adding to cart.');
+        }
+      });
   }
 
   submitBooking(): void {
-    if (!this.product) return;
-    if (!this.canRent()) return;
-    if (!this.bookingForm.valid) return;
+    if (!this.product || !this.canRent() || !this.bookingForm.valid || this.isBookingLoading) return;
+
     if (!this.isAuthenticated) {
       this.router.navigate(['/login']);
       return;
     }
+
+    this.isBookingLoading = true;
 
     const request: BookingRequest = {
       productId: this.product.id,
-      startDate: this.bookingForm.get('startDate')?.value,
-      endDate: this.bookingForm.get('endDate')?.value,
-      message: this.bookingForm.get('message')?.value
+      startDate: this.bookingForm.value.startDate,
+      endDate: this.bookingForm.value.endDate,
+      message: this.bookingForm.value.message
     };
 
-    this.bookingService.createBooking(request).subscribe({
-      next: () => {
-        alert('Booking request sent!');
-        this.showBookingForm = false;
-        this.bookingForm.patchValue({ message: '' });
-      },
-      error: (error) => {
-        console.error('Error creating booking:', error);
-        alert('Could not create booking. Please try again.');
-      }
-    });
-  }
+    this.bookingService.createBooking(request)
+      .pipe(finalize(() => this.isBookingLoading = false))
+      .subscribe({
+        next: () => {
+          alert('Booking request sent!');
+          this.showBookingForm = false;
 
-  toggleReviewForm(): void {
-    if (!this.isAuthenticated) {
-      this.router.navigate(['/login']);
-      return;
-    }
-    this.showReviewForm = !this.showReviewForm;
-    if (this.showReviewForm) this.showBookingForm = false;
-  }
-
-  submitReview(): void {
-    if (!this.reviewForm.valid || !this.product) return;
-
-    // ✅ FIX: prevent memory leak
-    this.authService.currentUser$
-      .pipe(take(1))
-      .subscribe(user => {
-        if (!user) {
-          alert('Please login to submit a review.');
-          return;
+          this.bookingForm.reset({
+            startDate: this.minDate,
+            endDate: '',
+            message: ''
+          });
+        },
+        error: (error) => {
+          console.error(error);
+          alert('Could not create booking.');
         }
-
-        const reviewData: ReviewRequest = {
-          productId: this.product!.id,
-          reviewerId: user.id,
-          rating: this.reviewForm.get('rating')?.value,
-          comment: this.reviewForm.get('comment')?.value
-        };
-
-        this.reviewService.createReview(reviewData).subscribe({
-          next: () => {
-            alert('Review submitted successfully!');
-            this.showReviewForm = false;
-            this.reviewForm.reset({ rating: 5 });
-
-            if (this.product) {
-              this.loadReviews(this.product.id);
-            }
-          },
-          error: (error) => {
-            console.error('Error submitting review:', error);
-            alert('Error submitting review. Please try again.');
-          }
-        });
       });
   }
+
+
   handleAddToWishlist(): void {
   if (!this.product || this.isWishlistLoading) return;
 
   this.isWishlistLoading = true;
 
   if (this.isWishlisted) {
-    this.wishlistService.removeFromWishlist(this.product.id).subscribe({
-      next: () => {
-        this.isWishlisted = false;
-        this.isWishlistLoading = false;
-      },
-      error: (err) => {
-        console.error(err);
-        this.isWishlistLoading = false;
-      }
-    });
+    this.wishlistService.removeFromWishlist(this.product.id)
+      .pipe(finalize(() => this.isWishlistLoading = false))
+      .subscribe({
+        next: () => this.isWishlisted = false,
+        error: (err) => console.error(err)
+      });
   } else {
-    this.wishlistService.addToWishlist(this.product.id).subscribe({
-      next: () => {
-        this.isWishlisted = true;
-        this.isWishlistLoading = false;
-      },
-      error: (err) => {
-        console.error(err);
-        this.isWishlistLoading = false;
-      }
-    });
+    this.wishlistService.addToWishlist(this.product.id)
+      .pipe(finalize(() => this.isWishlistLoading = false))
+      .subscribe({
+        next: () => this.isWishlisted = true,
+        error: (err) => console.error(err)
+      });
   }
 }
-
-  getAverageRating(): number {
-    if (this.reviews.length === 0) return 0;
-    const sum = this.reviews.reduce((acc, review) => acc + review.rating, 0);
-    return Math.round((sum / this.reviews.length) * 10) / 10;
-  }
-
-  getStars(rating: number): string[] {
-    const stars: string[] = [];
-    for (let i = 1; i <= 5; i++) {
-      stars.push(
-        i <= rating
-          ? 'https://static.codia.ai/s/image_5f5bf197-1cd5-4eb0-a030-0ab9d77dff0b.png'
-          : 'https://static.codia.ai/s/image_0557151d-6473-414a-a3a3-c62c0cd4cb87.png'
-      );
-    }
-    return stars;
-  }
-
-  trackByReviewId(index: number, review: Review): number {
-    return review.id;
-  }
 }

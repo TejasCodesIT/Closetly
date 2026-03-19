@@ -1,0 +1,29 @@
+<header class="page-header">
+  <div>
+    <h1>My Bookings</h1>
+    <p class="subtitle">Bookings you’ve made as a customer.</p>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Booking tabs">
+  <button class="tab" [class.active]="tab === 'active'" (click)="setTab('active')" type="button">Active</button>
+  <button class="tab" [class.active]="tab === 'completed'" (click)="setTab('completed')" type="button">Completed</button>
+  <button class="tab" [class.active]="tab === 'cancelled'" (click)="setTab('cancelled')" type="button">Cancelled</button>
+</nav>
+
+<div class="state" *ngIf="loading">Loading…</div>
+<div class="state" *ngIf="!loading && filtered().length === 0">No bookings found.</div>
+
+<section class="list" *ngIf="!loading && filtered().length > 0">
+  <article class="card booking" *ngFor="let b of filtered()">
+    <img class="img" [src]="b.productImage || 'https://via.placeholder.com/80x100'" [alt]="titleFor(b)" />
+    <div class="info">
+      <div class="top">
+        <div class="name">{{ titleFor(b) }}</div>
+        <span [class]="badgeClass(b.status)">{{ b.status }}</span>
+      </div>
+      <div class="meta">{{ b.startDate | date:'MMM dd, yyyy' }} → {{ b.endDate | date:'MMM dd, yyyy' }}</div>
+    </div>
+  </article>
+</section>
+

@@ -1,12 +1,12 @@
 /* ===== SIDEBAR ===== */
 .sidebar {
-  width: 361px;
-  min-width: 361px;
+  width: 260px;
+  min-width: 260px;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
   padding: 0 8px 25px 24px;
-  background: #1a0d24;
+  background: #1B1021;
   position: relative;
   z-index: 2;
 }
@@ -47,87 +47,56 @@
   font-weight: 400;
   line-height: 15px;
   letter-spacing: 0.05em;
-  padding-left: 60px;
+  padding-left: 0;
 }
 
-/* node 108 - dashboard nav item */
-.nav-item {
+/* Premium nav links */
+.nav-link {
   display: flex;
-  flex-direction: row;
   align-items: center;
-  gap: 14px;
-  padding: 22px 22px 22px 40px;
-  cursor: pointer;
-  border-radius: 9px;
+  gap: 12px;
+  padding: 14px 12px;
+  border-radius: 12px;
+  text-decoration: none;
+  color: rgba(239, 238, 241, 0.62);
+  font-weight: 700;
+  transition: background 0.25s ease, color 0.25s ease, transform 0.25s ease;
+  position: relative;
 }
 
-.nav-item img {
+.nav-link img {
   width: 24px;
   height: 24px;
   object-fit: contain;
   flex-shrink: 0;
 }
 
-.nav-item-label {
-  font-size: 14px;
-  font-weight: 700;
-  color: #70788B;
-  line-height: 22px;
+.nav-link:hover {
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(239, 238, 241, 0.86);
 }
 
-/* node 103 - active profile item */
-.nav-item-active-wrapper {
-  padding: 3px 4px;
+.nav-link.active {
+  background: rgba(255, 255, 255, 0.06);
+  color: #efeef1;
+  box-shadow: inset 3px 0 0 #a312eb, 0 10px 30px rgba(0, 0, 0, 0.2);
 }
 
-.nav-item-active {
-  display: flex;
-  flex-direction: row;
+/* Pending count badge */
+.count-badge {
+  display: inline-flex;
   align-items: center;
-  gap: 12px;
-  padding: 21px 28px;
-  background: #A413EC;
-  border-radius: 9px;
-  border: 1px solid #9712D8;
-  cursor: pointer;
-}
-
-.nav-item-active img {
-  width: 22px;
-  height: 21px;
-  object-fit: contain;
-  flex-shrink: 0;
-}
-
-.nav-item-active-label {
-  font-size: 14px;
-  font-weight: 700;
-  color: #DEB6F7;
-  line-height: 21px;
-}
-
-/* standard nav items (My Products, Messages, Settings) */
-.nav-item-std {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 14px;
-  padding: 21px 21px 21px 32px;
-  cursor: pointer;
-}
-
-.nav-item-std img {
-  width: 26px;
-  height: 26px;
-  object-fit: contain;
-  flex-shrink: 0;
-}
-
-.nav-item-std-label {
-  font-size: 18px;
-  font-weight: 700;
-  color: #71798C;
-  line-height: 24px;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 6px;
+  margin-left: 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.22);
 }
 
 /* spacer pushes logout to bottom */

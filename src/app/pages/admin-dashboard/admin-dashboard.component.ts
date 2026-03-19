@@ -46,7 +46,7 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
   logModuleFilter = '';
 
   // Pagination
-  currentPage = 1;
+  currentPage = -1;
   pageSize = 10;
 
   // Component lifecycle

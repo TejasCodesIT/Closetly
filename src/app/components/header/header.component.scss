@@ -87,6 +87,24 @@
 .nav-links a.active {
   color: #B5B7BC;
 }
+.btn-admin {
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(190, 18, 60, 0.18);
+  color: #fee2e2;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+
+  &:hover {
+    background: rgba(248, 113, 113, 0.24);
+    transform: translateY(-1px);
+  }
+}
 
 /* ── SEARCH ───────────────── */
 .nav-search {
@@ -135,6 +153,60 @@
   font-size: 16px;
   color: #ACADB3;
   cursor: pointer;
+}
+
+.nav-search-clear {
+  background: none;
+  border: none;
+  font-size: 16px;
+  color: #ACADB3;
+  cursor: pointer;
+  padding: 0 2px;
+}
+
+.search-dropdown {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  right: 0;
+  background: #1a0a26;
+  border: 1px solid #2a1040;
+  border-radius: 12px;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+  z-index: 200;
+}
+
+.dropdown-title {
+  padding: 10px 12px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 800;
+  color: rgba(201, 203, 208, 0.7);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.dropdown-item {
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: #c9cbd0;
+  font-weight: 700;
+  transition: background 0.2s ease;
+}
+
+.dropdown-item:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.dropdown-empty {
+  padding: 12px;
+  color: rgba(201, 203, 208, 0.6);
+  font-weight: 700;
 }
 
 /* ── ICONS ───────────────── */

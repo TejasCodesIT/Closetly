@@ -21,10 +21,29 @@
     </div>
 
     <div class="nav-links">
+      <a routerLink="/user-dashboard" *ngIf="isAuthenticated">Dashboard</a>
+
       <a routerLink="/products" [queryParams]="{ type: 'rent' }">On Rent</a>
+    
       <a routerLink="/products" [queryParams]="{ type: 'buy' }">For Buy</a>
-      <a routerLink="/seller-dashboard" *ngIf="isAuthenticated" routerLink="list-new-item" >Sell/Rent</a>
+    
+      <!-- FIXED -->
+      <a
+        *ngIf="isAuthenticated"
+        [routerLink]="['/seller-dashboard', 'list-new-item']">
+        Sell/Rent
+      </a>
+    
       <a routerLink="/community">Community</a>
+    
+      <!-- ADMIN BUTTON -->
+      <a
+        *ngIf="isAdmin"
+
+        routerLink="/admin">
+        Admin Panel
+      </a>
+    
     </div>
 
     <div class="nav-search" [class.open]="isSearchOpen">
@@ -36,13 +55,36 @@
         <input
           type="text"
           placeholder="Search brands, styles, or creators..."
-          [value]="searchQuery"
-          (input)="searchQuery = $any($event.target).value"
+          [formControl]="searchControl"
           (keydown.enter)="submitSearch()"
+          (focus)="onSearchFocus()"
+          (blur)="onSearchBlur()"
         />
-        <button type="button" class="nav-search-close" (click)="closeSearch()" aria-label="Close search">
+        <button
+          type="button"
+          class="nav-search-clear"
+          (click)="clearSearch()"
+          aria-label="Clear search"
+          *ngIf="searchControl.value"
+        >
           &times;
         </button>
+      </div>
+
+      <!-- Recent searches dropdown -->
+      <div class="search-dropdown" *ngIf="isSearchOpen && showSearchDropdown">
+        <div class="dropdown-title">Recent Searches</div>
+        <button
+          class="dropdown-item"
+          type="button"
+          *ngFor="let q of recentSearches"
+          (mousedown)="selectRecent(q)"
+        >
+          <span class="q">{{ q }}</span>
+        </button>
+        <div class="dropdown-empty" *ngIf="recentSearches.length === 0">
+          No recent searches
+        </div>
       </div>
     </div>
 
@@ -67,8 +109,6 @@
           (click)="toggleMenu()"
         />
         <div *ngIf="showMenu" class="dropdown-menu">
-          <a routerLink="/profile" class="menu-item">Profile</a>
-          <a routerLink="/user-dashboard" class="menu-item">Dashboard</a>
           <button (click)="logout()" class="menu-item logout-btn">Logout</button>
         </div>
       </div>
@@ -102,10 +142,19 @@
         &times;
       </button>
       <nav class="mobile-nav-links">
+        <a routerLink="/user-dashboard" *ngIf="isAuthenticated" (click)="closeMobileNav()">Dashboard</a> 
         <a routerLink="/products" (click)="closeMobileNav()">Rent</a>
         <a routerLink="/products?type=buy" (click)="closeMobileNav()">Buy</a>
         <a routerLink="/seller-dashboard" *ngIf="isAuthenticated" (click)="closeMobileNav()">Sell</a>
         <a routerLink="/community" (click)="closeMobileNav()">Community</a>
+         <!-- ADMIN BUTTON -->
+      <a
+      *ngIf="isAdmin"
+
+      routerLink="/admin">
+      Admin Panel
+    </a>
+  
       </nav>
     </div>
   </div>

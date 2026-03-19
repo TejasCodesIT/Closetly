@@ -3,10 +3,13 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ActivatedRoute } from '@angular/router';
+import { Router } from '@angular/router';
 import { ProductService } from '../../services/product.service';
 import { Product } from '../../models/product.model';
 import { ProductCardComponent } from '../../components/product-card/product-card.component';
 import { MobileFilterPanelComponent } from '../../components/mobile-filter-panel/mobile-filter-panel.component';
+import { SearchStateService } from '../../services/search-state.service';
+import { Subscription } from 'rxjs';
 
 interface ProductSearchResponse {
   products: Product[];
@@ -101,23 +104,60 @@ export class ProductsComponent implements OnInit {
     { value: 'fair', label: 'Fair' }
   ];
 
-  constructor(private productService: ProductService, private route: ActivatedRoute) {}
+  private readonly subs = new Subscription();
+
+  constructor(
+    private productService: ProductService,
+    private route: ActivatedRoute,
+    private router: Router,
+    private searchState: SearchStateService
+  ) {}
 
   ngOnInit(): void {
 
-  this.route.queryParams.subscribe(params => {
+  // Initial load from URL and persisted search state
+  this.subs.add(
+    this.route.queryParams.subscribe(params => {
+      const q = (params['q'] ?? '').toString();
+      const type = (params['type'] ?? '').toString();
 
-    if (params['q']) {
-      this.searchQuery = params['q'];
-    }
+      if (q && q !== this.searchState.currentQuery) {
+        this.searchState.setQuery(q);
+      }
 
-    if (params['type']) {
-      this.filterType = params['type'];
-    }
+      this.searchQuery = this.searchState.currentQuery;
+      this.filterType = type || this.filterType;
 
-    this.currentPage = 0;
-    this.loadProducts();
-  });
+      this.currentPage = 0;
+      this.loadProducts();
+    })
+  );
+
+  // React to header search updates (no redirect needed)
+  this.subs.add(
+    this.searchState.query$.subscribe(q => {
+      if (q === this.searchQuery) return;
+      this.searchQuery = q;
+      this.currentPage = 0;
+
+      this.router.navigate([], {
+        relativeTo: this.route,
+        queryParams: { q: q || null },
+        queryParamsHandling: 'merge',
+        replaceUrl: true
+      });
+
+      this.loadProducts();
+    })
+  );
+
+  // Clear signal resets filters + list
+  this.subs.add(
+    this.searchState.clear$.subscribe(() => {
+      this.searchQuery = '';
+      this.clearFilters();
+    })
+  );
 
 }
 

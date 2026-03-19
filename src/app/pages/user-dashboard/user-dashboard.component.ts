@@ -11,7 +11,7 @@ import { Booking } from '../../models/booking.model';
 import { Notification } from '../../models/notification.model';
 import { Product } from '../../models/product.model';
 import { WishlistItem } from '../../models/wishlist.model';
-import { SidebarComponent } from '../../components/sidebar/sidebar.component';
+import { SidebarComponent, DashboardSection } from '../../components/sidebar/sidebar.component';
 
 @Component({
   selector: 'app-user-dashboard',
@@ -21,7 +21,17 @@ import { SidebarComponent } from '../../components/sidebar/sidebar.component';
   imports: [CommonModule, FormsModule, ReactiveFormsModule, SidebarComponent]
 })
 export class UserDashboardComponent implements OnInit {
-  bookings: Booking[] = [];
+  private readonly activeSectionStorageKey = 'activeSection';
+  activeSection: DashboardSection = 'dashboard';
+
+  myRequests: Booking[] = [];
+  myProductBookings: Booking[] = [];
+  pendingRequestsCount = 0;
+  bookingActionLoadingIds = new Set<number>();
+
+  toastMessage: string | null = null;
+  toastType: 'success' | 'error' | 'info' = 'info';
+
   notifications: Notification[] = [];
   wishlistItems: WishlistItem[] = [];
   activeRentals: number = 0;
@@ -41,6 +51,9 @@ export class UserDashboardComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    const saved = localStorage.getItem(this.activeSectionStorageKey) as DashboardSection | null;
+    if (saved) this.activeSection = saved;
+
     this.loadCurrentUser();
     this.loadWishlist();
   }
@@ -49,9 +62,10 @@ export class UserDashboardComponent implements OnInit {
     this.userService.getCurrentUser().subscribe({
       next: (user) => {
         this.currentUser = user;
-        this.loadBookings();
         this.loadNotifications();
         this.loadStats();
+        this.loadMyRequests();
+        this.loadMyProductBookings();
       },
       error: (error) => {
         console.error('Error loading current user:', error);
@@ -71,18 +85,109 @@ export class UserDashboardComponent implements OnInit {
     });
   }
 
-  loadBookings(): void {
-    this.loading = true;
-    this.bookingService.getUserBookings().subscribe({
+  setSection(section: DashboardSection): void {
+    this.activeSection = section;
+    localStorage.setItem(this.activeSectionStorageKey, section);
+
+    if (section === 'myBookings') this.loadMyRequests();
+    if (section === 'bookingRequests') this.loadMyProductBookings();
+  }
+
+  loadMyRequests(): void {
+    this.bookingService.getMyRequests().subscribe({
       next: (bookings) => {
-        this.bookings = bookings;
-        this.loading = false;
+        this.myRequests = bookings;
       },
       error: (error) => {
-        console.error('Error loading bookings:', error);
-        this.loading = false;
+        console.error('Error loading my requests:', error);
+        this.myRequests = [];
       }
     });
+  }
+
+  loadMyProductBookings(): void {
+    this.bookingService.getMyProductBookings().subscribe({
+      next: (bookings) => {
+        this.myProductBookings = bookings;
+        this.pendingRequestsCount = bookings.filter(b => b.status === 'PENDING').length;
+      },
+      error: (error) => {
+        console.error('Error loading my product bookings:', error);
+        this.myProductBookings = [];
+        this.pendingRequestsCount = 0;
+      }
+    });
+  }
+
+  approveBooking(bookingId: number): void {
+    if (this.bookingActionLoadingIds.has(bookingId)) return;
+    this.bookingActionLoadingIds.add(bookingId);
+    this.bookingService.approveBooking(bookingId).subscribe({
+      next: () => {
+        this.showToast('Booking approved', 'success');
+        this.loadMyProductBookings();
+      },
+      error: (error) => {
+        console.error('Error approving booking:', error);
+        this.showToast('Could not approve booking', 'error');
+      },
+      complete: () => {
+        this.bookingActionLoadingIds.delete(bookingId);
+      }
+    });
+  }
+
+  rejectBooking(bookingId: number): void {
+    if (this.bookingActionLoadingIds.has(bookingId)) return;
+    this.bookingActionLoadingIds.add(bookingId);
+    this.bookingService.rejectBooking(bookingId).subscribe({
+      next: () => {
+        this.showToast('Booking rejected', 'success');
+        this.loadMyProductBookings();
+      },
+      error: (error) => {
+        console.error('Error rejecting booking:', error);
+        this.showToast('Could not reject booking', 'error');
+      },
+      complete: () => {
+        this.bookingActionLoadingIds.delete(bookingId);
+      }
+    });
+  }
+
+  isBookingActionLoading(bookingId: number): boolean {
+    return this.bookingActionLoadingIds.has(bookingId);
+  }
+
+  private showToast(message: string, type: 'success' | 'error' | 'info' = 'info'): void {
+    this.toastMessage = message;
+    this.toastType = type;
+    window.setTimeout(() => {
+      this.toastMessage = null;
+    }, 2400);
+  }
+
+  getStatusBadgeClass(status: Booking['status']): string {
+    switch (status) {
+      case 'APPROVED':
+        return 'badge badge-approved';
+      case 'REJECTED':
+        return 'badge badge-rejected';
+      default:
+        return 'badge badge-pending';
+    }
+  }
+
+  bookingProductName(b: Booking): string {
+    return b.productName || `Product ID: ${b.productId}`;
+  }
+
+  bookingProductImage(b: Booking): string {
+    return b.productImage || 'https://static.codia.ai/s/image_d508a211-08a2-4305-aa2f-6f752adf173b.png';
+  }
+
+  bookingCustomerName(b: Booking): string {
+    return b.customerName || `Customer ID: ${b.customerId}`;
   }
 
   loadNotifications(): void {

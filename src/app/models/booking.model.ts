@@ -13,6 +13,12 @@ export interface Booking {
   endDate: string;
   status: 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED';
   message?: string;
+
+  // Optional fields when API populates relations/DTOs
+  productName?: string;
+  productImage?: string;
+  customerName?: string;
+
   deleted?: boolean;
   createdAt?: string;
   updatedAt?: string;

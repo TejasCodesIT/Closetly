@@ -1,0 +1,12 @@
+.shell {
+  min-height: 100vh;
+  display: flex;
+  background: #120b16;
+}
+
+.content {
+  flex: 1;
+  overflow: auto;
+  padding: 28px 28px 48px;
+}
+

@@ -87,13 +87,14 @@
       </button>
 
       <button 
-        *ngIf="canBuy()"
-        class="secondary-btn"
-        (click)="handleBuyClick()"
-        [disabled]="!canBuy()"
-      >
-        Buy Now • ₹{{ getBuyPrice() }}
-      </button>
+  class="primary-btn"
+  (click)="handleBuyClick()"
+  [disabled]="isBuyLoading">
+
+  <span *ngIf="!isBuyLoading" >Buy Now</span>
+  <span *ngIf="isBuyLoading">Processing...</span>
+
+</button>
 
       <button 
   class="wishlist-btn"
@@ -127,9 +128,21 @@
           <textarea rows="3" formControlName="message" placeholder="Any notes for the seller?"></textarea>
         </div>
 
-        <button class="primary-btn" type="submit" [disabled]="!bookingForm.valid">
-          Submit Rental Request
-        </button>
+        <button 
+  class="primary-btn" 
+  type="submit" 
+  [disabled]="!bookingForm.valid || isBookingLoading">
+
+  <ng-container *ngIf="!isBookingLoading">
+    Submit Rental Request
+  </ng-container>
+
+  <ng-container *ngIf="isBookingLoading">
+    <span class="spinner"></span>
+    <span class="loading-text">Submitting...</span>
+  </ng-container>
+
+</button>
       </form>
     </div>
 

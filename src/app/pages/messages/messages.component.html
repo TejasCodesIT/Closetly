@@ -1,0 +1,59 @@
+<div class="page-layout">
+  <app-sidebar activeItem="messages"></app-sidebar>
+
+  <main class="main">
+    <header class="header">
+      <div>
+        <h1>Messages</h1>
+        <p class="subtitle">Chat with renters and owners (UI only).</p>
+      </div>
+    </header>
+
+    <div class="messages-container">
+      <aside class="chat-list">
+        <div class="chat-list-header">Chats</div>
+
+        <div class="chat-empty" *ngIf="chats.length === 0">No messages yet.</div>
+
+        <button
+          class="chat-item"
+          type="button"
+          *ngFor="let chat of chats"
+          (click)="selectChat(chat)"
+          [class.active]="selectedChat?.name === chat.name"
+        >
+          <div class="chat-item-top">
+            <h4>{{ chat.name }}</h4>
+            <span class="time">{{ chat.time }}</span>
+          </div>
+          <p class="preview">{{ chat.lastMessage }}</p>
+        </button>
+      </aside>
+
+      <section class="chat-window" *ngIf="selectedChat; else noChat">
+        <div class="chat-window-header">
+          <h3>{{ selectedChat.name }}</h3>
+          <span class="status">Online</span>
+        </div>
+
+        <div class="messages">
+          <div class="message received">Hello!</div>
+          <div class="message sent">Hi!</div>
+          <div class="message received">Can I pick it up tomorrow?</div>
+        </div>
+
+        <div class="composer">
+          <input class="input" placeholder="Type message..." />
+          <button class="btn primary" type="button">Send</button>
+        </div>
+      </section>
+
+      <ng-template #noChat>
+        <section class="chat-window empty">
+          Select a chat to start.
+        </section>
+      </ng-template>
+    </div>
+  </main>
+</div>
+
