@@ -2,7 +2,9 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 import { BookingService } from '../../services/booking.service';
+import { ChatService } from '../../services/chat.service';
 import { Booking } from '../../models/booking.model';
+import { Router } from '@angular/router';
 
 type RequestTab = 'pending' | 'approved' | 'rejected';
 
@@ -21,7 +23,11 @@ export class BookingRequestsComponent implements OnInit {
   bookings: Booking[] = [];
   actionLoadingIds = new Set<number>();
 
-  constructor(private bookingService: BookingService) {}
+  constructor(
+    private bookingService: BookingService,
+    private chatService: ChatService,
+    private router: Router
+  ) {}
 
   ngOnInit(): void {
     const saved = localStorage.getItem(this.tabKey) as RequestTab | null;
@@ -92,6 +98,28 @@ export class BookingRequestsComponent implements OnInit {
     if (status === 'APPROVED') return 'badge approved';
     if (status === 'REJECTED' || status === 'CANCELLED') return 'badge rejected';
     return 'badge pending';
+  }
+
+  openChatForBooking(b: Booking): void {
+    if (b.status !== 'APPROVED') return;
+    if (this.actionLoadingIds.has(b.id)) return;
+
+    this.actionLoadingIds.add(b.id);
+
+    this.chatService
+      .createOrGetChatRoom({ productId: b.productId, bookingId: b.id })
+      .subscribe({
+        next: (room) => {
+          this.router.navigate(['/messages'], { queryParams: { chatId: room.id } });
+        },
+        error: (err) => {
+          console.error('Failed to open chat:', err);
+          this.actionLoadingIds.delete(b.id);
+        },
+        complete: () => {
+          this.actionLoadingIds.delete(b.id);
+        }
+      });
   }
 }
 

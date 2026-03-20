@@ -1,11 +1,15 @@
 import { Injectable } from '@angular/core';
-import { CanActivate, ActivatedRouteSnapshot, RouterStateSnapshot, Router } from '@angular/router';
+import { CanActivate, ActivatedRouteSnapshot, RouterStateSnapshot, Router, UrlTree } from '@angular/router';
 import { AuthService } from '../services/auth.service';
+import { map } from 'rxjs/operators'; // ✅ FIX import
+
+import { Observable } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AdminGuard implements CanActivate {
+
   constructor(
     private authService: AuthService,
     private router: Router
@@ -14,14 +18,15 @@ export class AdminGuard implements CanActivate {
   canActivate(
     route: ActivatedRouteSnapshot,
     state: RouterStateSnapshot
-  ): boolean {
-    const user = this.authService.getCurrentUser();
+  ): Observable<boolean | UrlTree> {  // ✅ FIX HERE
 
-    if (user && user.roles && user.roles.includes('ADMIN')) {
-      return true;
-    } else {
-      this.router.navigate(['/products']);
-      return false;
-    }
+    return this.authService.getCurrentUser().pipe(
+      map(user => {
+        if (user && user.roles?.includes('ADMIN')) {
+          return true;
+        }
+        return this.router.createUrlTree(['/']);
+      })
+    );
   }
-}
+} 

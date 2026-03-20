@@ -44,7 +44,9 @@ export class ProfileComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.currentUser = this.authService.getCurrentUser();
+   this.authService.getCurrentUser().subscribe(user => {
+  this.currentUser = user;
+});
     if (this.currentUser) {
       this.editForm.patchValue({
         fullName: this.currentUser.fullName,

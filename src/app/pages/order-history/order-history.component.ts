@@ -3,6 +3,8 @@ import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 
 import { BookingService } from '../../services/booking.service';
+import { ChatService } from '../../services/chat.service';
+import { AuthService } from '../../services/auth.service';
 import { Booking } from '../../models/booking.model';
 
 @Component({
@@ -15,8 +17,14 @@ import { Booking } from '../../models/booking.model';
 export class OrderHistoryComponent implements OnInit {
   loading = false;
   bookings: Booking[] = [];
+  private actionLoadingIds = new Set<number>();
 
-  constructor(private bookingService: BookingService, private router: Router) {}
+  constructor(
+    private bookingService: BookingService,
+    private chatService: ChatService,
+    private authService: AuthService,
+    private router: Router
+  ) {}
 
   ngOnInit(): void {
     this.load();
@@ -52,6 +60,35 @@ export class OrderHistoryComponent implements OnInit {
 
   rebook(b: Booking): void {
     this.router.navigate(['/products', b.productId]);
+  }
+
+  openChatForBooking(b: Booking): void {
+    if (this.actionLoadingIds.has(b.id)) return;
+    this.actionLoadingIds.add(b.id);
+
+    this.authService.getCurrentUser().subscribe(user => {
+      if (!user) {
+        this.actionLoadingIds.delete(b.id);
+        return;
+      }
+
+      this.chatService.createChatRoom(b.productId).subscribe({
+        next: (room) => {
+          this.router.navigate(['/messages'], {
+            queryParams: { roomId: room.id }
+          });
+        },
+        error: (err) => {
+          console.error('Chat creation failed:', err);
+          this.actionLoadingIds.delete(b.id);
+        },
+        complete: () => this.actionLoadingIds.delete(b.id)
+      });
+    });
+  }
+
+  isActionLoading(id: number): boolean {
+    return this.actionLoadingIds.has(id);
   }
 }
 

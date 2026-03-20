@@ -36,6 +36,12 @@
         {{ isActionLoading(b.id) ? 'Rejecting…' : 'Reject' }}
       </button>
     </div>
+
+    <div class="actions" *ngIf="b.status === 'APPROVED'">
+      <button class="btn chat" type="button" (click)="openChatForBooking(b)" [disabled]="isActionLoading(b.id)">
+        {{ isActionLoading(b.id) ? 'Opening…' : 'Chat with Customer' }}
+      </button>
+    </div>
   </article>
 </section>
 

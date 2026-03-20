@@ -64,6 +64,7 @@
   cursor: pointer;
   transition: background 0.2s ease, transform 0.2s ease;
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  position: relative;
 }
 
 .chat-item:hover {
@@ -100,6 +101,17 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.online-dot {
+  position: absolute;
+  right: 16px;
+  bottom: 14px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.12);
 }
 
 .chat-window {
@@ -142,6 +154,23 @@
   border-radius: 14px;
   font-size: 13px;
   line-height: 1.35;
+}
+
+.message-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 11px;
+  opacity: 0.75;
+  margin-bottom: 6px;
+}
+
+.message-content {
+  word-break: break-word;
+}
+
+.message.sent .message-meta {
+  justify-content: flex-end;
 }
 
 .message.received {

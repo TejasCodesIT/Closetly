@@ -29,13 +29,17 @@ export class ChatComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    const currentUser = this.authService.getCurrentUser();
-    if (currentUser) {
-      this.currentUserId = currentUser.id;
-    }
+ this.authService.getCurrentUser()
+  .pipe(takeUntil(this.destroy$))
+  .subscribe(user => {
+    if (!user) return;
 
-    this.chatService.connectWebSocket();
-    
+    this.currentUserId = user.id;
+
+    console.log('🆔 currentUserId:', this.currentUserId);
+
+    this.chatService.connectWebSocket(this.chatRoomId);
+
     this.chatService.connected$
       .pipe(takeUntil(this.destroy$))
       .subscribe(connected => {
@@ -51,7 +55,8 @@ export class ChatComponent implements OnInit, OnDestroy {
       .subscribe((message: Message) => {
         this.messages.push(message);
       });
-  }
+  });
+}
 
   loadMessages(): void {
     this.loading = true;
@@ -71,7 +76,6 @@ export class ChatComponent implements OnInit, OnDestroy {
     if (this.newMessage.trim()) {
       this.chatService.sendWebSocketMessage(
         this.chatRoomId,
-        this.currentUserId,
         this.newMessage
       );
       this.newMessage = '';

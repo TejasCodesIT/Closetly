@@ -96,6 +96,26 @@
 
 </button>
 
+      <button
+        *ngIf="approvedRentBookingId != null"
+        class="secondary-btn"
+        type="button"
+        (click)="openChatWithOwner()"
+        [disabled]="chatLoading"
+      >
+        {{ chatLoading ? 'Opening...' : 'Chat with Owner' }}
+      </button>
+
+      <button
+        *ngIf="purchasedOrderId != null"
+        class="secondary-btn"
+        type="button"
+        (click)="openChatWithSeller()"
+        [disabled]="chatLoading"
+      >
+        {{ chatLoading ? 'Opening...' : 'Chat with Seller' }}
+      </button>
+
       <button 
   class="wishlist-btn"
   (click)="handleAddToWishlist()"

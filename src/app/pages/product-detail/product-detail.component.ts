@@ -9,6 +9,7 @@ import { ProductService } from '../../services/product.service';
 import { ReviewService } from '../../services/review.service';
 import { BookingService } from '../../services/booking.service';
 import { CartService } from '../../services/cart.service';
+import { ChatService } from '../../services/chat.service';
 import { Product } from '../../models/product.model';
 import { Review, ReviewRequest } from '../../models/review.model';
 import { AuthService } from '../../services/auth.service';
@@ -34,6 +35,7 @@ export class ProductDetailComponent implements OnInit {
   isBookingLoading = false;
   isBuyLoading = false;
   isWishlistLoading = false;
+  chatLoading = false;
 
   bookingForm: FormGroup;
   reviewForm: FormGroup;
@@ -42,6 +44,11 @@ export class ProductDetailComponent implements OnInit {
   showBookingForm = false;
   showReviewForm = false;
   isAuthenticated = false;
+  currentUserId = 0;
+
+  // Chat access (based on your rules)
+  approvedRentBookingId: number | null = null; // shows "Chat with Owner"
+  purchasedOrderId: number | null = null; // shows "Chat with Seller"
 
   minDate: string;
 
@@ -57,7 +64,8 @@ export class ProductDetailComponent implements OnInit {
     private formBuilder: FormBuilder,
     private router: Router,
     private dialog: MatDialog,
-    private wishlistService: WishlistService
+    private wishlistService: WishlistService,
+    private chatService: ChatService
   ) {
     const today = new Date();
     this.minDate = today.toISOString().split('T')[0];
@@ -76,6 +84,7 @@ export class ProductDetailComponent implements OnInit {
 
   ngOnInit(): void {
     this.isAuthenticated = this.authService.isAuthenticated();
+    this.currentUserId = this.authService.getUserId();
 
     this.route.paramMap.subscribe(params => {
       const productId = params.get('id');
@@ -136,6 +145,7 @@ export class ProductDetailComponent implements OnInit {
         this.currentImageIndex = 0;
         this.isWishlisted = this.wishlistService.isInWishlist(product.id);
         this.loadReviews(id);
+        this.loadChatAccess(id);
         this.loading = false;
       },
       error: (error) => {
@@ -143,6 +153,76 @@ export class ProductDetailComponent implements OnInit {
         this.loading = false;
       }
     });
+  }
+
+  private loadChatAccess(productId: number): void {
+    this.approvedRentBookingId = null;
+    this.purchasedOrderId = null;
+
+    if (!this.isAuthenticated || !this.currentUserId) return;
+
+    // Rent approved => Chat with Owner
+    this.bookingService.getBookingsForProduct(productId).subscribe({
+      next: (bookings) => {
+        const approved = bookings.find(
+          b => b.status === 'APPROVED' && b.customerId === this.currentUserId
+        );
+        this.approvedRentBookingId = approved?.id ?? null;
+      },
+      error: () => {
+        this.approvedRentBookingId = null;
+      }
+    });
+
+    // Purchased (order created) => Chat with Seller
+    try {
+      const raw = localStorage.getItem('closetly_purchased_orders_v1');
+      const parsed = raw ? JSON.parse(raw) : [];
+      const found = Array.isArray(parsed)
+        ? parsed.find((o: { productId: number }) => o?.productId === productId)
+        : null;
+      this.purchasedOrderId = found?.orderId ?? null;
+    } catch {
+      this.purchasedOrderId = null;
+    }
+  }
+
+  openChatWithOwner(): void {
+    if (!this.product || this.approvedRentBookingId == null || this.chatLoading) return;
+    this.chatLoading = true;
+
+    this.chatService
+      .createOrGetChatRoom({ productId: this.product.id, bookingId: this.approvedRentBookingId })
+      .subscribe({
+        next: (room) => {
+          this.router.navigate(['/messages'], { queryParams: { chatId: room.id } });
+        },
+        error: (err) => {
+          console.error('Failed to open chat:', err);
+          alert('Could not start conversation. Please try again.');
+          this.chatLoading = false;
+        },
+        complete: () => (this.chatLoading = false)
+      });
+  }
+
+  openChatWithSeller(): void {
+    if (!this.product || this.purchasedOrderId == null || this.chatLoading) return;
+    this.chatLoading = true;
+
+    this.chatService
+      .createOrGetChatRoom({ productId: this.product.id, orderId: this.purchasedOrderId })
+      .subscribe({
+        next: (room) => {
+          this.router.navigate(['/messages'], { queryParams: { chatId: room.id } });
+        },
+        error: (err) => {
+          console.error('Failed to open chat:', err);
+          alert('Could not start conversation. Please try again.');
+          this.chatLoading = false;
+        },
+        complete: () => (this.chatLoading = false)
+      });
   }
 
   goHome(): void {

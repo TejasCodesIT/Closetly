@@ -150,6 +150,12 @@
   color: #f87171;
 }
 
+.btn.chat {
+  background: rgba(164, 18, 235, 0.14);
+  border-color: rgba(164, 18, 235, 0.25);
+  color: #d946ef;
+}
+
 .btn:active {
   transform: translateY(1px);
 }

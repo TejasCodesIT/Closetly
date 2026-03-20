@@ -37,6 +37,12 @@
   align-items: center;
 }
 
+.row-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
 .img {
   width: 72px;
   height: 92px;
@@ -83,9 +89,16 @@
   color: #efeef1;
   cursor: pointer;
   transition: transform 0.2s ease;
+  white-space: nowrap;
 }
 
 .btn:active {
   transform: translateY(1px);
+}
+
+.btn.chat {
+  background: rgba(164, 18, 235, 0.14);
+  border-color: rgba(164, 18, 235, 0.25);
+  color: #d946ef;
 }
 

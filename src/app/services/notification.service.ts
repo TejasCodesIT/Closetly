@@ -37,7 +37,7 @@ export class NotificationService {
   }
 
   connectWebSocket(): void {
-    if (this.stompClient && this.stompClient.active) {
+    if (this.stompClient) {
       return;
     }
 
@@ -64,7 +64,7 @@ export class NotificationService {
   }
 
   subscribeToNotifications(userId: number): void {
-    if (this.stompClient && this.stompClient.active) {
+    if (this.stompClient) {
       this.subscription = this.stompClient.subscribe(
         `/topic/notifications/${userId}`,
         (message) => {

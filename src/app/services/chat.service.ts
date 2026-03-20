@@ -1,10 +1,11 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, Subject } from 'rxjs';
+import { Observable, BehaviorSubject, Subject, throwError } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { Message, WebSocketMessage } from '../models/chat.model';
+import { CreateChatRoomRequest, ChatRoomPreview, Message, WebSocketMessage } from '../models/chat.model';
 import { Client, StompSubscription } from '@stomp/stompjs';
 import SockJS from 'sockjs-client';
+import { catchError, tap } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root'
@@ -14,13 +15,29 @@ export class ChatService {
   private wsUrl = environment.wsUrl;
 
   private stompClient: Client | null = null;
+  private manualDisconnect = false;
+  private pendingRoomId: number | null = null;
+  // Chat updates stream (real-time)
   private messageSubject = new Subject<Message>();
   public messages$ = this.messageSubject.asObservable();
-  private connectedSubject = new Subject<boolean>();
+
+  private connectedSubject = new BehaviorSubject<boolean>(false);
   public connected$ = this.connectedSubject.asObservable();
+
+  private connectionStateSubject = new BehaviorSubject<'connecting' | 'connected' | 'disconnected'>('disconnected');
+  public connectionState$ = this.connectionStateSubject.asObservable();
+
   private subscription: StompSubscription | null = null;
 
+  private roomsSubject = new BehaviorSubject<ChatRoomPreview[]>([]);
+  public rooms$ = this.roomsSubject.asObservable();
+
   constructor(private http: HttpClient) {}
+
+  private normalizeWsUrl(url: string): string {
+    // Prevent accidental double path like ".../ws-chat/ws-chat"
+    return (url || '').replace(/\/ws-chat(\/ws-chat)+/g, '/ws-chat');
+  }
 
   sendMessage(message: Message): Observable<Message> {
     return this.http.post<Message>(`${this.apiUrl}/message`, message);
@@ -30,69 +47,140 @@ export class ChatService {
     return this.http.get<Message[]>(`${this.apiUrl}/room/${chatRoomId}`);
   }
 
-  connectWebSocket(): void {
-    if (this.stompClient && this.stompClient.active) {
-      return;
-    }
+  // Backend: GET /api/chat/rooms
+  getChatRooms(): Observable<ChatRoomPreview[]> {
+    return this.http.get<ChatRoomPreview[]>(`${this.apiUrl}/rooms`).pipe(
+      tap(rooms => this.roomsSubject.next(rooms)),
+      catchError(err => {
+        console.error('Error loading chat rooms:', err);
+        this.roomsSubject.next([]);
+        return throwError(() => err);
+      })
+    );
+  }
 
-    this.stompClient = new Client({
-      brokerURL: this.wsUrl,
-      connectHeaders: {},
-      debug: (str) => {
-        console.log('[STOMP]', str);
-      },
-      reconnectDelay: 5000,
-      heartbeatIncoming: 4000,
-      heartbeatOutgoing: 4000,
+  // Backend: POST /api/chat/room
+  // Create (or get) a chat room for a buyer + product
+  createChatRoom(productId: number) {
+    return this.http.post<any>(`${this.apiUrl}/room`, {
+      productId
+     
     });
+  }
 
-    this.stompClient.onConnect = (frame) => {
-      console.log('Connected to WebSocket:', frame);
-      this.connectedSubject.next(true);
-    };
+  // Backend: GET /api/chat/user
+  getMyRooms(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/user`);
+  }
 
-    this.stompClient.onDisconnect = (frame) => {
-      console.log('Disconnected from WebSocket:', frame);
-      this.connectedSubject.next(false);
-    };
+  // Backend: POST /api/chat/room  (create or get)
+  createOrGetChatRoom(body: CreateChatRoomRequest): Observable<{ id: number }> {
+    return this.http.post<{ id: number }>(`${this.apiUrl}/room`, body);
+  }
 
-    this.stompClient.onStompError = (frame) => {
-      console.error('WebSocket STOMP error:', frame);
-      this.connectedSubject.next(false);
-    };
+  connectWebSocket(roomId?: number): void {
+  const normalizedWsUrl = this.normalizeWsUrl(this.wsUrl);
 
-    this.stompClient.activate();
+  // Prevent duplicate connects (connecting/connected)
+  if (this.stompClient && this.stompClient.active) {
+    if (roomId != null) this.pendingRoomId = roomId;
+    return;
+  }
+
+  // Already connected -> just subscribe to requested room
+  if (this.stompClient?.connected) {
+    this.connectedSubject.next(true);
+    this.connectionStateSubject.next('connected');
+    if (roomId != null) this.subscribeToChatRoom(roomId);
+    return;
+  }
+
+  this.pendingRoomId = roomId ?? null;
+  this.manualDisconnect = false;
+  this.connectedSubject.next(false);
+  this.connectionStateSubject.next('connecting');
+
+  const token = localStorage.getItem('accessToken');
+
+  this.stompClient = new Client({
+    webSocketFactory: () => new SockJS(normalizedWsUrl),
+    connectHeaders: token ? { Authorization: `Bearer ${token}` } : undefined,
+    debug: (str) => console.log(str),
+    reconnectDelay: 5000,
+  });
+
+  this.stompClient.onConnect = () => {
+    console.log('✅ WebSocket connected');
+    this.connectedSubject.next(true);
+    this.connectionStateSubject.next('connected');
+
+    const roomToSubscribe = this.pendingRoomId;
+    this.pendingRoomId = null;
+    if (roomToSubscribe != null) {
+      this.subscribeToChatRoom(roomToSubscribe);
+    }
+  };
+
+  this.stompClient.onStompError = (frame) => {
+    console.error('❌ STOMP broker error:', frame);
+    this.connectedSubject.next(false);
+    this.connectionStateSubject.next('disconnected');
+  };
+
+  this.stompClient.onWebSocketError = (error) => {
+    console.error('❌ WebSocket error:', error);
+    this.connectedSubject.next(false);
+    this.connectionStateSubject.next('disconnected');
+  };
+
+  this.stompClient.onDisconnect = () => {
+    console.log('🔌 WebSocket disconnected');
+    this.connectedSubject.next(false);
+    this.connectionStateSubject.next(this.manualDisconnect ? 'disconnected' : 'connecting');
+  };
+
+  this.stompClient.activate();
   }
 
   subscribeToChatRoom(chatRoomId: number): void {
-    if (this.stompClient && this.stompClient.active) {
-      this.subscription = this.stompClient.subscribe(
-        `/topic/chat/${chatRoomId}`,
-        (message) => {
-          try {
-            const parsedMessage = JSON.parse(message.body);
-            this.messageSubject.next(parsedMessage);
-          } catch (e) {
-            console.error('Error parsing message:', e);
-          }
-        }
-      );
+    if (!this.stompClient || !this.stompClient.connected) return;
+
+    // Avoid duplicate subscriptions when switching rooms
+    if (this.subscription) {
+      this.subscription.unsubscribe();
+      this.subscription = null;
     }
+
+    this.subscription = this.stompClient.subscribe(
+      `/topic/chat/${chatRoomId}`,
+      (message) => {
+        try {
+          const parsedMessage = JSON.parse(message.body) as Message;
+          this.messageSubject.next(parsedMessage);
+        } catch (e) {
+          console.error('Error parsing message:', e);
+        }
+      }
+    );
   }
 
-  sendWebSocketMessage(chatRoomId: number, senderId: number, content: string): void {
-    if (this.stompClient && this.stompClient.active) {
-      const message: WebSocketMessage = {
-        chatRoomId,
-        senderId,
-        content,
-        sentAt: new Date().toISOString()
-      };
-      this.stompClient.publish({
-        destination: '/app/chat/send',
-        body: JSON.stringify(message)
-      });
+  // Server derives senderId from the authenticated STOMP principal (JWT).
+  // Keep the payload minimal to avoid DTO deserialization issues (e.g. LocalDateTime parsing).
+  sendWebSocketMessage(roomId: number, content: string): void {
+    if (!this.stompClient || !this.stompClient.connected) {
+      console.error('❌ WebSocket not connected');
+      return;
     }
+
+    const message = {
+      chatRoomId: roomId,
+      content,
+    };
+
+    this.stompClient.publish({
+      destination: '/app/chat/send',
+      body: JSON.stringify(message)
+    });
   }
 
   disconnect(): void {
@@ -101,9 +189,11 @@ export class ChatService {
       this.subscription = null;
     }
     if (this.stompClient) {
+      this.manualDisconnect = true;
       this.stompClient.deactivate();
       console.log('Disconnected from WebSocket');
       this.connectedSubject.next(false);
+      this.connectionStateSubject.next('disconnected');
     }
   }
 

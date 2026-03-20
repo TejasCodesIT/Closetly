@@ -23,7 +23,18 @@
         <span class="value">—</span>
       </div>
     </div>
-    <button class="btn" type="button" (click)="rebook(b)">Rebook</button>
+    <div class="row-actions">
+      <button
+        class="btn chat"
+        type="button"
+        (click)="openChatForBooking(b)"
+        [disabled]="isActionLoading(b.id)"
+      >
+        {{ isActionLoading(b.id) ? 'Opening…' : 'Message Seller' }}
+      </button>
+
+      <button class="btn" type="button" (click)="rebook(b)">Rebook</button>
+    </div>
   </article>
 </section>
 

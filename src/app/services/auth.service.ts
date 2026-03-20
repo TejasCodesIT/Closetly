@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { BehaviorSubject, Observable, tap } from 'rxjs';
+import { BehaviorSubject, Observable, of, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { AuthResponse, LoginRequest, RegisterRequest, ResetPasswordRequest, ForgotPasswordRequest, User } from '../models/auth.model';
 
@@ -21,13 +21,15 @@ export class AuthService {
       );
   }
 
-  login(request: LoginRequest): Observable<AuthResponse> {
-    return this.http.post<AuthResponse>(`${this.apiUrl}/login`, request)
-      .pipe(
-        tap(response => this.storeToken(response.accessToken))
-      );
-  }
-
+ login(request: LoginRequest): Observable<AuthResponse> {
+  return this.http.post<AuthResponse>(`${this.apiUrl}/login`, request)
+    .pipe(
+      tap(response => {
+        this.storeToken(response.accessToken);
+        this.loadCurrentUser(); // ✅ IMPORTANT
+      })
+    );
+}
   forgotPassword(request: ForgotPasswordRequest): Observable<any> {
     return this.http.post<any>(`${this.apiUrl}/forgot-password`, request);
   }
@@ -37,12 +39,12 @@ export class AuthService {
   }
 
   loadCurrentUser() {
-    this.http.get<User>(`${this.apiUrl}/me`)
-      .subscribe(user => {
-        localStorage.setItem('currentUser', JSON.stringify(user));
-        this.currentUserSubject.next(user);
-      });
-  }
+  this.http.get<User>(`${this.apiUrl}/me`)
+    .subscribe(user => {
+      localStorage.setItem('currentUser', JSON.stringify(user));
+      this.currentUserSubject.next(user);
+    });
+}
 
   logout(): void {
     localStorage.removeItem('accessToken');
@@ -52,28 +54,28 @@ export class AuthService {
 
   private storeToken(token: string): void {
     localStorage.setItem('accessToken', token);
-    this.decodeAndStoreUser(token);
+    // this.decodeAndStoreUser(token);
   }
 
-  private decodeAndStoreUser(token: string): void {
-    try {
-      const payload = JSON.parse(atob(token.split('.')[1]));
-      const user: User = {
-        id: payload.sub || payload.user_id || 1,
-        email: payload.email || '',
-        fullName: payload.full_name || payload.name || '',
-        roles: payload.roles || ['USER'],
+  // private decodeAndStoreUser(token: string): void {
+  //   try {
+  //     const payload = JSON.parse(atob(token.split('.')[1]));
+  //     const user: User = {
+  //       id: payload.sub || payload.user_id || 1,
+  //       email: payload.email || '',
+  //       fullName: payload.full_name || payload.name || '',
+  //       roles: payload.roles || ['USER'],
 
-        enabled: true,
-        deleted: false
-      };
+  //       enabled: true,
+  //       deleted: false
+  //     };
 
-      localStorage.setItem('currentUser', JSON.stringify(user));
-      this.currentUserSubject.next(user);
-    } catch (e) {
-      console.error('Error decoding token:', e);
-    }
-  }
+  //     localStorage.setItem('currentUser', JSON.stringify(user));
+  //     this.currentUserSubject.next(user);
+  //   } catch (e) {
+  //     console.error('Error decoding token:', e);
+  //   }
+  // }
 
   private getUserFromStorage(): User | null {
     const user = localStorage.getItem('currentUser');
@@ -88,9 +90,9 @@ export class AuthService {
     return !!this.getToken();
   }
 
-  getCurrentUser(): User | null {
-    return this.currentUserSubject.value;
-  }
+ getCurrentUser(): Observable<User | null> {
+  return this.currentUser$;
+}
 
   getUserId(): number {
     return this.currentUserSubject.value?.id || 0;

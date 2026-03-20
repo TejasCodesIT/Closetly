@@ -2,6 +2,7 @@ export interface Message {
   id: number;
   chatRoomId: number;
   senderId: number;
+    senderName?: string; 
   content: string;
   sentAt: string;
   isRead: boolean;
@@ -16,9 +17,21 @@ export interface ChatRoom {
   deleted?: boolean;
 }
 
+export interface ChatRoomPreview {
+  id: number;
+  name: string; // other party display name
+  lastMessage: string;
+  time: string; // e.g. "2h ago"
+  online?: boolean;
+}
+
+export interface CreateChatRoomRequest {
+  productId?: number;
+  bookingId?: number;
+  orderId?: number;
+}
+
 export interface WebSocketMessage {
   chatRoomId: number;
-  senderId: number;
   content: string;
-  sentAt?: string;
 }
