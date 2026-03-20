@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ChatService } from '../../services/chat.service';
 import { AuthService } from '../../services/auth.service';
-import { Message } from '../../models/chat.model';
+import { ChatRoom, Message } from '../../models/chat.model';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -16,7 +16,8 @@ import { ActivatedRoute, Router } from '@angular/router';
   styleUrl: './messages.component.scss'
 })
 export class MessagesComponent implements OnInit, OnDestroy {
-  chats: any[] = [];
+  // chats: any[] = [];
+  chats: ChatRoom[] = [];
   selectedChat: any = null;
 
   messages: Message[] = [];
@@ -40,65 +41,81 @@ export class MessagesComponent implements OnInit, OnDestroy {
     private router: Router
   ) {}
 
+  
+
   ngOnInit(): void {
-    // Connection state + (re)loading are global for this page.
-    this.chatService.connectionState$
-      .pipe(takeUntil(this.destroy$))
-      .subscribe(state => {
-        this.connectionState = state;
-        if (state === 'connected' && this.selectedChat?.id != null) {
-          this.loadMessages(this.selectedChat.id);
-        }
-      });
+  // 🔹 Connection state
+  this.chatService.connectionState$
+    .pipe(takeUntil(this.destroy$))
+    .subscribe(state => {
+      this.connectionState = state;
+      if (state === 'connected' && this.selectedChat?.id != null) {
+        this.loadMessages(this.selectedChat.id);
+      }
+    });
 
-    // Live incoming messages (real-time).
-    this.chatService.messages$
-      .pipe(takeUntil(this.destroy$))
-      .subscribe(message => {
-        if (!this.selectedChat || message.chatRoomId !== this.selectedChat.id) return;
+  // 🔹 Real-time messages
+  this.chatService.messages$
+    .pipe(takeUntil(this.destroy$))
+    .subscribe(message => {
+      if (!this.selectedChat || message.chatRoomId !== this.selectedChat.id) return;
 
-        // Prevent duplicates for the current room.
-        const fingerprint = `${message.senderId}|${message.content}|${message.sentAt}`;
-        if (this.messageFingerprints.has(fingerprint)) return;
-        this.messageFingerprints.add(fingerprint);
+      const fingerprint = `${message.senderId}|${message.content}|${message.sentAt}`;
+      if (this.messageFingerprints.has(fingerprint)) return;
 
-        this.messages.push(message);
-        this.scrollToBottom();
-      });
+      this.messageFingerprints.add(fingerprint);
+      this.messages.push(message);
+      this.scrollToBottom();
+    });
 
-    // Initialize chat rooms + selected room from the backend + query params.
-    this.authService.getCurrentUser()
-      .pipe(takeUntil(this.destroy$))
-      .subscribe(user => {
-        if (!user) return;
+  // 🔹 Load current user + rooms
+  this.authService.getCurrentUser()
+    .pipe(takeUntil(this.destroy$))
+    .subscribe(user => {
+      if (!user) return;
 
-        this.currentUserId = user.id;
+      this.currentUserId = user.id;
 
-        this.chatService.getMyRooms()
-          .pipe(takeUntil(this.destroy$))
-          .subscribe(rooms => {
-            this.chats = rooms ?? [];
+      this.chatService.getMyRooms()
+        .pipe(takeUntil(this.destroy$))
+        .subscribe(rooms => {console.log("🔥 ROOMS:", rooms); 
 
-            const roomIdRaw = this.route.snapshot.queryParams['roomId'];
-            const roomId = roomIdRaw ? Number(roomIdRaw) : null;
+          // ✅ 🔥 IMPORTANT FIX: map chat name correctly
+          this.chats = (rooms ?? []).map((room: any) => {
 
-            if (roomId != null) {
-              this.selectedChat = this.chats.find(r => r.id === roomId) ?? { id: roomId };
-            } else {
-              this.selectedChat = this.chats.length ? this.chats[0] : null;
-            }
+            const isBuyer = room.buyerId === this.currentUserId;
+            
 
-            if (this.selectedChat?.id != null) {
-              this.chatService.connectWebSocket(this.selectedChat.id);
-              // If already connected, loadMessages will run via connectionState subscription.
-            } else {
-              this.messages = [];
-              this.messageFingerprints.clear();
-              this.loadedRoomId = null;
-            }
+            return {
+              ...room,
+              name: room.name|| 'USER',
+              lastMessage: room.lastMessage || '',
+              time: room.time || ''
+            };
           });
-      });
-  }
+
+          // 🔹 Select chat
+          const roomIdRaw = this.route.snapshot.queryParams['roomId'];
+          const roomId = roomIdRaw ? Number(roomIdRaw) : null;
+
+          if (roomId != null) {
+            this.selectedChat =
+              this.chats.find(r => r.id === roomId) ?? { id: roomId };
+          } else {
+            this.selectedChat = this.chats.length ? this.chats[0] : null;
+          }
+
+          // 🔹 Connect WebSocket
+          if (this.selectedChat?.id != null) {
+            this.chatService.connectWebSocket(this.selectedChat.id);
+          } else {
+            this.messages = [];
+            this.messageFingerprints.clear();
+            this.loadedRoomId = null;
+          }
+        });
+    });
+}
 
   selectChat(chat: any): void {
     if (!chat?.id) return;

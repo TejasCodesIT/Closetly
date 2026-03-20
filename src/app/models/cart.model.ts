@@ -3,6 +3,8 @@ export enum CartItemType {
   RENT = 'RENT'
 }
 
+
+
 export interface CartItem {
   id: string; // unique identifier for cart item
   productId: number;

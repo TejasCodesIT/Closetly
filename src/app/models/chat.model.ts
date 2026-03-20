@@ -12,9 +12,15 @@ export interface Message {
 export interface ChatRoom {
   id: number;
   participants: number[];
+  name: string; // other party display name
   createdAt: string;
   updatedAt: string;
   deleted?: boolean;
+
+  // Optional fields for UI
+  lastMessage?: string;
+  time?: string; // e.g., "2h ago"
+  online?: boolean;
 }
 
 export interface ChatRoomPreview {

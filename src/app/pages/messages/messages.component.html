@@ -25,8 +25,10 @@
           [class.active]="selectedChat?.id === chat.id"
         >
           <div class="chat-item-top">
-            <h4>{{ chat.name }}</h4>
-            <span class="time">{{ chat.time }}</span>
+            <h4>{{ chats.length > 0 ? chat.name : 'Conversation' }}</h4>
+            <span class="time">
+  {{ chat.time ? (chat.time | date:'shortTime') : '' }}
+</span>
           </div>
           <p class="preview">{{ chat.lastMessage }}</p>
           <span class="online-dot" *ngIf="chat.online" aria-label="Online"></span>
