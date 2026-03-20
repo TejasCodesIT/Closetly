@@ -35,6 +35,8 @@ export interface CreateChatRoomRequest {
   productId?: number;
   bookingId?: number;
   orderId?: number;
+  buyerId?: number;
+  sellerId?: number;
 }
 
 export interface WebSocketMessage {

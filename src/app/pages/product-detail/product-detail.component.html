@@ -87,6 +87,7 @@
       </button>
 
       <button 
+        *ngIf="canBuy()"
   class="primary-btn"
   (click)="handleBuyClick()"
   [disabled]="isBuyLoading">

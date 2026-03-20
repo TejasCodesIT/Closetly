@@ -106,20 +106,40 @@ export class BookingRequestsComponent implements OnInit {
 
     this.actionLoadingIds.add(b.id);
 
-    this.chatService
-      .createOrGetChatRoom({ productId: b.productId, bookingId: b.id })
-      .subscribe({
-        next: (room) => {
-          this.router.navigate(['/messages'], { queryParams: { chatId: room.id } });
-        },
-        error: (err) => {
-          console.error('Failed to open chat:', err);
+    const buyerId = b.customerId;
+
+    this.chatService.getMyRooms().subscribe({
+      next: (rooms) => {
+        const existing = (rooms ?? []).find(
+          r => r.productId === b.productId && r.buyerId === buyerId
+        );
+
+        if (existing?.id != null) {
+          this.router.navigate(['/messages'], { queryParams: { roomId: existing.id } });
           this.actionLoadingIds.delete(b.id);
-        },
-        complete: () => {
-          this.actionLoadingIds.delete(b.id);
+          return;
         }
-      });
+
+        this.chatService
+          .createOrGetChatRoom({ productId: b.productId, bookingId: b.id })
+          .subscribe({
+            next: (room) => {
+              this.router.navigate(['/messages'], { queryParams: { roomId: room.id } });
+            },
+            error: (err) => {
+              console.error('Failed to open chat:', err);
+              this.actionLoadingIds.delete(b.id);
+            },
+            complete: () => {
+              this.actionLoadingIds.delete(b.id);
+            }
+          });
+      },
+      error: (err) => {
+        console.error('Failed to load existing chat rooms:', err);
+        this.actionLoadingIds.delete(b.id);
+      }
+    });
   }
 }
 

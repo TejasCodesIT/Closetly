@@ -63,29 +63,60 @@ export class OrderHistoryComponent implements OnInit {
   }
 
   openChatForBooking(b: Booking): void {
-    if (this.actionLoadingIds.has(b.id)) return;
-    this.actionLoadingIds.add(b.id);
+  if (this.actionLoadingIds.has(b.id)) return;
+  this.actionLoadingIds.add(b.id);
 
-    this.authService.getCurrentUser().subscribe(user => {
-      if (!user) {
-        this.actionLoadingIds.delete(b.id);
-        return;
-      }
+  this.authService.getCurrentUser().subscribe(user => {
+    if (!user) {
+      this.actionLoadingIds.delete(b.id);
+      return;
+    }
 
-      this.chatService.createChatRoom(b.productId).subscribe({
-        next: (room) => {
-          this.router.navigate(['/messages'], {
-            queryParams: { roomId: room.id }
-          });
-        },
-        error: (err) => {
-          console.error('Chat creation failed:', err);
+    const buyerId = b.customerId; // always the customer
+    const productId = b.productId;
+
+    // Step 1: Fetch existing chat rooms
+    this.chatService.getMyRooms().subscribe({
+      next: (rooms) => {
+        const existing = (rooms ?? []).find(
+          r => r.productId === productId && r.buyerId === buyerId
+        );
+
+        if (existing?.id != null) {
+          // Room already exists → navigate
+          this.router.navigate(['/messages'], { queryParams: { roomId: existing.id } });
           this.actionLoadingIds.delete(b.id);
-        },
-        complete: () => this.actionLoadingIds.delete(b.id)
-      });
+          return;
+        }
+
+        // Step 2: Create chat room if none exists
+        this.chatService.createOrGetChatRoom({
+          productId,
+          bookingId: b.id,
+          orderId: null as any, // rental flow
+          buyerId,
+          // sellerId is derived server-side from productId
+        }).subscribe({
+          next: (room) => {
+            this.router.navigate(['/messages'], { queryParams: { roomId: room.id } });
+          },
+          error: (err) => {
+            console.error('Chat creation failed:', err);
+            const msg = err?.error?.message || err?.message || 'Failed to create chat room';
+            window.alert(msg);
+          },
+          complete: () => this.actionLoadingIds.delete(b.id)
+        });
+      },
+      error: (err) => {
+        console.error('Failed to load existing chat rooms:', err);
+        const msg = err?.error?.message || err?.message || 'Failed to load existing chat rooms';
+        window.alert(msg);
+        this.actionLoadingIds.delete(b.id);
+      }
     });
-  }
+  });
+}
 
   isActionLoading(id: number): boolean {
     return this.actionLoadingIds.has(id);
