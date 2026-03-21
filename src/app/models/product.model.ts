@@ -14,6 +14,7 @@ export interface Product {
   title: string;
   description?: string;
   brand?: string;
+  category?: string;
   size?: string;
   condition?: string;
   /**

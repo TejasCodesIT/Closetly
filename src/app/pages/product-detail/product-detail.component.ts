@@ -6,11 +6,14 @@ import { MatDialog } from '@angular/material/dialog';
 import { take, finalize } from 'rxjs/operators';
 
 import { ProductService } from '../../services/product.service';
+import { BreadcrumbComponent, BreadcrumbItem } from '../../components/breadcrumb/breadcrumb.component';
 import { ReviewService } from '../../services/review.service';
 import { BookingService } from '../../services/booking.service';
 import { CartService } from '../../services/cart.service';
 import { ChatService } from '../../services/chat.service';
+import { ToastService } from '../../services/toast.service';
 import { Product } from '../../models/product.model';
+import { getErrorMessage } from '../../utils/error.utils';
 import { Review, ReviewRequest } from '../../models/review.model';
 import { AuthService } from '../../services/auth.service';
 import { AddToCartDialogComponent } from '../../components/add-to-cart-dialog/add-to-cart-dialog.component';
@@ -22,7 +25,7 @@ import { BookingRequest } from '../../models/booking.model';
   templateUrl: './product-detail.component.html',
   styleUrls: ['./product-detail.component.scss'],
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule]
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, BreadcrumbComponent]
 })
 export class ProductDetailComponent implements OnInit {
 
@@ -53,6 +56,7 @@ export class ProductDetailComponent implements OnInit {
   minDate: string;
 
   expandedSections: { [key: string]: boolean } = {};
+  breadcrumbItems: BreadcrumbItem[] = [];
 
   constructor(
     private route: ActivatedRoute,
@@ -65,7 +69,8 @@ export class ProductDetailComponent implements OnInit {
     private router: Router,
     private dialog: MatDialog,
     private wishlistService: WishlistService,
-    private chatService: ChatService
+    private chatService: ChatService,
+    private toast: ToastService
   ) {
     const today = new Date();
     this.minDate = today.toISOString().split('T')[0];
@@ -143,14 +148,19 @@ export class ProductDetailComponent implements OnInit {
       next: (product) => {
         this.product = product;
         this.currentImageIndex = 0;
+        this.breadcrumbItems = [
+          { label: 'Home', routerLink: '/home' },
+          { label: 'Products', routerLink: '/products' },
+          { label: product.title }
+        ];
         this.isWishlisted = this.wishlistService.isInWishlist(product.id);
         this.loadReviews(id);
         this.loadChatAccess(id);
         this.loading = false;
       },
       error: (error) => {
-        console.error('Error loading product:', error);
         this.loading = false;
+        this.toast.error(getErrorMessage(error, 'Unable to load product.'));
       }
     });
   }
@@ -198,9 +208,8 @@ export class ProductDetailComponent implements OnInit {
           this.router.navigate(['/messages'], { queryParams: { chatId: room.id } });
         },
         error: (err) => {
-          console.error('Failed to open chat:', err);
-          alert('Could not start conversation. Please try again.');
           this.chatLoading = false;
+          this.toast.error(getErrorMessage(err, 'Unable to start chat, please try again later.'));
         },
         complete: () => (this.chatLoading = false)
       });
@@ -217,9 +226,8 @@ export class ProductDetailComponent implements OnInit {
           this.router.navigate(['/messages'], { queryParams: { chatId: room.id } });
         },
         error: (err) => {
-          console.error('Failed to open chat:', err);
-          alert('Could not start conversation. Please try again.');
           this.chatLoading = false;
+          this.toast.error(getErrorMessage(err, 'Unable to start chat, please try again later.'));
         },
         complete: () => (this.chatLoading = false)
       });
@@ -266,8 +274,7 @@ export class ProductDetailComponent implements OnInit {
       .subscribe({
         next: () => this.router.navigate(['/checkout']),
         error: (error) => {
-          console.error(error);
-          alert('Error adding to cart.');
+          this.toast.error(getErrorMessage(error, 'Error adding to cart.'));
         }
       });
   }
@@ -293,7 +300,7 @@ export class ProductDetailComponent implements OnInit {
       .pipe(finalize(() => this.isBookingLoading = false))
       .subscribe({
         next: () => {
-          alert('Booking request sent!');
+          this.toast.success('Booking request sent!');
           this.showBookingForm = false;
 
           this.bookingForm.reset({
@@ -303,8 +310,7 @@ export class ProductDetailComponent implements OnInit {
           });
         },
         error: (error) => {
-          console.error(error);
-          alert('Could not create booking.');
+          this.toast.error(getErrorMessage(error, 'Something went wrong, please try again later.'));
         }
       });
   }

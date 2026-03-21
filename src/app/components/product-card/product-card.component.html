@@ -79,10 +79,18 @@
 
     <!-- VIEW DETAILS BUTTON -->
     <button 
-      *ngIf="showViewButton"
+      *ngIf="showViewButton && !showEditButton"
       class="view-btn"
       (click)="goToDetails(); $event.stopPropagation()">
       View Details
+    </button>
+
+    <!-- EDIT BUTTON -->
+    <button 
+      *ngIf="showEditButton"
+      class="edit-btn"
+      (click)="onEdit(); $event.stopPropagation()">
+      Edit
     </button>
 
   </div>

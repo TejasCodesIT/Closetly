@@ -29,8 +29,12 @@ export class JwtInterceptor implements HttpInterceptor {
     return next.handle(request).pipe(
       catchError((error: HttpErrorResponse) => {
         if (error.status === 401) {
-          this.authService.logout();
-          this.router.navigate(['/login']);
+          const url = error.url || '';
+          const isAuthEndpoint = url.includes('/api/auth/login') || url.includes('/api/auth/register');
+          if (!isAuthEndpoint) {
+            this.authService.logout();
+            this.router.navigate(['/login']);
+          }
         }
         return throwError(() => error);
       })

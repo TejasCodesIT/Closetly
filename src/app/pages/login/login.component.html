@@ -51,12 +51,12 @@
                   id="email"
                   formControlName="email"
                   placeholder="alex@example.com"
-                  [class.error]="submitted && f['email'].invalid"
+                  [class.error]="(submitted || f['email'].touched) && f['email'].invalid"
                 />
               </div>
-              <div *ngIf="submitted && f['email'].invalid" class="error-message">
+              <div *ngIf="(submitted || f['email'].touched) && f['email'].invalid" class="error-message">
                 <span *ngIf="f['email'].errors?.['required']">Email is required</span>
-                <span *ngIf="f['email'].errors?.['email']">Please enter a valid email</span>
+                <span *ngIf="f['email'].errors?.['email']">Please enter a valid email address.</span>
               </div>
             </div>
 
@@ -73,7 +73,7 @@
                   [type]="showPassword ? 'text' : 'password'"
                   id="password"
                   formControlName="password"
-                  [class.error]="submitted && f['password'].invalid"
+                  [class.error]="(submitted || f['password'].touched) && f['password'].invalid"
                 />
                 <img
                   class="eye-icon"
@@ -84,9 +84,8 @@
                   [style.cursor]="'pointer'"
                 />
               </div>
-              <div *ngIf="submitted && f['password'].invalid" class="error-message">
+              <div *ngIf="(submitted || f['password'].touched) && f['password'].invalid" class="error-message">
                 <span *ngIf="f['password'].errors?.['required']">Password is required</span>
-                <span *ngIf="f['password'].errors?.['minlength']">Password must be at least 6 characters</span>
               </div>
             </div>
 

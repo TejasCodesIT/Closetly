@@ -4,6 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { AuthService } from '../../services/auth.service';
 import { ForgotPasswordRequest } from '../../models/auth.model';
+import { getErrorMessage } from '../../utils/error.utils';
 
 @Component({
   selector: 'app-forgot-password',
@@ -48,13 +49,18 @@ export class ForgotPasswordComponent {
     this.authService.forgotPassword(request).subscribe({
       next: (response) => {
         this.loading = false;
-        this.successMessage = 'If the email exists, a reset link has been sent.';
-        this.forgotForm.reset();
-        this.submitted = false;
+        const msg = response?.message || '';
+        if (msg.toLowerCase().includes('no account found')) {
+          this.errorMessage = msg;
+        } else {
+          this.successMessage = msg;
+          this.forgotForm.reset();
+          this.submitted = false;
+        }
       },
       error: (error) => {
         this.loading = false;
-        this.errorMessage = error.error?.message || 'An error occurred. Please try again.';
+        this.errorMessage = getErrorMessage(error, 'An error occurred. Please try again.');
       }
     });
   }

@@ -14,7 +14,7 @@
         <span class="hamburger-line"></span>
       </button>
 
-      <a routerLink="/" class="nav-logo">
+      <a routerLink="/home" class="nav-logo">
         <img src="https://static.codia.ai/s/image_20fd8944-c1ee-4ac4-a4ca-5560cb6ccc37.png" alt="Closetly logo icon" />
         <span class="nav-logo-text">Closetly</span>
       </a>
@@ -30,7 +30,7 @@
       <!-- FIXED -->
       <a
         *ngIf="isAuthenticated"
-        [routerLink]="['/seller-dashboard', 'list-new-item']">
+        routerLink="/list-new-item">
         Sell/Rent
       </a>
     
@@ -136,26 +136,4 @@
     </div>
   </div>
 
-  <div class="mobile-nav-drawer" [class.open]="isMobileNavOpen" (click)="closeMobileNav()">
-    <div class="mobile-nav-panel" (click)="$event.stopPropagation()">
-      <button type="button" class="mobile-nav-close" (click)="closeMobileNav()" aria-label="Close navigation">
-        &times;
-      </button>
-      <nav class="mobile-nav-links">
-        <a routerLink="/user-dashboard" *ngIf="isAuthenticated" (click)="closeMobileNav()">Dashboard</a> 
-        <a routerLink="/products" (click)="closeMobileNav()">Rent</a>
-        <a routerLink="/products?type=buy" (click)="closeMobileNav()">Buy</a>
-        <a routerLink="/seller-dashboard" *ngIf="isAuthenticated" (click)="closeMobileNav()">Sell</a>
-        <a routerLink="/community" (click)="closeMobileNav()">Community</a>
-         <!-- ADMIN BUTTON -->
-      <a
-      *ngIf="isAdmin"
-
-      routerLink="/admin">
-      Admin Panel
-    </a>
-  
-      </nav>
-    </div>
-  </div>
 </nav>

@@ -4,6 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { AuthService } from '../../services/auth.service';
 import { LoginRequest } from '../../models/auth.model';
+import { getErrorMessage } from '../../utils/error.utils';
 
 @Component({
   selector: 'app-login',
@@ -26,7 +27,7 @@ export class LoginComponent {
   ) {
     this.loginForm = this.formBuilder.group({
       email: ['', [Validators.required, Validators.email]],
-      password: ['', [Validators.required, Validators.minLength(6)]],
+      password: ['', [Validators.required]],
       keepSignedIn: [false]
     });
   }
@@ -53,21 +54,14 @@ export class LoginComponent {
 
     this.authService.login(loginRequest).subscribe({
       next: () => {
-        // Handle keep signed in logic if needed
         if (this.f['keepSignedIn'].value) {
-          // Store authentication state for longer period
           localStorage.setItem('keepSignedIn', 'true');
         }
         this.router.navigate(['/products']);
       },
       error: (error) => {
-        console.error('Login failed:', error);
         this.loading = false;
-        if (error.status === 401) {
-          this.loginError = 'Invalid email or password';
-        } else {
-          this.loginError = 'Login failed. Please try again.';
-        }
+        this.loginError = getErrorMessage(error, 'Login failed. Please try again.');
       }
     });
   }

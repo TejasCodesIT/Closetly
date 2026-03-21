@@ -58,10 +58,39 @@
 
 .booking {
   display: grid;
-  grid-template-columns: 72px 1fr;
+  grid-template-columns: 72px 1fr auto;
   gap: 14px;
   padding: 12px;
   align-items: center;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+}
+
+.btn {
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-weight: 900;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn.chat {
+  background: rgba(164, 18, 235, 0.14);
+  border-color: rgba(164, 18, 235, 0.25);
+  color: #d946ef;
+}
+
+.btn:active {
+  transform: translateY(1px);
 }
 
 .img {

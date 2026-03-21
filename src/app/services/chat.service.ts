@@ -78,6 +78,11 @@ export class ChatService {
     return this.http.post<{ id: number }>(`${this.apiUrl}/room`, body);
   }
 
+  // Backend: POST /api/chat/create-or-get (by bookingId only)
+  createOrGetChatRoomByBooking(bookingId: number): Observable<{ id: number }> {
+    return this.http.post<{ id: number }>(`${this.apiUrl}/create-or-get`, { bookingId });
+  }
+
   connectWebSocket(roomId?: number): void {
   const normalizedWsUrl = this.normalizeWsUrl(this.wsUrl);
 

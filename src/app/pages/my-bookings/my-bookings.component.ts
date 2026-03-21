@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
 
 import { BookingService } from '../../services/booking.service';
 import { Booking } from '../../models/booking.model';
@@ -20,13 +21,16 @@ export class MyBookingsComponent implements OnInit {
   tab: BookingTab = 'active';
   bookings: Booking[] = [];
 
+  constructor(
+    private bookingService: BookingService,
+    private router: Router
+  ) {}
+
   ngOnInit(): void {
     const saved = localStorage.getItem(this.tabKey) as BookingTab | null;
     if (saved) this.tab = saved;
     this.load();
   }
-
-  constructor(private bookingService: BookingService) {}
 
   setTab(tab: BookingTab): void {
     this.tab = tab;
@@ -69,6 +73,14 @@ export class MyBookingsComponent implements OnInit {
     if (status === 'APPROVED') return 'badge approved';
     if (status === 'REJECTED' || status === 'CANCELLED') return 'badge rejected';
     return 'badge pending';
+  }
+
+  openChatForBooking(b: Booking): void {
+    if (b.status !== 'APPROVED') return;
+
+    const params: Record<string, number> = { bookingId: b.id };
+    if (b.sellerId != null) params['sellerId'] = b.sellerId;
+    this.router.navigate(['/messages'], { queryParams: params });
   }
 }
 

@@ -38,10 +38,16 @@ listProducts(page: number = 0, size: number = 20): Observable<ProductPage> {
 }
 
   getProduct(id: number): Observable<Product> {
-  return this.http.get<Product>(`${this.apiUrl}/${id}`).pipe(
-    map(p => this.mapProduct(p))
-  );
-}
+    return this.http.get<Product>(`${this.apiUrl}/${id}`).pipe(
+      map(p => this.mapProduct(p))
+    );
+  }
+
+  getMyProducts(): Observable<Product[]> {
+    return this.http.get<Product[]>(`${this.apiUrl}/mine`).pipe(
+      map((products: Product[]) => (products ?? []).map(p => this.mapProduct(p)))
+    );
+  }
 
   createProduct(request: ProductRequest): Observable<Product> {
     return this.http.post<Product>(this.apiUrl, request);

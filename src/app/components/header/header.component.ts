@@ -2,6 +2,7 @@ import { Component, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, RouterLinkActive, Router, NavigationEnd } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
+import { LayoutService } from '../../services/layout.service';
 import { User } from '../../models/auth.model';
 import { filter } from 'rxjs/operators';
 import { ActivatedRoute } from '@angular/router';
@@ -35,6 +36,7 @@ export class HeaderComponent implements OnDestroy {
 
   constructor(
     private authService: AuthService,
+    private layout: LayoutService,
     private router: Router,
     private route: ActivatedRoute,
     private searchState: SearchStateService
@@ -87,6 +89,12 @@ export class HeaderComponent implements OnDestroy {
       this.isAuthenticated = !!user;
       this.isAdmin = user ? user.roles?.includes('ADMIN') || false : false;
     });
+
+    this.subs.add(
+      this.layout.sidebarOpen$.subscribe(open => {
+        this.isMobileNavOpen = open;
+      })
+    );
 
     // Track current route for active link highlighting
    this.router.events.pipe(
@@ -170,15 +178,16 @@ export class HeaderComponent implements OnDestroy {
   }
 
   toggleMobileNav(): void {
-    this.isMobileNavOpen = !this.isMobileNavOpen;
+    this.layout.toggleSidebar();
+    this.isMobileNavOpen = this.layout.sidebarOpen;
 
     if (this.isMobileNavOpen) {
-      // Close search when the navigation drawer is open.
       this.isSearchOpen = false;
     }
   }
 
   closeMobileNav(): void {
+    this.layout.closeSidebar();
     this.isMobileNavOpen = false;
   }
 

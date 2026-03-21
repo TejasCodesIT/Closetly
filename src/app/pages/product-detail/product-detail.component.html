@@ -1,9 +1,4 @@
-<!-- BREADCRUMB -->
-<div class="breadcrumb" *ngIf="product">
-  <span (click)="goHome()">Home</span>
-  <span class="sep">></span>
-  <span class="current">{{ product.title }}</span>
-</div>
+<app-breadcrumb *ngIf="breadcrumbItems.length" [items]="breadcrumbItems"></app-breadcrumb>
 
 <!-- PRODUCT DETAIL -->
 <div class="product-detail" *ngIf="!loading && product">
@@ -137,11 +132,18 @@
         <div class="field">
           <label>Start Date</label>
           <input type="date" formControlName="startDate" [min]="minDate" />
+          <div class="field-error" *ngIf="bookingForm.get('startDate')?.invalid && (bookingForm.get('startDate')?.touched || bookingForm.get('startDate')?.dirty)">
+            Start date is required
+          </div>
         </div>
 
         <div class="field">
           <label>End Date</label>
           <input type="date" formControlName="endDate" [min]="bookingForm.get('startDate')?.value || minDate" />
+          <div class="field-error" *ngIf="bookingForm.get('endDate')?.invalid && (bookingForm.get('endDate')?.touched || bookingForm.get('endDate')?.dirty)">
+            <span *ngIf="bookingForm.get('endDate')?.errors?.['required']">End date is required</span>
+            <span *ngIf="bookingForm.get('endDate')?.errors?.['invalid']">End date must be after start date</span>
+          </div>
         </div>
 
         <div class="field">

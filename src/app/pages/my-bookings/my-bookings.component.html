@@ -24,6 +24,11 @@
       </div>
       <div class="meta">{{ b.startDate | date:'MMM dd, yyyy' }} → {{ b.endDate | date:'MMM dd, yyyy' }}</div>
     </div>
+    <div class="actions" *ngIf="b.status === 'APPROVED'">
+      <button class="btn chat" type="button" (click)="openChatForBooking(b)">
+        Chat with Seller
+      </button>
+    </div>
   </article>
 </section>
 

@@ -53,9 +53,12 @@
         />
       </div>
 
-      <div class="error-text" *ngIf="submitted && f['fullName'].invalid">
+      <div class="error-text" *ngIf="(submitted || f['fullName'].touched) && f['fullName'].invalid">
         <span *ngIf="f['fullName'].errors?.['required']">
           Full name is required
+        </span>
+        <span *ngIf="f['fullName'].errors?.['minlength']">
+          Full name must be at least 3 characters
         </span>
       </div>
 
@@ -72,9 +75,12 @@
         />
       </div>
 
-      <div class="error-text" *ngIf="submitted && f['email'].invalid">
+      <div class="error-text" *ngIf="(submitted || f['email'].touched) && f['email'].invalid">
         <span *ngIf="f['email'].errors?.['required']">
           Email is required
+        </span>
+        <span *ngIf="f['email'].errors?.['email']">
+          Please enter a valid email address.
         </span>
       </div>
 
@@ -97,9 +103,12 @@
         />
       </div>
 
-      <div class="error-text" *ngIf="submitted && f['password'].invalid">
+      <div class="error-text" *ngIf="(submitted || f['password'].touched) && f['password'].invalid">
         <span *ngIf="f['password'].errors?.['required']">
           Password is required
+        </span>
+        <span *ngIf="f['password'].errors?.['weakPassword']">
+          Password must be at least 8 characters and contain letters and numbers.
         </span>
       </div>
 

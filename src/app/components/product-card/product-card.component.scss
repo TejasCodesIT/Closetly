@@ -166,6 +166,25 @@
         background: #3a1f47;
       }
     }
+
+    /* EDIT BUTTON */
+    .edit-btn {
+      margin-top: 12px;
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #9333ea, #c084fc);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.3s;
+
+      &:hover {
+        background: linear-gradient(135deg, #7e22ce, #a855f7);
+      }
+    }
     .bag-btn {
   margin-top: 8px;
   width: 100%;

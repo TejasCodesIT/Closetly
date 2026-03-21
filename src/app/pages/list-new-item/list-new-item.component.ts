@@ -4,10 +4,13 @@ import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angula
 import { Router } from '@angular/router';
 import { ProductService } from '../../services/product.service';
 import { ProductRequest } from '../../models/product.model';
+import { ToastService } from '../../services/toast.service';
+import { BreadcrumbComponent, BreadcrumbItem } from '../../components/breadcrumb/breadcrumb.component';
+import { getErrorMessage } from '../../utils/error.utils';
 
 @Component({
   selector: 'app-list-new-item',
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, BreadcrumbComponent],
   templateUrl: './list-new-item.component.html',
   styleUrl: './list-new-item.component.scss'
 })
@@ -20,7 +23,8 @@ export class ListNewItemComponent implements OnInit {
   constructor(
     private formBuilder: FormBuilder,
     private productService: ProductService,
-    private router: Router
+    private router: Router,
+    private toast: ToastService
   ) {
     this.itemForm = this.formBuilder.group({
       title: ['', Validators.required],
@@ -33,6 +37,12 @@ export class ListNewItemComponent implements OnInit {
       description: ['']
     });
   }
+
+  breadcrumbItems: BreadcrumbItem[] = [
+    { label: 'Home', routerLink: '/home' },
+    { label: 'Dashboard', routerLink: '/dashboard' },
+    { label: 'List New Item' }
+  ];
 
   ngOnInit(): void {}
 
@@ -54,6 +64,7 @@ export class ListNewItemComponent implements OnInit {
   }
 
   onSubmit(): void {
+    this.itemForm.markAllAsTouched();
     if (this.itemForm.invalid) return;
 
     this.isSubmitting = true;
@@ -79,17 +90,17 @@ export class ListNewItemComponent implements OnInit {
 
       this.productService.createProduct(productRequest).subscribe({
         next: () => {
-          alert('Item listed successfully!');
+          this.toast.success('Item listed successfully!');
           this.router.navigate(['/user-dashboard']);
         },
         error: (error) => {
-          console.error('Error listing item:', error);
           this.isSubmitting = false;
+          this.toast.error(getErrorMessage(error, 'Something went wrong, please try again later.'));
         }
       });
-    }).catch(error => {
-      console.error('Error converting images:', error);
+    }).catch(() => {
       this.isSubmitting = false;
+      this.toast.error('Error processing images. Please try again.');
     });
   }
 

@@ -4,6 +4,15 @@ import { Router, ActivatedRoute, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { AuthService } from '../../services/auth.service';
 import { ResetPasswordRequest } from '../../models/auth.model';
+import { getErrorMessage } from '../../utils/error.utils';
+
+function passwordStrengthValidator(control: { value: string }): { [key: string]: boolean } | null {
+  const v = control.value || '';
+  if (!v) return null;
+  if (v.length < 8) return { weakPassword: true };
+  if (!/[A-Za-z]/.test(v) || !/\d/.test(v)) return { weakPassword: true };
+  return null;
+}
 
 @Component({
   selector: 'app-reset-password',
@@ -27,7 +36,7 @@ export class ResetPasswordComponent implements OnInit {
     private authService: AuthService
   ) {
     this.resetForm = this.formBuilder.group({
-      newPassword: ['', [Validators.required, Validators.minLength(6)]],
+      newPassword: ['', [Validators.required, passwordStrengthValidator]],
       confirmPassword: ['', [Validators.required]]
     }, { validators: this.passwordMatchValidator });
   }
@@ -75,7 +84,7 @@ export class ResetPasswordComponent implements OnInit {
       },
       error: (error) => {
         this.loading = false;
-        this.errorMessage = error.error?.message || 'An error occurred. Please try again.';
+        this.errorMessage = getErrorMessage(error, 'An error occurred. Please try again.');
       }
     });
   }

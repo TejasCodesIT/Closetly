@@ -1,7 +1,8 @@
-import { ApplicationConfig, provideZoneChangeDetection } from '@angular/core';
+import { ApplicationConfig, provideZoneChangeDetection, importProvidersFrom } from '@angular/core';
 import { provideRouter } from '@angular/router';
-import { provideHttpClient, withInterceptors, HTTP_INTERCEPTORS, withInterceptorsFromDi } from '@angular/common/http';
+import { provideHttpClient, HTTP_INTERCEPTORS, withInterceptorsFromDi } from '@angular/common/http';
 import { provideAnimations } from '@angular/platform-browser/animations';
+import { MatSnackBarModule } from '@angular/material/snack-bar';
 
 import { routes } from './app.routes';
 import { JwtInterceptor } from './interceptors/jwt.interceptor';
@@ -16,6 +17,7 @@ export const appConfig: ApplicationConfig = {
       useClass: JwtInterceptor,
       multi: true
     },
-    provideAnimations()
+    provideAnimations(),
+    importProvidersFrom(MatSnackBarModule)
   ]
 };

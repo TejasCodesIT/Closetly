@@ -9,6 +9,7 @@ export interface Booking {
   id: number;
   productId: number;
   customerId: number;
+  sellerId?: number;
   startDate: string;
   endDate: string;
   status: 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED';

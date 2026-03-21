@@ -5,8 +5,10 @@ import { forkJoin } from 'rxjs';
 
 import { CartService } from '../../services/cart.service';
 import { OrderService } from '../../services/order.service';
+import { ToastService } from '../../services/toast.service';
 import { Product } from '../../models/product.model';
 import { Order } from '../../models/order.model';
+import { getErrorMessage } from '../../utils/error.utils';
 
 @Component({
   selector: 'app-checkout',
@@ -22,6 +24,7 @@ export class CheckoutComponent implements OnInit {
   constructor(
     private cartService: CartService,
     private orderService: OrderService,
+    private toast: ToastService,
     private router: Router
   ) {}
 
@@ -79,14 +82,13 @@ export class CheckoutComponent implements OnInit {
 
         this.cartService.clearCart().subscribe(() => {
           this.loading = false;
-          alert('Order placed successfully!');
+          this.toast.success('Order placed successfully!');
           this.router.navigate(['/user-dashboard']);
         });
       },
       error: (err) => {
-        console.error('Error placing order:', err);
         this.loading = false;
-        alert('Could not place order. Please try again.');
+        this.toast.error(getErrorMessage(err, 'Could not place order. Please try again.'));
       }
     });
   }

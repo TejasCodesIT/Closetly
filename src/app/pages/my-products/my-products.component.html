@@ -1,0 +1,124 @@
+<header class="page-header">
+  <div>
+    <h1>My Products</h1>
+    <p class="subtitle">Products you've listed for rent or sale.</p>
+  </div>
+
+  <div>
+    <a routerLink="/list-new-item" class="link">List a new item</a>
+  </div>
+</header>>
+
+<div class="state" *ngIf="loading">Loading…</div>
+<div class="state" *ngIf="!loading && products.length === 0">
+  No products found. <a routerLink="/list-new-item" class="link">List a new item</a> to get started.
+</div>
+
+<section class="products-grid" *ngIf="!loading && products.length > 0">
+  <app-product-card
+    *ngFor="let product of products"
+    [product]="product"
+    [showWishlistButton]="false"
+    [showViewButton]="true"
+    [showEditButton]="true"
+    (edit)="onEdit($event)">
+  </app-product-card>
+</section>
+
+<!-- Edit Modal -->
+<div class="modal-overlay" *ngIf="editingProduct" (click)="closeEdit()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Edit Product</h2>
+      <button type="button" class="close-btn" (click)="closeEdit()">&times;</button>
+    </div>
+
+    <form [formGroup]="editForm" (ngSubmit)="onSubmit()">
+      <div class="form-section">
+        <h3>Item Images</h3>
+        <div class="upload-zone" (click)="onUploadZoneClick()">
+          <input #fileInput type="file" multiple accept="image/*" (change)="onFileSelected($event)" style="display: none;">
+          <span class="upload-icon">📷</span>
+          <p>Click to add images (up to 10)</p>
+        </div>
+        <div class="images-preview" *ngIf="images.length > 0">
+          <div class="image-item" *ngFor="let img of images; let i = index">
+            <img [src]="getImageSrc(img)" alt="Preview" />
+            <button type="button" class="remove-img" (click)="removeImage(i)">×</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <label class="field-label">Title</label>
+        <input class="text-input" type="text" formControlName="title" placeholder="Product title" />
+      </div>
+
+      <div class="field-row">
+        <div class="field-col">
+          <label class="field-label">Category</label>
+          <select formControlName="category">
+            <option value="">Select</option>
+            <option value="bags">Bags</option>
+            <option value="shoes">Shoes</option>
+            <option value="clothing">Clothing</option>
+            <option value="accessories">Accessories</option>
+          </select>
+        </div>
+        <div class="field-col">
+          <label class="field-label">Brand</label>
+          <input class="text-input" type="text" formControlName="brand" placeholder="Brand" />
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field-col">
+          <label class="field-label">Size</label>
+          <select formControlName="size">
+            <option value="">Select</option>
+            <option value="XS">XS</option>
+            <option value="S">S</option>
+            <option value="M">M</option>
+            <option value="L">L</option>
+            <option value="XL">XL</option>
+          </select>
+        </div>
+        <div class="field-col">
+          <label class="field-label">Condition</label>
+          <select formControlName="condition">
+            <option value="">Select</option>
+            <option value="new">New with tags</option>
+            <option value="excellent">Excellent</option>
+            <option value="good">Good</option>
+            <option value="fair">Fair</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field-col">
+          <label class="field-label">Rent Price ($/day)</label>
+          <input class="text-input" type="number" formControlName="rentPricePerDay" step="0.01" placeholder="0.00" />
+        </div>
+        <div class="field-col">
+          <label class="field-label">Sale Price</label>
+          <input class="text-input" type="number" formControlName="salePrice" step="0.01" placeholder="0.00" />
+        </div>
+      </div>
+
+      <div class="form-section">
+        <label class="field-label">Description</label>
+        <textarea class="text-input" formControlName="description" rows="3" placeholder="Product description"></textarea>
+      </div>
+
+      <p class="error-msg" *ngIf="editError">{{ editError }}</p>
+
+      <div class="modal-actions">
+        <button type="submit" class="btn-primary" [disabled]="isSubmitting">
+          {{ isSubmitting ? 'Saving…' : 'Save Changes' }}
+        </button>
+        <button type="button" class="btn-secondary" (click)="closeEdit()">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>

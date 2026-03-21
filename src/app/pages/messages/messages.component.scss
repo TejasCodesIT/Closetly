@@ -25,9 +25,18 @@
 .messages-container {
   margin-top: 18px;
   display: grid;
-  grid-template-columns: 340px 1fr;
+  grid-template-columns: 1fr;
   gap: 16px;
-  height: calc(100vh - 140px);
+  min-height: 400px;
+
+  @media (min-width: 768px) {
+    grid-template-columns: 280px 1fr;
+    height: calc(100vh - 180px);
+  }
+
+  @media (min-width: 1024px) {
+    grid-template-columns: 340px 1fr;
+  }
 }
 
 .chat-list,

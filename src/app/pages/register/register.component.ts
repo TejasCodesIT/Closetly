@@ -1,16 +1,25 @@
 import { Component } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { AuthService } from '../../services/auth.service';
 import { RegisterRequest } from '../../models/auth.model';
+import { getErrorMessage } from '../../utils/error.utils';
+
+function passwordStrengthValidator(control: { value: string }): { [key: string]: boolean } | null {
+  const v = control.value || '';
+  if (!v) return null;
+  if (v.length < 8) return { weakPassword: true };
+  if (!/[A-Za-z]/.test(v) || !/\d/.test(v)) return { weakPassword: true };
+  return null;
+}
 
 @Component({
   selector: 'app-register',
   templateUrl: './register.component.html',
   styleUrls: ['./register.component.scss'],
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule]
+  imports: [CommonModule, ReactiveFormsModule, RouterLink]
 })
 export class RegisterComponent {
   registerForm: FormGroup;
@@ -27,7 +36,7 @@ export class RegisterComponent {
     this.registerForm = this.formBuilder.group({
       email: ['', [Validators.required, Validators.email]],
       fullName: ['', [Validators.required, Validators.minLength(3)]],
-      password: ['', [Validators.required, Validators.minLength(6)]],
+      password: ['', [Validators.required, passwordStrengthValidator]],
       termsAccepted: [false, Validators.requiredTrue],
       latitude: [null],
       longitude: [null]
@@ -48,7 +57,6 @@ export class RegisterComponent {
       return;
     }
 
-
     this.loading = true;
 
     const registerData: RegisterRequest = {
@@ -66,7 +74,7 @@ export class RegisterComponent {
       },
       error: (error) => {
         this.loading = false;
-        this.errorMessage = error.error?.message || 'Registration failed. Please try again.';
+        this.errorMessage = getErrorMessage(error, 'Registration failed. Please try again.');
       }
     });
   }

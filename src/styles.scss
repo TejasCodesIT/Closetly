@@ -7,10 +7,10 @@
 }
 
 html, body {
-  height: 100%;
+  min-height: 100%;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  background: linear-gradient(180deg, #1a0b2e, #12061f);
-  height: 100%;
+  background: linear-gradient(180deg, #0f0a18 0%, #12061f 50%, #0d0812 100%);
+  color: rgba(255, 255, 255, 0.9);
 }
 
 body {
@@ -20,11 +20,11 @@ body {
 
 h1, h2, h3, h4, h5, h6 {
   font-weight: 600;
-  color: #6f46a7;
+  color: #e9d5ff;
 }
 
 p {
-  color: #6f7580;
+  color: rgba(255, 255, 255, 0.7);
 }
 
 a {
@@ -53,7 +53,7 @@ input, textarea, select {
 }
 
 ::-webkit-scrollbar-track {
-  background: #f1f1f1;
+  background: rgba(255, 255, 255, 0.05);
 }
 
 ::-webkit-scrollbar-thumb {
@@ -149,5 +149,34 @@ input, textarea, select {
 @media (min-width: 769px) {
   .show-mobile {
     display: none;
+  }
+}
+
+/* Toast / Snackbar styles - consistent with app theme */
+.mat-mdc-snack-bar-container {
+  --mdc-snackbar-container-color: #1a0b2e !important;
+  --mdc-snackbar-supporting-text-color: #fff !important;
+  --mat-snack-bar-button-color: #667eea !important;
+  border-radius: 8px !important;
+  box-shadow: 0 4px 20px rgba(102, 126, 234, 0.3) !important;
+}
+.toast-success {
+  .mat-mdc-snack-bar-container {
+    border-left: 4px solid #22c55e;
+  }
+}
+.toast-error {
+  .mat-mdc-snack-bar-container {
+    border-left: 4px solid #ef4444;
+  }
+}
+.toast-warning {
+  .mat-mdc-snack-bar-container {
+    border-left: 4px solid #f59e0b;
+  }
+}
+.toast-info {
+  .mat-mdc-snack-bar-container {
+    border-left: 4px solid #667eea;
   }
 }

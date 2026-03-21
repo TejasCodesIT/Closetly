@@ -20,10 +20,13 @@ export class ProductCardComponent {
 @Input() wishlistMode: 'add' | 'remove' = 'add';
 
 @Input() showAddToBagButton: boolean = false;
+@Input() showEditButton: boolean = false;
 
 @Output() addToBag = new EventEmitter<any>();
 
 @Output() remove = new EventEmitter<number>();
+
+@Output() edit = new EventEmitter<number>();
   currentIndex = 0;
   wishlistLoading = false;
   
@@ -54,6 +57,10 @@ handleAddToBag() {
 
   goToDetails(): void {
     this.router.navigate(['/products', this.product.id]);
+  }
+
+  onEdit(): void {
+    this.edit.emit(this.product.id);
   }
 
   addToCart() {

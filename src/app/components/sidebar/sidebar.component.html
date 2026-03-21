@@ -3,23 +3,23 @@
 
   <!-- Logo block -->
   <div class="sidebar-logo">
-    <div class="sidebar-logo-row">
+    <a routerLink="/home" class="sidebar-logo-row" (click)="onLinkClick()">
       <span class="sidebar-logo-name">Closetly</span>
-    </div>
+    </a>
     <span class="sidebar-logo-tagline">PREMIUM FASHION</span>
   </div>
 
-  <a class="nav-link" routerLink="/dashboard" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+  <a *ngIf="authService.isAuthenticated()" class="nav-link" routerLink="/dashboard" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="onLinkClick()">
     <img src="https://static.codia.ai/s/image_0d4426f1-2051-48af-b39e-e98164a77316.png" alt="Dashboard icon" width="24" height="24" />
     <span>Dashboard</span>
   </a>
 
-  <a class="nav-link" routerLink="/bookings" routerLinkActive="active">
+  <a *ngIf="authService.isAuthenticated()" class="nav-link" routerLink="/bookings" routerLinkActive="active" (click)="onLinkClick()">
     <img src="https://static.codia.ai/s/image_b56a1d81-3e06-4e02-b64a-a51868663efe.png" alt="My Bookings icon" width="22" height="21" />
     <span>My Bookings</span>
   </a>
 
-  <a class="nav-link" routerLink="/requests" routerLinkActive="active">
+  <a *ngIf="authService.isAuthenticated()" class="nav-link" routerLink="/requests" routerLinkActive="active" (click)="onLinkClick()">
     <img src="https://static.codia.ai/s/image_9547a690-fa49-4fa5-b6fe-fe3c35163055.png" alt="Booking Requests icon" width="20" height="26" />
     <span>
       Booking Requests
@@ -27,29 +27,44 @@
     </span>
   </a>
 
-  <a class="nav-link" routerLink="/history" routerLinkActive="active">
+  <a *ngIf="authService.isAuthenticated()" class="nav-link" routerLink="/history" routerLinkActive="active" (click)="onLinkClick()">
     <img src="https://static.codia.ai/s/image_9547a690-fa49-4fa5-b6fe-fe3c35163055.png" alt="Order History icon" width="20" height="26" />
     <span>Order History</span>
   </a>
 
-  <a class="nav-link" routerLink="/profile" routerLinkActive="active">
+  <a *ngIf="authService.isAuthenticated()" class="nav-link" routerLink="/my-products" routerLinkActive="active" (click)="onLinkClick()">
+    <img src="https://static.codia.ai/s/image_b56a1d81-3e06-4e02-b64a-a51868663efe.png" alt="My Products icon" width="22" height="21" />
+    <span>My Products</span>
+  </a>
+
+  <a *ngIf="authService.isAuthenticated()" class="nav-link" routerLink="/profile" routerLinkActive="active" (click)="onLinkClick()">
     <img src="https://static.codia.ai/s/image_b56a1d81-3e06-4e02-b64a-a51868663efe.png" alt="My Profile icon" width="22" height="21" />
     <span>My Profile</span>
   </a>
-  <a class="nav-link" routerLink="/messages" routerLinkActive="active">
+  <a *ngIf="authService.isAuthenticated()" class="nav-link" routerLink="/messages" routerLinkActive="active" (click)="onLinkClick()">
     <img src="https://static.codia.ai/s/image_b56a1d81-3e06-4e02-b64a-a51868663efe.png" alt="Messages icon" width="22" height="21" />
     <span>Messages</span>
   </a>
 
-  <a class="nav-link" routerLink="/settings" routerLinkActive="active">
+  <a *ngIf="authService.isAuthenticated()" class="nav-link" routerLink="/settings" routerLinkActive="active" (click)="onLinkClick()">
     <img src="https://static.codia.ai/s/image_d589ef01-7963-4735-800d-eab5749b2048.png" alt="Settings icon" width="26" height="26" />
     <span>Settings</span>
+  </a>
+
+  <a *ngIf="!authService.isAuthenticated()" class="nav-link" routerLink="/products" (click)="onLinkClick()">
+    <span>Explore</span>
+  </a>
+  <a *ngIf="!authService.isAuthenticated()" class="nav-link" routerLink="/login" (click)="onLinkClick()">
+    <span>Login</span>
+  </a>
+  <a *ngIf="!authService.isAuthenticated()" class="nav-link" routerLink="/register" (click)="onLinkClick()">
+    <span>Sign Up</span>
   </a>
 
   <div class="sidebar-spacer"></div>
 
   <!-- Logout -->
-  <div class="logout-wrapper">
+  <div class="logout-wrapper" *ngIf="authService.isAuthenticated()">
     <button class="logout-btn" type="button" (click)="logout()">
       <img src="https://static.codia.ai/s/image_834e9f72-73c3-4fe8-b0bb-42a32c94c33b.png" alt="Logout icon" width="13" height="14" />
       <span class="logout-label">Logout</span>

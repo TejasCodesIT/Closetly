@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
@@ -12,18 +12,25 @@ import { AuthService } from '../../services/auth.service';
 })
 export class SidebarComponent {
   @Input() pendingBookingRequests: number = 0;
+  @Output() close = new EventEmitter<void>();
 
   constructor(
-    private authService: AuthService,
+    public authService: AuthService,
     private router: Router
   ) {}
 
   logout(): void {
     this.authService.logout();
     this.router.navigate(['/login']);
+    this.close.emit();
   }
 
   go(path: string): void {
     this.router.navigate([path]);
+    this.close.emit();
+  }
+
+  onLinkClick(): void {
+    this.close.emit();
   }
 }
