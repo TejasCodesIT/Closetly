@@ -1,11 +1,28 @@
 
 <nav class="nav">
   <div class="nav-inner">
+    <div class="mobile-nav-drawer" [class.open]="isMobileNavOpen">
+  <div class="mobile-nav-panel">
+
+    <button class="mobile-nav-close" (click)="isMobileNavOpen = false">×</button>
+
+    <div class="mobile-nav-links">
+      <a routerLink="/user-dashboard">Dashboard</a>
+      <a routerLink="/products" [queryParams]="{ type: 'rent' }">On Rent</a>
+      <a routerLink="/products" [queryParams]="{ type: 'buy' }">For Buy</a>
+      <a routerLink="/list-new-item">Sell/Rent</a>
+      <a routerLink="/community">Community</a>
+
+      <a *ngIf="isAdmin" routerLink="/admin">Admin Panel</a>
+    </div>
+
+  </div>
+</div>
     <div class="nav-left">
       <button
         type="button"
         class="nav-hamburger"
-        (click)="toggleMobileNav()"
+        (click)="isMobileNavOpen = !isMobileNavOpen"
         aria-label="Open navigation"
         [attr.aria-expanded]="isMobileNavOpen"
       >

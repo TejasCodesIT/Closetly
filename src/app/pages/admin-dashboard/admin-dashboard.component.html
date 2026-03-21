@@ -31,11 +31,32 @@
       Summary
     </button>
     <button
+      (click)="selectTab('users')"
+      [class.active]="activeTab === 'users'"
+      class="nav-tab">
+      <span class="tab-icon">👥</span>
+      Users
+    </button>
+    <button
       (click)="selectTab('products')"
       [class.active]="activeTab === 'products'"
       class="nav-tab">
       <span class="tab-icon">⚠️</span>
       Products
+    </button>
+    <button
+      (click)="selectTab('bookings')"
+      [class.active]="activeTab === 'bookings'"
+      class="nav-tab">
+      <span class="tab-icon">📅</span>
+      Bookings
+    </button>
+    <button
+      (click)="selectTab('requests')"
+      [class.active]="activeTab === 'requests'"
+      class="nav-tab">
+      <span class="tab-icon">📋</span>
+      Requests
     </button>
     <button
       (click)="selectTab('reviews')"
@@ -155,8 +176,128 @@
       </div>
     </section>
 
-    <!-- 2. Reported Products Tab -->
+    <!-- 1.5. Users Tab -->
+    <section *ngIf="activeTab === 'users'" class="tab-panel users-panel">
+      <h2>All Users</h2>
+
+      <!-- Users Table -->
+      <div class="table-wrapper" *ngIf="(users$ | async) as users">
+        <div *ngIf="users.length > 0; else noUsers">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Roles</th>
+                <th>Status</th>
+                <th>Created</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let user of users" class="table-row">
+                <td>{{ user.id }}</td>
+                <td>{{ user.fullName }}</td>
+                <td>{{ user.email }}</td>
+                <td>
+                  <span *ngFor="let role of user.roles" class="badge badge-primary">
+                    {{ role }}
+                  </span>
+                </td>
+                <td>
+                  <span [class]="'badge ' + (user.enabled ? 'badge-success' : 'badge-error')">
+                    {{ user.enabled ? 'Active' : 'Disabled' }}
+                  </span>
+                </td>
+                <td>{{ formatDate(user.createdAt) }}</td>
+                <td>
+                  <button
+                    (click)="deleteUser(user.id)"
+                    class="btn btn-danger btn-sm"
+                    title="Delete User">
+                    🗑️ Delete
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <ng-template #noUsers>
+          <div class="empty-state">
+            <p>👥 No users found</p>
+          </div>
+        </ng-template>
+      </div>
+    </section>
+
+    <!-- 2. Products Tab -->
     <section *ngIf="activeTab === 'products'" class="tab-panel products-panel">
+      <h2>All Products</h2>
+
+      <!-- Products Table -->
+      <div class="table-wrapper" *ngIf="(allProducts$ | async) as products">
+        <div *ngIf="products.length > 0; else noProducts">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Title</th>
+                <th>Seller</th>
+                <th>Price</th>
+                <th>Status</th>
+                <th>Approved</th>
+                <th>Created</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let product of products" class="table-row">
+                <td class="cell-title">{{ product.title }}</td>
+                <td>{{ product.sellerName }}</td>
+                <td>${{ product.price | number:'1.2-2' }}</td>
+                <td>
+                  <span [class]="'badge status ' + getStatusColor(product.status)">
+                    {{ product.status | titlecase }}
+                  </span>
+                </td>
+                <td>
+                  <span [class]="'badge ' + (product.approved ? 'badge-success' : 'badge-warning')">
+                    {{ product.approved ? 'Approved' : 'Pending' }}
+                  </span>
+                </td>
+                <td>{{ formatDate(product.createdAt) }}</td>
+                <td>
+                  <div class="action-buttons">
+                    <button
+                      *ngIf="!product.approved"
+                      (click)="approveProduct(product.id)"
+                      class="btn btn-success btn-sm"
+                      title="Approve Product">
+                      ✓ Approve
+                    </button>
+                    <button
+                      *ngIf="!product.approved"
+                      (click)="rejectProduct(product.id)"
+                      class="btn btn-danger btn-sm"
+                      title="Reject Product">
+                      ✗ Reject
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <ng-template #noProducts>
+          <div class="empty-state">
+            <p>📭 No products found</p>
+          </div>
+        </ng-template>
+      </div>
+    </section>
+
+    <!-- 2.5. Reported Products Tab -->
+    <section *ngIf="activeTab === 'reported-products'" class="tab-panel products-panel">
       <h2>Reported Products</h2>
 
       <!-- Filters -->
@@ -187,7 +328,7 @@
 
       <!-- Products Table -->
       <div class="table-wrapper" *ngIf="(reportedProducts$ | async) as products">
-        <div *ngIf="products.length > 0; else noProducts">
+        <div *ngIf="products.length > 0; else noReportedProducts">
           <table class="data-table">
             <thead>
               <tr>
@@ -241,14 +382,98 @@
             </tbody>
           </table>
         </div>
-        <ng-template #noProducts>
+        <ng-template #noReportedProducts>
           <div class="empty-state">
             <p>📭 No reported products found</p>
           </div>
         </ng-template>
       </div>
     </section>
+    <!-- 3.5. Bookings Tab -->
+    <section *ngIf="activeTab === 'bookings'" class="tab-panel bookings-panel">
+      <h2>All Bookings</h2>
 
+      <!-- Bookings Table -->
+      <div class="table-wrapper" *ngIf="(allBookings$ | async) as bookings">
+        <div *ngIf="bookings.length > 0; else noBookings">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Buyer</th>
+                <th>Seller</th>
+                <th>Dates</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Created</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let booking of bookings" class="table-row">
+                <td class="cell-title">{{ booking.productTitle }}</td>
+                <td>{{ booking.buyerName }}</td>
+                <td>{{ booking.sellerName }}</td>
+                <td>{{ formatDate(booking.startDate) }} - {{ formatDate(booking.endDate) }}</td>
+                <td>${{ booking.totalPrice | number:'1.2-2' }}</td>
+                <td>
+                  <span [class]="'badge status ' + getStatusColor(booking.status)">
+                    {{ booking.status | titlecase }}
+                  </span>
+                </td>
+                <td>{{ formatDate(booking.createdAt) }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <ng-template #noBookings>
+          <div class="empty-state">
+            <p>📅 No bookings found</p>
+          </div>
+        </ng-template>
+      </div>
+    </section>
+
+    <!-- 3.6. Requests Tab -->
+    <section *ngIf="activeTab === 'requests'" class="tab-panel requests-panel">
+      <h2>All Requests</h2>
+
+      <!-- Requests Table -->
+      <div class="table-wrapper" *ngIf="(allRequests$ | async) as requests">
+        <div *ngIf="requests.length > 0; else noRequests">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Type</th>
+                <th>Description</th>
+                <th>User</th>
+                <th>Status</th>
+                <th>Created</th>
+                <th>Resolved</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let request of requests" class="table-row">
+                <td>{{ request.type | titlecase }}</td>
+                <td class="cell-title">{{ request.description }}</td>
+                <td>{{ request.userName }}</td>
+                <td>
+                  <span [class]="'badge status ' + getStatusColor(request.status)">
+                    {{ request.status | titlecase }}
+                  </span>
+                </td>
+                <td>{{ formatDate(request.createdAt) }}</td>
+                <td>{{ request.resolvedAt ? formatDate(request.resolvedAt) : '-' }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <ng-template #noRequests>
+          <div class="empty-state">
+            <p>📋 No requests found</p>
+          </div>
+        </ng-template>
+      </div>
+    </section>
     <!-- 3. Review Moderation Tab -->
     <section *ngIf="activeTab === 'reviews'" class="tab-panel reviews-panel">
       <h2>Review Moderation</h2>

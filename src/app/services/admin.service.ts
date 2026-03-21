@@ -16,7 +16,11 @@ import {
   ExportReportRequest,
   ExportReportResponse,
   PaginationParams,
-  PaginatedResponse
+  PaginatedResponse,
+  UserDTO,
+  ProductDTO,
+  BookingDTO,
+  RequestDTO
 } from '../models/admin.model';
 
 @Injectable({
@@ -30,6 +34,10 @@ export class AdminService {
   private reportedProductsSubject = new BehaviorSubject<ReportedProduct[]>([]);
   private reviewModerationSubject = new BehaviorSubject<ReviewModeration[]>([]);
   private systemLogsSubject = new BehaviorSubject<SystemLog[]>([]);
+  public usersSubject = new BehaviorSubject<UserDTO[]>([]);
+  public allProductsSubject = new BehaviorSubject<ProductDTO[]>([]);
+  public allBookingsSubject = new BehaviorSubject<BookingDTO[]>([]);
+  public allRequestsSubject = new BehaviorSubject<RequestDTO[]>([]);
   private loadingSubject = new BehaviorSubject<boolean>(false);
   private errorSubject = new BehaviorSubject<string | null>(null);
 
@@ -38,6 +46,10 @@ export class AdminService {
   public reportedProducts$ = this.reportedProductsSubject.asObservable();
   public reviewModerations$ = this.reviewModerationSubject.asObservable();
   public systemLogs$ = this.systemLogsSubject.asObservable();
+  public users$ = this.usersSubject.asObservable();
+  public allProducts$ = this.allProductsSubject.asObservable();
+  public allBookings$ = this.allBookingsSubject.asObservable();
+  public allRequests$ = this.allRequestsSubject.asObservable();
   public loading$ = this.loadingSubject.asObservable();
   public error$ = this.errorSubject.asObservable();
 
@@ -256,6 +268,110 @@ export class AdminService {
     this.errorSubject.next(errorMessage);
     this.loadingSubject.next(false);
     console.error('Admin Service Error:', error);
+  }
+
+  /**
+   * Get all users
+   */
+  getAllUsers(params: Partial<PaginationParams> = {}): Observable<PaginatedResponse<UserDTO>> {
+    let httpParams = new HttpParams();
+
+    if (params.page) httpParams = httpParams.set('page', params.page.toString());
+    if (params.limit) httpParams = httpParams.set('limit', params.limit.toString());
+
+    return this.http.get<PaginatedResponse<UserDTO>>(`${this.apiUrl}/users`, { params: httpParams }).pipe(
+      catchError(error => {
+        this.handleError(error);
+        return throwError(() => error);
+      })
+    );
+  }
+
+  /**
+   * Delete a user
+   */
+  deleteUser(userId: number): Observable<{ success: boolean }> {
+    return this.http.delete<{ success: boolean }>(`${this.apiUrl}/users/${userId}`).pipe(
+      catchError(error => {
+        this.handleError(error);
+        return throwError(() => error);
+      })
+    );
+  }
+
+  /**
+   * Get all products
+   */
+  getAllProducts(params: Partial<PaginationParams> = {}): Observable<PaginatedResponse<ProductDTO>> {
+    let httpParams = new HttpParams();
+
+    if (params.page) httpParams = httpParams.set('page', params.page.toString());
+    if (params.limit) httpParams = httpParams.set('limit', params.limit.toString());
+
+    return this.http.get<PaginatedResponse<ProductDTO>>(`${this.apiUrl}/products`, { params: httpParams }).pipe(
+      catchError(error => {
+        this.handleError(error);
+        return throwError(() => error);
+      })
+    );
+  }
+
+  /**
+   * Approve a product
+   */
+  approveProduct(productId: number): Observable<{ success: boolean }> {
+    return this.http.put<{ success: boolean }>(`${this.apiUrl}/products/${productId}/approve`, {}).pipe(
+      catchError(error => {
+        this.handleError(error);
+        return throwError(() => error);
+      })
+    );
+  }
+
+  /**
+   * Reject a product
+   */
+  rejectProduct(productId: number): Observable<{ success: boolean }> {
+    return this.http.put<{ success: boolean }>(`${this.apiUrl}/products/${productId}/reject`, {}).pipe(
+      catchError(error => {
+        this.handleError(error);
+        return throwError(() => error);
+      })
+    );
+  }
+
+  /**
+   * Get all bookings
+   */
+  getAllBookings(params: Partial<PaginationParams> = {}): Observable<PaginatedResponse<BookingDTO>> {
+    let httpParams = new HttpParams();
+
+    if (params.page) httpParams = httpParams.set('page', params.page.toString());
+    if (params.limit) httpParams = httpParams.set('limit', params.limit.toString());
+
+    return this.http.get<PaginatedResponse<BookingDTO>>(`${this.apiUrl}/bookings`, { params: httpParams }).pipe(
+      catchError(error => {
+        this.handleError(error);
+        return throwError(() => error);
+      })
+    );
+  }
+
+  /**
+   * Get all requests
+   */
+  getAllRequests(params: Partial<PaginationParams> = {}): Observable<PaginatedResponse<RequestDTO>> {
+    let httpParams = new HttpParams();
+
+    if (params.page) httpParams = httpParams.set('page', params.page.toString());
+    if (params.limit) httpParams = httpParams.set('limit', params.limit.toString());
+
+    return this.http.get<PaginatedResponse<RequestDTO>>(`${this.apiUrl}/requests`, { params: httpParams }).pipe(
+      catchError(error => {
+        this.handleError(error);
+        return throwError(() => error);
+      })
+    );
   }
 
   /**

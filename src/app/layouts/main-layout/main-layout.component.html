@@ -1,7 +1,7 @@
 <div class="main-layout">
   <app-header></app-header>
   <div class="layout-body">
-    <aside class="sidebar-wrapper" [class.open]="layout.sidebarOpen" (click)="layout.sidebarOpen && layout.closeSidebar()">
+    <aside class="sidebar-wrapper" [class.open]="layout.sidebarOpen" [class.collapsed]="sidebarCollapsed" (click)="layout.sidebarOpen && layout.closeSidebar()">
       <div class="sidebar-inner" (click)="$event.stopPropagation()">
         <app-sidebar [pendingBookingRequests]="pendingRequestsCount" (close)="layout.closeSidebar()"></app-sidebar>
       </div>

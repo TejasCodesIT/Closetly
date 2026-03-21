@@ -28,10 +28,10 @@
           <div class="chat-item-top">
             <h4>{{ chats.length > 0 ? chat.name : 'Conversation' }}</h4>
             <span class="time">
-  {{ chat.time ? (chat.time | date:'shortTime') : '' }}
-</span>
+              {{ chat?.time ? (chat.time | date:'shortTime') : '' }}
+            </span>
           </div>
-          <p class="preview">{{ chat.lastMessage }}</p>
+          <p class="preview">{{ chat?.lastMessage || 'No messages yet' }}</p>
           <span class="online-dot" *ngIf="chat.online" aria-label="Online"></span>
         </button>
       </aside>

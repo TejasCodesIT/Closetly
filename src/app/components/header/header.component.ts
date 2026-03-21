@@ -24,10 +24,11 @@ export class HeaderComponent implements OnDestroy {
   isAdmin = false;
   showMenu = false;
   currentRoute = '';
+  isMobileNavOpen = false;   // for TOP NAV
+isSidebarOpen = true;      // for SIDEBAR
 
   // Responsive UI state
   isSearchOpen = false;
-  isMobileNavOpen = false;
   searchControl = new FormControl<string>('', { nonNullable: true });
   showSearchDropdown = false;
   recentSearches: string[] = [];
@@ -87,7 +88,10 @@ export class HeaderComponent implements OnDestroy {
     this.authService.currentUser$.subscribe(user => {
       this.currentUser = user;
       this.isAuthenticated = !!user;
-      this.isAdmin = user ? user.roles?.includes('ADMIN') || false : false;
+      // Check for both 'ADMIN' and 'ROLE_ADMIN' formats
+      this.isAdmin = user?.roles?.some(role =>
+        role === 'ADMIN' || role === 'ROLE_ADMIN'
+      ) || false;
     });
 
     this.subs.add(
@@ -114,6 +118,10 @@ export class HeaderComponent implements OnDestroy {
   toggleMenu(): void {
     this.showMenu = !this.showMenu;
   }
+
+  // toggleMobileNav(): void {
+  //   this.layout.toggleSidebar();
+  // }
 
   toggleSearch(): void {
     this.isSearchOpen = !this.isSearchOpen;
@@ -178,8 +186,14 @@ export class HeaderComponent implements OnDestroy {
   }
 
   toggleMobileNav(): void {
-    this.layout.toggleSidebar();
-    this.isMobileNavOpen = this.layout.sidebarOpen;
+    // On mobile, toggle sidebar open/close
+    if (window.innerWidth < 1025) {
+      this.layout.toggleSidebar();
+      this.isMobileNavOpen = this.layout.sidebarOpen;
+    } else {
+      // On desktop, toggle collapsed state
+      this.layout.toggleSidebarCollapse();
+    }
 
     if (this.isMobileNavOpen) {
       this.isSearchOpen = false;

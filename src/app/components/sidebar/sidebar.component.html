@@ -51,6 +51,12 @@
     <span>Settings</span>
   </a>
 
+  <!-- ADMIN PANEL LINK -->
+  <a *ngIf="isAdmin" class="nav-link admin-link" routerLink="/admin" routerLinkActive="active" (click)="onLinkClick()">
+    <img src="https://static.codia.ai/s/image_d589ef01-7963-4735-800d-eab5749b2048.png" alt="Admin icon" width="26" height="26" />
+    <span>Admin Panel</span>
+  </a>
+
   <a *ngIf="!authService.isAuthenticated()" class="nav-link" routerLink="/products" (click)="onLinkClick()">
     <span>Explore</span>
   </a>

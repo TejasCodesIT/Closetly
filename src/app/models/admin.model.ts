@@ -97,6 +97,14 @@ export interface ExportReportResponse {
   generatedAt: string;
 }
 
+export interface PaginatedResponse<T> {
+  data: T[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+
 // Pagination
 export interface PaginationParams {
   page: number;
@@ -105,10 +113,61 @@ export interface PaginationParams {
   sortOrder?: 'asc' | 'desc';
 }
 
-export interface PaginatedResponse<T> {
-  data: T[];
-  total: number;
-  page: number;
-  limit: number;
-  totalPages: number;
+// User Management
+export interface UserDTO {
+  id: number;
+  email: string;
+  fullName: string;
+  roles: string[];
+  enabled: boolean;
+  createdAt: string;
+  lastLogin?: string;
+  bookingCount: number;
+  productCount: number;
+}
+
+// Product Management
+export interface ProductDTO {
+  id: number;
+  title: string;
+  description: string;
+  price: number;
+  category: string;
+  condition: string;
+  sellerId: number;
+  sellerName: string;
+  status: string;
+  approved: boolean;
+  createdAt: string;
+  viewCount: number;
+  bookingCount: number;
+  images: string[];
+}
+
+// Booking Management
+export interface BookingDTO {
+  id: number;
+  productId: number;
+  productTitle: string;
+  buyerId: number;
+  buyerName: string;
+  sellerId: number;
+  sellerName: string;
+  startDate: string;
+  endDate: string;
+  totalPrice: number;
+  status: string;
+  createdAt: string;
+}
+
+// Request Management
+export interface RequestDTO {
+  id: number;
+  type: string;
+  description: string;
+  userId: number;
+  userName: string;
+  status: string;
+  createdAt: string;
+  resolvedAt?: string;
 }

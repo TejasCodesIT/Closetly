@@ -9,7 +9,11 @@ import {
   ReportedProduct,
   ReviewModeration,
   SystemLog,
-  ExportReportRequest
+  ExportReportRequest,
+  UserDTO,
+  ProductDTO,
+  BookingDTO,
+  RequestDTO
 } from '../../models/admin.model';
 
 @Component({
@@ -25,11 +29,15 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
   reportedProducts$!: Observable<ReportedProduct[]>;
   reviewModerations$!: Observable<ReviewModeration[]>;
   systemLogs$!: Observable<SystemLog[]>;
+  users$!: Observable<UserDTO[]>;
+  allProducts$!: Observable<ProductDTO[]>;
+  allBookings$!: Observable<BookingDTO[]>;
+  allRequests$!: Observable<RequestDTO[]>;
   loading$!: Observable<boolean>;
   error$!: Observable<string | null>;
 
   // Local state
-  activeTab: 'summary' | 'products' | 'reviews' | 'logs' = 'summary';
+  activeTab: 'summary' | 'users' | 'products' | 'reported-products' | 'bookings' | 'requests' | 'reviews' | 'logs' = 'summary';
   selectedExportType: 'pdf' | 'csv' | 'xlsx' = 'pdf';
   exportSections = {
     summary: true,
@@ -58,6 +66,10 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
     this.reportedProducts$ = this.adminService.reportedProducts$;
     this.reviewModerations$ = this.adminService.reviewModerations$;
     this.systemLogs$ = this.adminService.systemLogs$;
+    this.users$ = this.adminService.users$;
+    this.allProducts$ = this.adminService.allProducts$;
+    this.allBookings$ = this.adminService.allBookings$;
+    this.allRequests$ = this.adminService.allRequests$;
     this.loading$ = this.adminService.loading$;
     this.error$ = this.adminService.error$;
   }
@@ -82,14 +94,26 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
   /**
    * Switch between tabs
    */
-  selectTab(tab: 'summary' | 'products' | 'reviews' | 'logs'): void {
+  selectTab(tab: 'summary' | 'users' | 'products' | 'reported-products' | 'bookings' | 'requests' | 'reviews' | 'logs'): void {
     this.activeTab = tab;
     this.currentPage = 1;
 
     // Load specific data based on tab
     switch (tab) {
+      case 'users':
+        this.loadUsers();
+        break;
       case 'products':
+        this.loadAllProducts();
+        break;
+      case 'reported-products':
         this.loadReportedProducts();
+        break;
+      case 'bookings':
+        this.loadAllBookings();
+        break;
+      case 'requests':
+        this.loadAllRequests();
         break;
       case 'reviews':
         this.loadReviewModerations();
@@ -125,6 +149,58 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
     )
     .pipe(takeUntil(this.destroy$))
     .subscribe();
+  }
+
+  /**
+   * Load users
+   */
+  loadUsers(): void {
+    this.adminService.getAllUsers({ page: this.currentPage, limit: this.pageSize })
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (response) => {
+          this.adminService.usersSubject.next(response.data);
+        }
+      });
+  }
+
+  /**
+   * Load all products
+   */
+  loadAllProducts(): void {
+    this.adminService.getAllProducts({ page: this.currentPage, limit: this.pageSize })
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (response) => {
+          this.adminService.allProductsSubject.next(response.data);
+        }
+      });
+  }
+
+  /**
+   * Load all bookings
+   */
+  loadAllBookings(): void {
+    this.adminService.getAllBookings({ page: this.currentPage, limit: this.pageSize })
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (response) => {
+          this.adminService.allBookingsSubject.next(response.data);
+        }
+      });
+  }
+
+  /**
+   * Load all requests
+   */
+  loadAllRequests(): void {
+    this.adminService.getAllRequests({ page: this.currentPage, limit: this.pageSize })
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (response) => {
+          this.adminService.allRequestsSubject.next(response.data);
+        }
+      });
   }
 
   /**
@@ -164,6 +240,47 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
       .subscribe({
         next: () => {
           this.loadReviewModerations();
+        }
+      });
+  }
+
+  /**
+   * Delete a user
+   */
+  deleteUser(userId: number): void {
+    if (confirm('Are you sure you want to delete this user?')) {
+      this.adminService.deleteUser(userId)
+        .pipe(takeUntil(this.destroy$))
+        .subscribe({
+          next: () => {
+            this.loadUsers();
+          }
+        });
+    }
+  }
+
+  /**
+   * Approve a product
+   */
+  approveProduct(productId: number): void {
+    this.adminService.approveProduct(productId)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: () => {
+          this.loadAllProducts();
+        }
+      });
+  }
+
+  /**
+   * Reject a product
+   */
+  rejectProduct(productId: number): void {
+    this.adminService.rejectProduct(productId)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: () => {
+          this.loadAllProducts();
         }
       });
   }

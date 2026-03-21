@@ -17,6 +17,7 @@ import { AuthService } from '../../services/auth.service';
 })
 export class MainLayoutComponent implements OnInit, AfterViewInit, OnDestroy {
   pendingRequestsCount = 0;
+  sidebarCollapsed = false;
   @ViewChild('appFooter', { read: ElementRef }) footerRef?: ElementRef<HTMLElement>;
   private resizeObserver?: ResizeObserver;
 
@@ -35,6 +36,11 @@ export class MainLayoutComponent implements OnInit, AfterViewInit, OnDestroy {
         error: () => {}
       });
     }
+
+    // Subscribe to collapsed state
+    this.layout.sidebarCollapsed$.subscribe(collapsed => {
+      this.sidebarCollapsed = collapsed;
+    });
   }
 
   private updateFooterHeight = (): void => {

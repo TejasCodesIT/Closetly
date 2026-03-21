@@ -1,5 +1,6 @@
 /* ===== SIDEBAR ===== */
 .sidebar {
+  // margin-top: 40px;
   width: 260px;
   min-width: 260px;
   min-height: 100vh;
@@ -9,6 +10,9 @@
   background: #1B1021;
   position: relative;
   z-index: 2;
+  width: 250px;          /* FIXED WIDTH */
+  // background: #1a0f2e;
+  flex-shrink: 0;  
 }
 
 /* node 111 - logo block */
@@ -62,6 +66,8 @@
   font-weight: 700;
   transition: background 0.25s ease, color 0.25s ease, transform 0.25s ease;
   position: relative;
+  white-space: nowrap;
+  overflow: hidden;
 }
 
 .nav-link img {
@@ -69,6 +75,21 @@
   height: 24px;
   object-fit: contain;
   flex-shrink: 0;
+}
+
+.nav-link span {
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+/* Collapsed state */
+.sidebar.collapsed .nav-link span {
+  opacity: 0;
+  transform: translateX(-10px);
+}
+
+.sidebar.collapsed .nav-link {
+  justify-content: center;
+  padding: 14px;
 }
 
 .nav-link:hover {
@@ -127,6 +148,31 @@
   width: 13px;
   height: 14px;
   object-fit: contain;
+}
+
+.logout-label {
+  color: #efeef1;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* Admin link styling */
+.nav-link.admin-link {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  margin-top: 12px;
+  padding-top: 14px;
+  color: #d4a5ff;
+}
+
+.nav-link.admin-link:hover {
+  background: rgba(213, 88, 238, 0.1);
+  color: #f0d9ff;
+}
+
+.nav-link.admin-link.active {
+  background: rgba(213, 88, 238, 0.15);
+  color: #f0d9ff;
+  box-shadow: inset 3px 0 0 #d558ee, 0 10px 30px rgba(0, 0, 0, 0.2);
 }
 
 .logout-label {

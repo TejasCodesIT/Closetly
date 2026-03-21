@@ -12,6 +12,7 @@
 }
 
 .sidebar-wrapper {
+  // Mobile: fixed overlay
   position: fixed;
   top: 56px;
   left: 0;
@@ -29,18 +30,30 @@
     box-shadow: 4px 0 24px rgba(0, 0, 0, 0.3);
   }
 
+  // Desktop: part of flex layout
   @media (min-width: 1025px) {
-    position: relative !important;
-    top: auto !important;
-    bottom: auto !important;
-    left: auto !important;
-    transform: none !important;
+    position: relative;
+    top: auto;
+    bottom: auto;
+    left: auto;
+    transform: none;
     flex-shrink: 0;
-    pointer-events: auto !important;
+    pointer-events: auto;
     width: 260px;
+    height: auto;
+    transition: width 0.3s ease;
+    z-index: auto;
+
+    &.collapsed {
+      width: 70px;
+
+      .sidebar-inner {
+        width: 70px;
+      }
+    }
 
     &::before {
-      display: none !important;
+      display: none;
     }
 
     .sidebar-inner {
@@ -83,5 +96,20 @@
 
   @media (min-width: 1025px) {
     margin-left: 0;
+    transition: margin-left 0.3s ease;
+  }
+}
+
+// Collapsed sidebar state
+.main-layout .layout-body .sidebar-wrapper.collapsed ~ .main-content {
+  @media (min-width: 1025px) {
+    margin-left: 70px;
+  }
+}
+
+// Expanded sidebar state
+.main-layout .layout-body .sidebar-wrapper:not(.collapsed) ~ .main-content {
+  @media (min-width: 1025px) {
+    // margin-left: 260px;
   }
 }
