@@ -14,6 +14,21 @@
   // background: #1a0f2e;
   flex-shrink: 0;  
 }
+.layout-body {
+  display: flex;
+}
+
+.sidebar-wrapper {
+  width: 260px;
+  flex-shrink: 0;
+}
+
+/* Make sidebar BELOW header */
+.sidebar-inner {
+  position: sticky;
+  top: 56px; /* header height */
+  height: calc(100vh - 56px);
+}
 
 /* node 111 - logo block */
 .sidebar-logo {
@@ -180,4 +195,21 @@
   font-weight: 700;
   color: #8111B9;
   line-height: 24px;
+}
+@media (max-width: 768px) {
+
+  .sidebar-wrapper {
+    position: fixed;
+    top: 56px;
+    left: 0;
+    height: calc(100vh - 56px);
+    transform: translateX(-100%);
+    transition: 0.3s;
+    z-index: 999;
+  }
+
+  .sidebar-wrapper.open {
+    transform: translateX(0);
+  }
+
 }

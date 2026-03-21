@@ -1,30 +1,12 @@
-
 <nav class="nav">
   <div class="nav-inner">
-    <div class="mobile-nav-drawer" [class.open]="isMobileNavOpen">
-  <div class="mobile-nav-panel">
 
-    <button class="mobile-nav-close" (click)="isMobileNavOpen = false">×</button>
-
-    <div class="mobile-nav-links">
-      <a routerLink="/user-dashboard">Dashboard</a>
-      <a routerLink="/products" [queryParams]="{ type: 'rent' }">On Rent</a>
-      <a routerLink="/products" [queryParams]="{ type: 'buy' }">For Buy</a>
-      <a routerLink="/list-new-item">Sell/Rent</a>
-      <a routerLink="/community">Community</a>
-
-      <a *ngIf="isAdmin" routerLink="/admin">Admin Panel</a>
-    </div>
-
-  </div>
-</div>
+    <!-- LEFT -->
     <div class="nav-left">
       <button
         type="button"
         class="nav-hamburger"
-        (click)="isMobileNavOpen = !isMobileNavOpen"
-        aria-label="Open navigation"
-        [attr.aria-expanded]="isMobileNavOpen"
+        (click)="toggleSidebar()"
       >
         <span class="hamburger-line"></span>
         <span class="hamburger-line"></span>
@@ -32,125 +14,87 @@
       </button>
 
       <a routerLink="/home" class="nav-logo">
-        <img src="https://static.codia.ai/s/image_20fd8944-c1ee-4ac4-a4ca-5560cb6ccc37.png" alt="Closetly logo icon" />
+        <img src="https://static.codia.ai/s/image_20fd8944-c1ee-4ac4-a4ca-5560cb6ccc37.png" />
         <span class="nav-logo-text">Closetly</span>
       </a>
     </div>
 
+    <!-- NAV LINKS (DESKTOP ONLY) -->
     <div class="nav-links">
       <a routerLink="/user-dashboard" *ngIf="isAuthenticated">Dashboard</a>
-
       <a routerLink="/products" [queryParams]="{ type: 'rent' }">On Rent</a>
-    
       <a routerLink="/products" [queryParams]="{ type: 'buy' }">For Buy</a>
-    
-      <!-- FIXED -->
-      <a
-        *ngIf="isAuthenticated"
-        routerLink="/list-new-item">
-        Sell/Rent
-      </a>
-    
+      <a *ngIf="isAuthenticated" routerLink="/list-new-item">Sell/Rent</a>
       <a routerLink="/community">Community</a>
-    
-      <!-- ADMIN BUTTON -->
-      <a
-        *ngIf="isAdmin"
-
-        routerLink="/admin">
-        Admin Panel
-      </a>
-    
+      <!-- <a *ngIf="isAdmin" routerLink="/admin">Admin Panel</a> -->
     </div>
+    <!-- SEARCH -->
+<div class="nav-search" [class.open]="isSearchOpen">
+  
+  <button
+    type="button"
+    class="nav-search-toggle"
+    (click)="toggleSearch()"
+  >
+    🔍
+  </button>
 
-    <div class="nav-search" [class.open]="isSearchOpen">
-      <button type="button" class="nav-search-toggle" (click)="toggleSearch()" aria-label="Search">
-        <img src="https://static.codia.ai/s/image_22f4ba94-96a5-4915-9751-ad59ca7fde59.png" alt="search icon" />
-      </button>
+  <div class="nav-search-input" [class.visible]="isSearchOpen">
+    <input
+      type="text"
+      placeholder="Search products..."
+      [formControl]="searchControl"
+      (keydown.enter)="submitSearch()"
+      (focus)="onSearchFocus()"
+      (blur)="onSearchBlur()"
+    />
 
-      <div class="nav-search-input" [class.visible]="isSearchOpen">
-        <input
-          type="text"
-          placeholder="Search brands, styles, or creators..."
-          [formControl]="searchControl"
-          (keydown.enter)="submitSearch()"
-          (focus)="onSearchFocus()"
-          (blur)="onSearchBlur()"
-        />
-        <button
-          type="button"
-          class="nav-search-clear"
-          (click)="clearSearch()"
-          aria-label="Clear search"
-          *ngIf="searchControl.value"
-        >
-          &times;
-        </button>
-      </div>
+    <button
+      type="button"
+      class="nav-search-clear"
+      (click)="clearSearch()"
+      *ngIf="searchControl.value"
+    >
+      ×
+    </button>
+  </div>
 
-      <!-- Recent searches dropdown -->
-      <div class="search-dropdown" *ngIf="isSearchOpen && showSearchDropdown">
-        <div class="dropdown-title">Recent Searches</div>
-        <button
-          class="dropdown-item"
-          type="button"
-          *ngFor="let q of recentSearches"
-          (mousedown)="selectRecent(q)"
-        >
-          <span class="q">{{ q }}</span>
-        </button>
-        <div class="dropdown-empty" *ngIf="recentSearches.length === 0">
-          No recent searches
-        </div>
-      </div>
+  <!-- DROPDOWN -->
+  <div class="search-dropdown" *ngIf="isSearchOpen && showSearchDropdown">
+    <div class="dropdown-title">Recent Searches</div>
+
+    <button
+      class="dropdown-item"
+      *ngFor="let q of recentSearches"
+      (mousedown)="selectRecent(q)"
+    >
+      {{ q }}
+    </button>
+
+    <div class="dropdown-empty" *ngIf="recentSearches.length === 0">
+      No recent searches
     </div>
+  </div>
 
+</div>
+
+    <!-- RIGHT ICONS -->
     <div class="nav-icons">
-      <img
-        class="nav-icon-heart"
-        src="https://static.codia.ai/s/image_e72b14c4-b938-46ca-85be-1ec9d11210fb.png"
-        alt="wishlist"
-        (click)="handleWishlist()"
-      />
-      <img
-        class="nav-icon-bag"
-        src="https://static.codia.ai/s/image_a32e452e-5bf1-4d13-9433-7cec49e3811a.png"
-        alt="bag"
-        (click)="handleBag()"
-      />
+      <img class="nav-icon-heart" src="https://static.codia.ai/s/image_e72b14c4-b938-46ca-85be-1ec9d11210fb.png" (click)="handleWishlist()" />
+      <img class="nav-icon-bag" src="https://static.codia.ai/s/image_a32e452e-5bf1-4d13-9433-7cec49e3811a.png" (click)="handleBag()" />
+
       <div class="user-menu" *ngIf="isAuthenticated">
-        <img
-          class="nav-icon-user"
-          src="https://static.codia.ai/s/image_488a2251-0411-48dc-be39-48f8df575557.png"
-          alt="profile"
-          (click)="toggleMenu()"
-        />
+        <img class="nav-icon-user" src="https://static.codia.ai/s/image_488a2251-0411-48dc-be39-48f8df575557.png" (click)="toggleMenu()" />
         <div *ngIf="showMenu" class="dropdown-menu">
           <button (click)="logout()" class="menu-item logout-btn">Logout</button>
         </div>
       </div>
+
       <div *ngIf="!isAuthenticated" class="auth-links">
-
-  <a
-    routerLink="/login"
-    routerLinkActive="active"
-    [routerLinkActiveOptions]="{ exact: true }"
-    class="btn-login"
-  >
-    Login
-  </a>
-
-  <a
-    routerLink="/register"
-    routerLinkActive="active"
-    [routerLinkActiveOptions]="{ exact: true }"
-    class="btn-register"
-  >
-    Sign Up
-  </a>
-
-</div>
+        <a routerLink="/login" class="btn-login">Login</a>
+        <a routerLink="/register" class="btn-register">Sign Up</a>
+      </div>
     </div>
-  </div>
 
+  </div>
 </nav>

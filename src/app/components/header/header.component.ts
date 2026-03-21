@@ -89,16 +89,17 @@ isSidebarOpen = true;      // for SIDEBAR
       this.currentUser = user;
       this.isAuthenticated = !!user;
       // Check for both 'ADMIN' and 'ROLE_ADMIN' formats
+      console.log('USER DATA:', user);
       this.isAdmin = user?.roles?.some(role =>
-        role === 'ADMIN' || role === 'ROLE_ADMIN'
-      ) || false;
+  role.name?.toUpperCase().includes('ADMIN')
+) || false;
     });
 
-    this.subs.add(
-      this.layout.sidebarOpen$.subscribe(open => {
-        this.isMobileNavOpen = open;
-      })
-    );
+    // this.subs.add(
+    //   this.layout.sidebarOpen$.subscribe(open => {
+    //     this.isMobileNavOpen = open;
+    //   })
+    // );
 
     // Track current route for active link highlighting
    this.router.events.pipe(
@@ -119,9 +120,12 @@ isSidebarOpen = true;      // for SIDEBAR
     this.showMenu = !this.showMenu;
   }
 
-  // toggleMobileNav(): void {
-  //   this.layout.toggleSidebar();
-  // }
+  toggleMobileNav(): void {
+  this.isMobileNavOpen = !this.isMobileNavOpen;
+}
+toggleSidebar(): void {
+  this.layout.toggleSidebar();
+}
 
   toggleSearch(): void {
     this.isSearchOpen = !this.isSearchOpen;
@@ -185,20 +189,7 @@ isSidebarOpen = true;      // for SIDEBAR
     this.searchState.clearAll();
   }
 
-  toggleMobileNav(): void {
-    // On mobile, toggle sidebar open/close
-    if (window.innerWidth < 1025) {
-      this.layout.toggleSidebar();
-      this.isMobileNavOpen = this.layout.sidebarOpen;
-    } else {
-      // On desktop, toggle collapsed state
-      this.layout.toggleSidebarCollapse();
-    }
 
-    if (this.isMobileNavOpen) {
-      this.isSearchOpen = false;
-    }
-  }
 
   closeMobileNav(): void {
     this.layout.closeSidebar();

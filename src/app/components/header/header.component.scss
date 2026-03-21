@@ -383,6 +383,20 @@
 
 @media (max-width: 768px) {
 
+  .search-dropdown {
+    position: fixed;          /* 🔥 BREAK OUT of small parent */
+    top: 110px;               /* below search input */
+    left: 12px;
+    right: 12px;
+
+    width: auto;              /* full width */
+    max-height: 300px;        /* scrollable */
+    overflow-y: auto;
+
+    border-radius: 12px;
+    z-index: 9999;            /* stay above everything */
+  }
+
   .nav-links {
     display: none;
   }

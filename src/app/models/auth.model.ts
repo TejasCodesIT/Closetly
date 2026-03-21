@@ -1,10 +1,14 @@
+export interface Role {
+  id: number;
+  name: string;
+}
 export interface User {
   id: number;
   email: string;
   fullName: string;
   latitude?: number;
   longitude?: number;
-  roles: string[];
+  roles: Role[];
   enabled: boolean;
   deleted: boolean;
   createdAt?: string;

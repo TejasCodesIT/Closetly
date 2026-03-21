@@ -41,8 +41,8 @@ export class SidebarComponent implements OnInit, OnDestroy {
       this.currentUser = user;
       // Check for both 'ADMIN' and 'ROLE_ADMIN' formats
       this.isAdmin = user?.roles?.some(role =>
-        role === 'ADMIN' || role === 'ROLE_ADMIN'
-      ) || false;
+  role.name === 'ADMIN'
+) || false;
     });
   }
 

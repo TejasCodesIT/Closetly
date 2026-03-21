@@ -10,6 +10,32 @@
   display: flex;
   min-height: calc(100vh - 56px - var(--footer-height, 80px));
 }
+/* SIDEBAR WRAPPER */
+.sidebar-wrapper {
+  position: fixed;
+  top: 56px;
+  left: 0;
+  height: calc(100vh - 56px);
+  width: 260px;
+
+  transform: translateX(-100%);
+  transition: 0.3s ease;
+  z-index: 150;
+}
+
+/* OPEN STATE */
+.sidebar-wrapper.open {
+  transform: translateX(0);
+}
+
+/* DESKTOP */
+@media (min-width: 1025px) {
+  .sidebar-wrapper {
+    position: relative;
+    transform: none;
+    height: auto;
+  }
+}
 
 .sidebar-wrapper {
   // Mobile: fixed overlay

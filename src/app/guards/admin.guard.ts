@@ -22,7 +22,7 @@ export class AdminGuard implements CanActivate {
     return this.authService.getCurrentUser().pipe(
       map(user => {
         // Check for both 'ADMIN' and 'ROLE_ADMIN' formats
-        if (user?.roles?.some(role => role === 'ADMIN' || role === 'ROLE_ADMIN')) {
+        if (user?.roles?.some(role => role.name === 'ADMIN' || role.name === 'ROLE_ADMIN')) {
           return true;
         }
         return this.router.createUrlTree(['/']);
