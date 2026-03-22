@@ -1,5 +1,4 @@
 export const environment = {
   production: false,
-  apiUrl: 'https://provinces-carriers-tennessee-petite.trycloudflare.com',
-  wsUrl: 'https://provinces-carriers-tennessee-petite.trycloudflare.com/ws-chat'
-};
+  apiUrl: 'https://right-experiences-pressed-competition.trycloudflare.com',
+  wsUrl: 'https://right-experiences-pressed-competition.trycloudflare.com/ws-chat'};

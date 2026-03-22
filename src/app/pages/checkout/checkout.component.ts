@@ -6,7 +6,7 @@ import { forkJoin } from 'rxjs';
 import { CartService } from '../../services/cart.service';
 import { OrderService } from '../../services/order.service';
 import { ToastService } from '../../services/toast.service';
-import { Product } from '../../models/product.model';
+import { CartItem, CartItemType } from '../../models/cart.model';
 import { Order } from '../../models/order.model';
 import { getErrorMessage } from '../../utils/error.utils';
 
@@ -18,7 +18,7 @@ import { getErrorMessage } from '../../utils/error.utils';
   styleUrl: './checkout.component.scss'
 })
 export class CheckoutComponent implements OnInit {
-  items: Product[] = [];
+  items: CartItem[] = [];
   loading = false;
 
   constructor(
@@ -29,30 +29,94 @@ export class CheckoutComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.cartService.getCartItems().subscribe(items => {
-      this.items = items;
+    this.loadCartItems();
+  }
+
+  loadCartItems(): void {
+    this.cartService.getCartItems().subscribe({
+      next: (items) => {
+        this.items = items;
+      },
+      error: (error) => {
+        console.error('Error loading cart items:', error);
+        this.items = [];
+      }
     });
   }
 
-  remove(productId: number): void {
-    this.cartService.removeFromCart(productId).subscribe(() => {
-      this.cartService.getCartItems().subscribe(items => (this.items = items));
+  remove(cartItemId: string): void {
+    this.cartService.removeFromCart(cartItemId).subscribe({
+      next: () => {
+        this.loadCartItems(); // Refresh cart items
+      },
+      error: (error) => {
+        console.error('Error removing item:', error);
+        this.toast.error('Failed to remove item from cart');
+      }
     });
   }
 
-  getItemPrice(product: Product): number {
-    return product.buyPrice ?? product.salePrice ?? 0;
+  getItemPrice(item: CartItem): number {
+  if (!item.product) return 0;
+
+  const type = (item.type || '').toUpperCase();
+
+  if (type === 'BUY') {
+    return item.product.buyPrice ?? item.product.salePrice ?? 0;
+  }
+
+  if (type === 'RENT') {
+    if (!item.startDate || !item.endDate || !item.product.rentPricePerDay) {
+      return 0;
+    }
+
+    const start = new Date(item.startDate);
+    const end = new Date(item.endDate);
+    const days = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
+
+    return days > 0 ? item.product.rentPricePerDay * days : 0;
+  }
+
+  return 0;
+}
+
+  getRentalDays(item: CartItem): number {
+  const type = (item.type || '').toUpperCase();
+
+  if (type !== 'RENT' || !item.startDate || !item.endDate) {
+    return 0;
+  }
+
+  const start = new Date(item.startDate);
+  const end = new Date(item.endDate);
+
+  return Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
+}
+
+  getItemTypeLabel(item: CartItem): string {
+    const type = (item.type || '').toString().toUpperCase();
+    return type === CartItemType.RENT ? 'RENT' : 'BUY';
   }
 
   getTotal(): number {
-    return this.items.reduce((sum, p) => sum + this.getItemPrice(p), 0);
+    return this.items.reduce((sum, item) => sum + this.getItemPrice(item), 0);
   }
 
   placeOrder(): void {
     if (this.items.length === 0 || this.loading) return;
     this.loading = true;
 
-    const requests = this.items.map(p => this.orderService.createOrder(p.id));
+    // For now, create orders for BUY items only
+    // RENT items would need different handling (booking creation)
+    const buyItems = this.items.filter(item => (item.type || '').toUpperCase() === 'BUY');
+
+    if (buyItems.length === 0) {
+      this.toast.error('No items available for purchase');
+      this.loading = false;
+      return;
+    }
+
+    const requests = buyItems.map(item => this.orderService.createOrder(item.product.id));
 
     forkJoin(requests).subscribe({
       next: (orders: Order[]) => {

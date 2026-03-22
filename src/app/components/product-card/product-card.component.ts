@@ -55,6 +55,23 @@ handleAddToBag() {
   this.addToBag.emit(this.product);
 }
 
+  get hasAnyAction(): boolean {
+    return !!this.product && (this.product.isForSale || this.product.isForRent);
+  }
+
+  get addToBagLabel(): string {
+    if (this.product?.isForSale && this.product?.isForRent) {
+      return 'Add to Bag';
+    }
+    if (this.product?.isForSale) {
+      return 'Buy';
+    }
+    if (this.product?.isForRent) {
+      return 'Rent';
+    }
+    return 'Unavailable';
+  }
+
   goToDetails(): void {
     this.router.navigate(['/products', this.product.id]);
   }

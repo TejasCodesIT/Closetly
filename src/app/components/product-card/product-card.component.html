@@ -71,10 +71,11 @@
 </div>
 
 <button
-  *ngIf="showAddToBagButton"
+  *ngIf="showAddToBagButton && hasAnyAction"
   class="bag-btn"
+  [disabled]="!hasAnyAction"
   (click)="handleAddToBag(); $event.stopPropagation()">
-  Add to Bag
+  {{ addToBagLabel }}
 </button>
 
     <!-- VIEW DETAILS BUTTON -->

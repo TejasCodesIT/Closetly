@@ -42,15 +42,17 @@
     </div>
 
     <!-- BUY vs RENT TOGGLE -->
-    <div class="type-selector">
-      <button 
+    <div *ngIf="isBuyAvailable || isRentAvailable" class="type-selector">
+      <button
+        *ngIf="isBuyAvailable"
         class="type-btn"
         [class.active]="selectedType === 'BUY'"
         (click)="selectType('BUY')"
         type="button">
         Buy
       </button>
-      <button 
+      <button
+        *ngIf="isRentAvailable"
         class="type-btn"
         [class.active]="selectedType === 'RENT'"
         (click)="selectType('RENT')"
@@ -59,8 +61,16 @@
       </button>
     </div>
 
+    <div *ngIf="!isBuyAvailable && !isRentAvailable" class="unavailable-message">
+      ⚠ Product is not available for buying or renting.
+    </div>
+
+    <div *ngIf="actionError" class="action-error">
+      ⚠ {{ actionError }}
+    </div>
+
     <!-- DATE SECTION (RENT ONLY) -->
-    <div *ngIf="selectedType === 'RENT'" class="date-section">
+    <div *ngIf="selectedType === 'RENT' && isRentAvailable" class="date-section">
       <!-- Start Date -->
       <div class="date-group">
         <label class="section-label">Start Date</label>
@@ -122,7 +132,7 @@
       [disabled]="isAddToBagDisabled()"
       (click)="addToBag()"
       type="button">
-      Add to Bag
+      {{ getActionButtonText() }}
     </button>
   </div>
 </div>

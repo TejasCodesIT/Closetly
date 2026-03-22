@@ -6,6 +6,12 @@ import { WishlistService } from '../../services/wishlist.service';
 import { WishlistItem } from '../../models/wishlist.model';
 import { AddToCartDialogComponent } from '../../components/add-to-cart-dialog/add-to-cart-dialog.component';
 import { ProductCardComponent } from '../../components/product-card/product-card.component';
+import { ProductService } from '../../services/product.service';
+import { CartService } from '../../services/cart.service';
+import { BookingService } from '../../services/booking.service';
+import { mapWishlistToProduct } from '../../utils/product-mapper';
+import { CartItemType } from '../../models/cart.model';
+
 
 @Component({
   selector: 'app-wishlist',
@@ -19,28 +25,21 @@ export class WishlistComponent implements OnInit {
   itemBadges: Map<number, { text: string; class: string }> = new Map();
 @Input() wishlistMode: 'add' | 'remove' = 'add';
 
+  // Utility function for template
+  mapWishlistToProductFn = mapWishlistToProduct;
+
   constructor(
     private wishlistService: WishlistService,
     private router: Router,
-    private dialog: MatDialog
+    private dialog: MatDialog,
+    private productService: ProductService,
+private cartService: CartService,
+private bookingService: BookingService
   ) {}
 
   ngOnInit(): void {
     this.loadWishlist();
   }
-
-  mapToProduct(item: WishlistItem): any {
-  return {
-    id: item.productId,
-    title: item.productTitle,
-    images: item.productImages || [],
-    brand: item.productBrand,
-    isForSale: !!item.productSalePrice,
-    isForRent: !!item.productRentPricePerDay,
-    salePrice: item.productSalePrice,
-    rentPricePerDay: item.productRentPricePerDay
-  };
-}
 
   loadWishlist(): void {
     this.loading = true;
@@ -77,23 +76,97 @@ export class WishlistComponent implements OnInit {
   viewProductDetails(productId: number): void {
     this.router.navigate(['/products', productId]);
   }
+addToBag(item: WishlistItem): void {
 
-  addToBag(item: WishlistItem): void {
+  this.productService.getProduct(item.productId).subscribe({
+    next: (product) => {
 
-  const mappedProduct = this.mapToProduct(item); // ✅ reuse your mapper
+      const dialogRef = this.dialog.open(AddToCartDialogComponent, {
+        width: '420px',
+        maxWidth: '95vw',
+        panelClass: 'custom-dialog-container',
+        data: { product } // ✅ FULL PRODUCT
+      });
 
-  const dialogRef = this.dialog.open(AddToCartDialogComponent, {
-    width: '420px',
-    maxWidth: '95vw',
-    panelClass: 'custom-dialog-container',
-    data: { product: mappedProduct } // ✅ correct data
-  });
+      dialogRef.afterClosed().subscribe(result => {
+        if (result) {
+          this.handleCartAction(result, product);
+        }
+      });
 
-  dialogRef.afterClosed().subscribe(result => {
-    if (result) {
-      console.log('Item added to cart:', result);
+    },
+    error: (err) => {
+      console.error('Error loading product:', err);
     }
   });
+}
+handleCartAction(result: any, product: any) {
+  const resolvedProduct = result?.product || product;
+
+  if (result.type === 'BUY') {
+    if (!resolvedProduct || !resolvedProduct.id) {
+      console.error('Missing product data for BUY action', result);
+      return;
+    }
+
+    if (!resolvedProduct.isForSale) {
+      console.error('Product is not for sale, cannot BUY', resolvedProduct);
+      return;
+    }
+
+    this.cartService.addToCart(resolvedProduct, CartItemType.BUY).subscribe({
+      next: () => {
+        console.log('Added to cart');
+        this.cartService.refreshCart(); // Refresh cart items
+      },
+      error: (err: any) => console.error('Error adding to cart:', err)
+    });
+
+    return;
+  }
+
+  if (result.type === 'RENT') {
+    if (resolvedProduct && !resolvedProduct.isForRent) {
+      console.error('Product is not for rent, cannot RENT', resolvedProduct);
+      return;
+    }
+
+    const productId = result.productId || resolvedProduct?.id;
+    if (!productId) {
+      console.error('Missing productId for RENT action', result);
+      return;
+    }
+
+    if (!result.startDate || !result.endDate) {
+      console.error('Missing rent dates in RENT action', result);
+      return;
+    }
+
+    const startDate = new Date(result.startDate);
+    const endDate = new Date(result.endDate);
+
+    if (isNaN(startDate.getTime()) || isNaN(endDate.getTime()) || endDate <= startDate) {
+      console.error('Invalid rent dates in RENT action', result);
+      return;
+    }
+
+    const request = {
+      productId,
+      startDate: startDate.toISOString(),
+      endDate: endDate.toISOString()
+    };
+
+    this.bookingService.createBooking(request).subscribe({
+      next: () => {
+        console.log('Booking created');
+      },
+      error: (err: any) => console.error('Error creating booking:', err)
+    });
+
+    return;
+  }
+
+  console.warn('Unknown action type from AddToCartDialog:', result);
 }
   
 

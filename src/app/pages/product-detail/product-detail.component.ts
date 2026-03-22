@@ -18,6 +18,7 @@ import { Review, ReviewRequest } from '../../models/review.model';
 import { AuthService } from '../../services/auth.service';
 import { AddToCartDialogComponent } from '../../components/add-to-cart-dialog/add-to-cart-dialog.component';
 import { WishlistService } from '../../services/wishlist.service';
+import { CartItemType } from '../../models/cart.model';
 import { BookingRequest } from '../../models/booking.model';
 
 @Component({
@@ -269,7 +270,7 @@ export class ProductDetailComponent implements OnInit {
 
     this.isBuyLoading = true;
 
-    this.cartService.addToCart(this.product)
+    this.cartService.addToCart(this.product, CartItemType.BUY)
       .pipe(finalize(() => this.isBuyLoading = false))
       .subscribe({
         next: () => this.router.navigate(['/checkout']),

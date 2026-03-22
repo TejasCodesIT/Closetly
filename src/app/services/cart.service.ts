@@ -1,58 +1,63 @@
 import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable, of } from 'rxjs';
+import { environment } from '../../environments/environment';
 import { Product } from '../models/product.model';
+import { CartItem, CartItemType } from '../models/cart.model';
 
 @Injectable({
   providedIn: 'root'
 })
 export class CartService {
-  private readonly storageKey = 'closetly_buy_cart_v1';
-  private readonly itemsSubject = new BehaviorSubject<Product[]>(this.loadFromStorage());
+  private readonly apiUrl = `${environment.apiUrl}/api/cart`;
+  private readonly itemsSubject = new BehaviorSubject<CartItem[]>([]);
   readonly items$ = this.itemsSubject.asObservable();
 
-  addToCart(product: Product): Observable<void> {
-    const current = this.itemsSubject.value;
-    const exists = current.some(p => p.id === product.id);
-    const next = exists ? current : [...current, product];
-    this.itemsSubject.next(next);
-    this.saveToStorage(next);
-    return of(void 0);
+  constructor(private http: HttpClient) {
+    this.loadCartItems(); // Load from backend on service initialization
   }
 
-  removeFromCart(productId: number): Observable<void> {
-    const next = this.itemsSubject.value.filter(p => p.id !== productId);
-    this.itemsSubject.next(next);
-    this.saveToStorage(next);
-    return of(void 0);
+  addToCart(product: Product, type: CartItemType = CartItemType.BUY, quantity: number = 1, startDate?: string, endDate?: string): Observable<CartItem> {
+    const request = {
+      productId: product.id,
+      type,
+      quantity,
+      startDate,
+      endDate
+    };
+
+    return this.http.post<CartItem>(this.apiUrl, request);
   }
 
-  getCartItems(): Observable<Product[]> {
-    return of(this.itemsSubject.value);
+  removeFromCart(cartItemId: string): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${cartItemId}`);
+  }
+
+  getCartItems(): Observable<CartItem[]> {
+    return this.http.get<CartItem[]>(this.apiUrl);
+  }
+
+  updateQuantity(cartItemId: string, quantity: number): Observable<CartItem> {
+    return this.http.put<CartItem>(`${this.apiUrl}/${cartItemId}/quantity`, { quantity });
   }
 
   clearCart(): Observable<void> {
-    this.itemsSubject.next([]);
-    this.saveToStorage([]);
-    return of(void 0);
+    return this.http.delete<void>(this.apiUrl);
   }
 
-  private saveToStorage(items: Product[]): void {
-    try {
-      localStorage.setItem(this.storageKey, JSON.stringify(items));
-    } catch (error) {
-      console.error('Error saving cart:', error);
-    }
+  // Local methods for reactive updates
+  private loadCartItems(): void {
+    this.getCartItems().subscribe({
+      next: (items) => this.itemsSubject.next(items),
+      error: (error) => {
+        console.error('Error loading cart items:', error);
+        this.itemsSubject.next([]);
+      }
+    });
   }
 
-  private loadFromStorage(): Product[] {
-    try {
-      const raw = localStorage.getItem(this.storageKey);
-      if (!raw) return [];
-      const parsed = JSON.parse(raw);
-      return Array.isArray(parsed) ? parsed : [];
-    } catch (error) {
-      console.error('Error loading cart:', error);
-      return [];
-    }
+  // Refresh cart items after operations
+  refreshCart(): void {
+    this.loadCartItems();
   }
 }

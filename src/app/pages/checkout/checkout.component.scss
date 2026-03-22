@@ -1,22 +1,33 @@
+/* ===============================
+   MAIN CONTAINER
+================================ */
 .checkout {
   max-width: 1100px;
   margin: 0 auto;
   padding: 24px 16px 60px;
+  background: #1C1022;
+  color: #fff;
 }
 
+/* ===============================
+   BREADCRUMB
+================================ */
 .breadcrumb {
   display: flex;
   gap: 8px;
-  color: #6b7280;
+  color: #8A8FA3;
   font-size: 12px;
   margin-bottom: 16px;
+
+  a {
+    color: #8F2FFF;
+    text-decoration: none;
+  }
 }
 
-.breadcrumb a {
-  color: inherit;
-  text-decoration: none;
-}
-
+/* ===============================
+   HEADER
+================================ */
 .header {
   display: flex;
   flex-direction: column;
@@ -25,139 +36,235 @@
 }
 
 .subtitle {
-  color: #6b7280;
-  margin: 0;
+  color: #B8BCC7;
 }
 
+/* ===============================
+   LAYOUT
+================================ */
 .content {
   display: grid;
   grid-template-columns: 1fr 320px;
   gap: 24px;
+
+  @media (max-width: 900px) {
+    grid-template-columns: 1fr;
+  }
 }
 
+/* ===============================
+   ITEMS LIST
+================================ */
 .items {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-}
-
-.item {
-  display: grid;
-  grid-template-columns: 90px 1fr auto;
-  align-items: center;
   gap: 14px;
-  border: 1px solid #e5e7eb;
-  border-radius: 12px;
-  padding: 12px;
-  background: #fff;
 }
 
-.image {
+/* ===============================
+   ITEM CARD (FIXED)
+================================ */
+.item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 90px 1fr; /* ❗ FIXED */
+  gap: 14px;
+  padding: 14px;
+  border-radius: 12px;
+  background: #2A1040;
+  align-items: center;
+
+  @media (max-width: 768px) {
+    grid-template-columns: 80px 1fr; /* ❗ KEEP IMAGE SMALL */
+  }
+}
+
+/* ===============================
+   IMAGE (FIXED)
+================================ */
+.item-image {
+  flex-shrink: 0;
+}
+
+.item-image img {
   width: 90px;
   height: 120px;
   object-fit: cover;
   border-radius: 10px;
-  border: 1px solid #f3f4f6;
+  display: block;
+
+  @media (max-width: 768px) {
+    width: 80px;
+    height: 100px;
+  }
 }
 
-.details {
+/* ===============================
+   DETAILS (IMPORTANT FIX)
+================================ */
+.item-details {
   display: flex;
   justify-content: space-between;
-  gap: 16px;
   align-items: center;
+  gap: 14px;
+
+  @media (max-width: 768px) {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }
 
-.brand {
-  font-size: 12px;
-  color: #6b7280;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+/* LEFT SIDE */
+.item-info {
+  .item-brand {
+    font-size: 11px;
+    color: #8A8FA3;
+    text-transform: uppercase;
+  }
+
+  .item-title {
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .item-type {
+    margin-top: 4px;
+    font-size: 12px;
+    color: #8F2FFF;
+  }
+
+  .item-dates {
+    font-size: 12px;
+    color: #B8BCC7;
+  }
 }
 
-.title {
-  font-size: 16px;
-  font-weight: 600;
+/* RIGHT SIDE */
+.item-pricing {
+  text-align: right;
+
+  @media (max-width: 768px) {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .price-amount {
+    font-weight: 700;
+    font-size: 16px;
+  }
+
+  .quantity {
+    font-size: 12px;
+    color: #B8BCC7;
+  }
 }
 
-.price {
-  font-weight: 700;
-}
+/* ===============================
+   REMOVE BUTTON (PERFECT)
+================================ */
+.remove-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
 
-.remove {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
   border: none;
-  background: transparent;
-  color: #ef4444;
+
+  background: rgba(0, 0, 0, 0.6);
   cursor: pointer;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  transition: 0.2s;
+
+  svg {
+    width: 18px;
+    height: 18px;
+    stroke: #FF4D4F;
+    stroke-width: 2;
+    fill: none;
+  }
+
+  &:hover {
+    background: #FF4D4F;
+
+    svg {
+      stroke: #fff;
+    }
+  }
 }
 
+/* ===============================
+   SUMMARY
+================================ */
 .summary .card {
-  border: 1px solid #e5e7eb;
   border-radius: 12px;
-  padding: 14px;
-  background: #fff;
+  padding: 16px;
+  background: #2A1040;
   position: sticky;
   top: 16px;
+
+  @media (max-width: 900px) {
+    position: static;
+    margin-top: 16px;
+  }
 }
 
 .row {
   display: flex;
   justify-content: space-between;
   padding: 10px 0;
-  border-bottom: 1px solid #f3f4f6;
+  border-bottom: 1px solid #3A1A55;
+  color: #B8BCC7;
 }
 
 .row.total {
   border-bottom: none;
   font-weight: 700;
+  color: #fff;
 }
 
+/* ===============================
+   BUTTONS
+================================ */
 .btn {
   width: 100%;
   margin-top: 12px;
   border-radius: 10px;
-  padding: 12px 14px;
-  border: 1px solid transparent;
+  padding: 14px;
+  border: none;
   cursor: pointer;
   font-weight: 600;
 }
 
 .btn.primary {
-  background: #111827;
+  background: linear-gradient(135deg, #8F2FFF, #6A1B9A);
   color: #fff;
+
+  &:disabled {
+    opacity: 0.5;
+  }
 }
 
-.btn.primary:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.btn.secondary {
-  background: #fff;
-  border-color: #e5e7eb;
-  color: #111827;
-  display: inline-block;
-  text-decoration: none;
-  padding: 10px 14px;
-  border-radius: 10px;
-}
-
+/* ===============================
+   EMPTY STATE
+================================ */
 .empty {
-  border: 1px dashed #e5e7eb;
+  border: 1px dashed #3A1A55;
   border-radius: 12px;
   padding: 18px;
-  background: #fafafa;
+  background: #2A1040;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
-}
 
-@media (max-width: 900px) {
-  .content {
-    grid-template-columns: 1fr;
-  }
-  .summary .card {
-    position: static;
+  @media (max-width: 768px) {
+    flex-direction: column;
+    text-align: center;
   }
 }
-

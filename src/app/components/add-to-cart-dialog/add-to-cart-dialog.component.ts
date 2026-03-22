@@ -24,6 +24,9 @@ export class AddToCartDialogComponent implements OnInit {
   calculatedRentTotal: number = 0;
 
   product: any = null;
+  isBuyAvailable = false;
+  isRentAvailable = false;
+  actionError: string = '';
 
   constructor(
     public dialogRef: MatDialogRef<AddToCartDialogComponent>,
@@ -37,8 +40,20 @@ export class AddToCartDialogComponent implements OnInit {
       this.product = this.data?.product || null;
       this.selectedSize = this.data?.selectedSize || null;
 
+      this.isBuyAvailable = !!this.product?.isForSale;
+      this.isRentAvailable = !!this.product?.isForRent;
+
+      this.selectedType = this.data?.defaultType || (this.isBuyAvailable ? 'BUY' : 'RENT');
+      if (this.isRentAvailable && !this.isBuyAvailable) {
+        this.selectedType = 'RENT';
+      }
+      if (this.isBuyAvailable && !this.isRentAvailable) {
+        this.selectedType = 'BUY';
+      }
+
       console.log('Product Object:', this.product);
       console.log('Product Keys:', this.product ? Object.keys(this.product) : []);
+      console.log('isBuyAvailable:', this.isBuyAvailable, 'isRentAvailable:', this.isRentAvailable);
 
       // Try multiple field names for pricing
       this.buyPrice = this.getBuyPrice();
@@ -48,7 +63,6 @@ export class AddToCartDialogComponent implements OnInit {
       console.log('Rent Price Per Day:', this.rentPricePerDay);
 
       this.setMinDate();
-      this.selectedType = this.data?.defaultType || 'BUY';
     } catch (error) {
       console.error('AddToCartDialog ngOnInit error:', error);
     }
@@ -60,6 +74,16 @@ export class AddToCartDialogComponent implements OnInit {
   }
 
   selectType(type: 'BUY' | 'RENT'): void {
+    if (type === 'BUY' && !this.isBuyAvailable) {
+      this.actionError = 'This product is not available for purchase.';
+      return;
+    }
+    if (type === 'RENT' && !this.isRentAvailable) {
+      this.actionError = 'This product is not available for rent.';
+      return;
+    }
+
+    this.actionError = '';
     this.selectedType = type;
     this.dateError = '';
     this.startDate = '';
@@ -121,10 +145,15 @@ export class AddToCartDialogComponent implements OnInit {
   }
 
   isAddToBagDisabled(): boolean {
-    if (this.selectedType === 'RENT') {
-      return !this.startDate || !this.endDate || !!this.dateError;
+    if (this.selectedType === 'BUY') {
+      return !this.isBuyAvailable;
     }
-    return false;
+
+    if (this.selectedType === 'RENT') {
+      return !this.isRentAvailable || !this.startDate || !this.endDate || !!this.dateError;
+    }
+
+    return true;
   }
 
   getDaysCount(): number {
@@ -221,40 +250,95 @@ export class AddToCartDialogComponent implements OnInit {
   }
 
   addToBag(): void {
-    try {
-      if (!this.product) {
-        console.warn('AddToCartDialog: Product is null');
+    if (!this.product) {
+      this.actionError = 'Product information is missing.';
+      console.error(this.actionError);
+      return;
+    }
+
+    if (this.selectedType === 'BUY') {
+      if (!this.isBuyAvailable) {
+        this.actionError = 'This product is not available for purchase.';
+        console.error(this.actionError);
         return;
       }
 
-      if (this.selectedType === 'BUY') {
-        this.dialogRef.close({
-          type: 'BUY',
-          productId: this.product.id || this.product.productId,
-          size: this.selectedSize,
-          quantity: 1,
-          price: this.buyPrice
-        });
-      } else {
-        if (!this.validateDates()) {
-          return;
-        }
-
-        this.dialogRef.close({
-          type: 'RENT',
-          productId: this.product.id || this.product.productId,
-          size: this.selectedSize,
-          startDate: new Date(this.startDate),
-          endDate: new Date(this.endDate),
-          price: this.calculatedRentTotal
-        });
+      if (!this.product.id) {
+        this.actionError = 'Invalid product ID for BUY action.';
+        console.error(this.actionError, this.product);
+        return;
       }
-    } catch (error) {
-      console.error('Error in addToBag:', error);
+
+      this.dialogRef.close({
+        type: 'BUY',
+        productId: this.product.id,
+        product: this.product,
+        quantity: 1,
+        price: this.buyPrice
+      });
+      return;
     }
+
+    if (this.selectedType === 'RENT') {
+      if (!this.isRentAvailable) {
+        this.actionError = 'This product is not available for rent.';
+        console.error(this.actionError);
+        return;
+      }
+
+      if (!this.validateDates()) {
+        return;
+      }
+
+      const startDate = new Date(this.startDate);
+      const endDate = new Date(this.endDate);
+
+      if (!this.product.id) {
+        this.actionError = 'Invalid product ID for RENT action.';
+        console.error(this.actionError, this.product);
+        return;
+      }
+
+      this.dialogRef.close({
+        type: 'RENT',
+        productId: this.product.id,
+        product: this.product,
+        startDate: startDate.toISOString(),
+        endDate: endDate.toISOString(),
+        price: this.calculatedRentTotal
+      });
+      return;
+    }
+
+    this.actionError = 'Select a valid action (BUY or RENT).';
+    console.warn(this.actionError);
   }
 
   closeDialog(): void {
     this.dialogRef.close(null);
   }
+
+  getActionButtonText(): string {
+  if (!this.product) return 'Add';
+
+  const canBuy = this.product.isForSale && this.getBuyPrice() > 0;
+  const canRent = this.product.isForRent && this.getRentPrice() > 0;
+
+  // Only RENT product
+  if (canRent && !canBuy) {
+    return 'Rent Now';
+  }
+
+  // Only BUY product
+  if (canBuy && !canRent) {
+    return 'Add to Cart';
+  }
+
+  // BOTH available → depend on selection
+  if (this.selectedType === 'RENT') {
+    return 'Rent Now';
+  }
+
+  return 'Add to Cart';
+}
 }

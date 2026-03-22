@@ -50,7 +50,7 @@
 
       <app-product-card
   *ngFor="let item of wishlistItems"
-  [product]="mapToProduct(item)"
+  [product]="mapWishlistToProductFn(item)"
   [showWishlistButton]="true"
   [wishlistMode]="'remove'"
   [showViewButton]="false"

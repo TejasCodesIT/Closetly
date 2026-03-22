@@ -1,23 +1,17 @@
+import { Product } from './product.model';
+
 export enum CartItemType {
   BUY = 'BUY',
   RENT = 'RENT'
 }
 
-
-
 export interface CartItem {
   id: string; // unique identifier for cart item
-  productId: number;
-  productTitle: string;
-  productBrand?: string;
-  productImages: string[];
-  productSalePrice?: number;
-  productRentPricePerDay?: number;
+  product: Product; // full product details from backend
   type: CartItemType;
   quantity: number;
   startDate?: string; // for rentals
   endDate?: string; // for rentals
-  addedAt: string;
 }
 
 export interface AddToCartRequest {
