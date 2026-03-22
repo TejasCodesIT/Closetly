@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ElementRef, ViewChild } from '@angular/core';
+import { Component, OnInit, OnDestroy, ElementRef, ViewChild, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { BreadcrumbComponent, BreadcrumbItem } from '../../components/breadcrumb/breadcrumb.component';
@@ -19,15 +19,17 @@ import { ActivatedRoute, Router } from '@angular/router';
   styleUrl: './messages.component.scss'
 })
 export class MessagesComponent implements OnInit, OnDestroy {
-  // chats: any[] = [];
+
   chats: ChatRoom[] = [];
-  selectedChat: any = null;
+  selectedChat: ChatRoom | null = null;
 
   messages: Message[] = [];
   newMessage = '';
+  isMobileView = false;
 
   currentUserId = 0;
   connectionState: 'connecting' | 'connected' | 'disconnected' = 'disconnected';
+
   breadcrumbItems: BreadcrumbItem[] = [
     { label: 'Home', routerLink: '/home' },
     { label: 'Messages' }
@@ -49,119 +51,132 @@ export class MessagesComponent implements OnInit, OnDestroy {
     private router: Router
   ) {}
 
-  
+  // ✅ Handle browser back properly
+  @HostListener('window:popstate')
+  onBackButton() {
+    if (this.isMobileView && this.selectedChat) {
+      this.selectedChat = null;
+    }
+  }
 
   ngOnInit(): void {
-  // 🔹 Connection state
-  this.chatService.connectionState$
-    .pipe(takeUntil(this.destroy$))
-    .subscribe(state => {
-      this.connectionState = state;
-      if (state === 'connected' && this.selectedChat?.id != null) {
-        this.loadMessages(this.selectedChat.id);
-      }
-    });
 
-  // 🔹 Real-time messages
-  this.chatService.messages$
-    .pipe(takeUntil(this.destroy$))
-    .subscribe(message => {
-      if (!this.selectedChat || message.chatRoomId !== this.selectedChat.id) return;
+    this.checkScreen();
+    window.addEventListener('resize', () => this.checkScreen());
 
-      const fingerprint = `${message.senderId}|${message.content}|${message.sentAt}`;
-      if (this.messageFingerprints.has(fingerprint)) return;
+    // 🔹 Connection state
+    this.chatService.connectionState$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(state => {
+        this.connectionState = state;
+        if (state === 'connected' && this.selectedChat?.id != null) {
+          this.loadMessages(this.selectedChat.id);
+        }
+      });
 
-      this.messageFingerprints.add(fingerprint);
-      this.messages.push(message);
-      this.scrollToBottom();
-    });
+    // 🔹 Real-time messages
+    this.chatService.messages$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(message => {
+        if (!this.selectedChat || message.chatRoomId !== this.selectedChat.id) return;
 
-  // 🔹 Load current user + rooms
-  this.authService.getCurrentUser()
-    .pipe(takeUntil(this.destroy$))
-    .subscribe(user => {
-      if (!user) return;
+        const fingerprint = `${message.senderId}|${message.content}|${message.sentAt}`;
+        if (this.messageFingerprints.has(fingerprint)) return;
 
-      this.currentUserId = user.id;
+        this.messageFingerprints.add(fingerprint);
+        this.messages.push(message);
+        this.scrollToBottom();
+      });
 
-      const bookingIdRaw = this.route.snapshot.queryParams['bookingId'];
-      const bookingId = bookingIdRaw ? Number(bookingIdRaw) : null;
+    // 🔹 Load user + rooms
+    this.authService.getCurrentUser()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(user => {
+        if (!user) return;
 
-      const loadRoomsAndSelect = (roomIdToSelect: number | null, fromBooking = false) => {
-        this.chatService.getMyRooms()
-          .pipe(takeUntil(this.destroy$))
-          .subscribe(rooms => {
-            this.chats = (rooms ?? []).map((room: any) => ({
-              ...room,
-              name: room.name || 'USER',
-              lastMessage: room.lastMessage || '',
-              time: room.time || ''
-            }));
+        this.currentUserId = user.id;
 
-            const roomIdParam = this.route.snapshot.queryParams['roomId'];
-            const roomId = roomIdToSelect ?? (roomIdParam ? Number(roomIdParam) : null);
+        const bookingIdRaw = this.route.snapshot.queryParams['bookingId'];
+        const bookingId = bookingIdRaw ? Number(bookingIdRaw) : null;
 
-            if (roomId != null) {
-              this.selectedChat = this.chats.find(r => r.id === roomId) ?? { id: roomId };
-              if (fromBooking) {
-                this.router.navigate([], {
-                  relativeTo: this.route,
-                  queryParams: { roomId },
-                  queryParamsHandling: '',
-                  replaceUrl: true
-                });
+        const loadRoomsAndSelect = (roomIdToSelect: number | null, fromBooking = false) => {
+
+          this.chatService.getMyRooms()
+            .pipe(takeUntil(this.destroy$))
+            .subscribe(rooms => {
+
+              this.chats = (rooms ?? []).map((room: any) => ({
+                ...room,
+                name: room.name || 'USER',
+                lastMessage: room.lastMessage || '',
+                time: room.time || ''
+              }));
+
+              const roomIdParam = this.route.snapshot.queryParams['roomId'];
+              const roomId = roomIdToSelect ?? (roomIdParam ? Number(roomIdParam) : null);
+
+              if (roomId != null) {
+                this.selectedChat = this.chats.find(r => r.id === roomId) ?? { id: roomId } as ChatRoom;
+              } else {
+                // ❌ DO NOT auto select first chat
+                this.selectedChat = null;
               }
-            } else {
-              this.selectedChat = this.chats.length ? this.chats[0] : null;
-            }
 
-            if (this.selectedChat?.id != null) {
-              this.chatService.connectWebSocket(this.selectedChat.id);
-            } else {
-              this.messages = [];
-              this.messageFingerprints.clear();
-              this.loadedRoomId = null;
-            }
-          });
-      };
+              if (this.selectedChat?.id != null) {
+                this.chatService.connectWebSocket(this.selectedChat.id);
+              } else {
+                this.messages = [];
+                this.messageFingerprints.clear();
+                this.loadedRoomId = null;
+              }
+            });
+        };
 
-      if (bookingId != null) {
-        this.chatService.createOrGetChatRoomByBooking(bookingId)
-          .pipe(takeUntil(this.destroy$))
-          .subscribe({
-            next: (room) => loadRoomsAndSelect(room.id, true),
-            error: (err) => {
-              this.toast.error(getErrorMessage(err, 'Unable to start chat, please try again later.'));
-              loadRoomsAndSelect(null, false);
-            }
-          });
-      } else {
-        loadRoomsAndSelect(null, false);
-      }
-    });
-}
+        if (bookingId != null) {
+          this.chatService.createOrGetChatRoomByBooking(bookingId)
+            .pipe(takeUntil(this.destroy$))
+            .subscribe({
+              next: (room) => loadRoomsAndSelect(room.id, true),
+              error: (err) => {
+                this.toast.error(getErrorMessage(err, 'Unable to start chat.'));
+                loadRoomsAndSelect(null);
+              }
+            });
+        } else {
+          loadRoomsAndSelect(null);
+        }
+      });
+  }
 
-  selectChat(chat: any): void {
+  // ✅ Select chat (mobile safe)
+  selectChat(chat: ChatRoom): void {
     if (!chat?.id) return;
+
     this.selectedChat = chat;
     this.messages = [];
     this.messageFingerprints.clear();
     this.loadedRoomId = null;
 
+    // ✅ push state ONLY on mobile
+    if (this.isMobileView) {
+      history.pushState({ chatOpen: true }, '');
+    }
+
     this.router.navigate([], {
       relativeTo: this.route,
       queryParams: { roomId: chat.id },
-      queryParamsHandling: 'merge',
-      replaceUrl: true
+      queryParamsHandling: 'merge'
     });
 
-    // Ensure WS subscription is updated for the new room.
     this.chatService.connectWebSocket(chat.id);
 
-    if (this.connectionState === 'connected') this.loadMessages(chat.id);
+    if (this.connectionState === 'connected') {
+      this.loadMessages(chat.id);
+    }
   }
 
   loadMessages(roomId: number): void {
+
     if (this.loadedRoomId === roomId && this.messages.length > 0) return;
 
     this.loadedRoomId = roomId;
@@ -172,52 +187,38 @@ export class MessagesComponent implements OnInit, OnDestroy {
 
     this.chatService.getMessages(roomId).subscribe({
       next: msgs => {
-        if (this.loadedRoomId !== roomId) return; // stale response
-
-        const fetched = msgs ?? [];
-        const existing = this.messages ?? [];
 
         const merged: Message[] = [];
         const seen = new Set<string>();
 
         const add = (m: Message) => {
-          const fingerprint = `${m.senderId}|${m.content}|${m.sentAt}`;
-          if (seen.has(fingerprint)) return;
-          seen.add(fingerprint);
+          const f = `${m.senderId}|${m.content}|${m.sentAt}`;
+          if (seen.has(f)) return;
+          seen.add(f);
           merged.push(m);
         };
 
-        // Prefer fetched messages but also keep any websocket messages received during load.
-        for (const m of fetched) add(m);
-        for (const m of existing) add(m);
+        (msgs ?? []).forEach(add);
 
-        merged.sort((a, b) => {
-          const ta = a.sentAt ? new Date(a.sentAt).getTime() : 0;
-          const tb = b.sentAt ? new Date(b.sentAt).getTime() : 0;
-          return ta - tb;
-        });
+        merged.sort((a, b) =>
+          new Date(a.sentAt || 0).getTime() - new Date(b.sentAt || 0).getTime()
+        );
 
         this.messages = merged;
 
-        this.messageFingerprints.clear();
-        for (const m of this.messages) {
-          const fingerprint = `${m.senderId}|${m.content}|${m.sentAt}`;
-          this.messageFingerprints.add(fingerprint);
-        }
+        this.messageFingerprints = seen;
         this.scrollToBottom();
       },
       error: (err) => {
         this.messages = [];
-        this.toast.error(getErrorMessage(err, 'Unable to load messages. Please try again.'));
+        this.toast.error(getErrorMessage(err, 'Unable to load messages.'));
       }
     });
   }
 
   sendMessage(): void {
-    if (!this.newMessage.trim()) return;
-    if (!this.selectedChat?.id) return;
-    if (this.connectionState !== 'connected') return;
-    if (this.sending) return;
+    if (!this.newMessage.trim() || !this.selectedChat?.id) return;
+    if (this.connectionState !== 'connected' || this.sending) return;
 
     this.sending = true;
 
@@ -227,11 +228,27 @@ export class MessagesComponent implements OnInit, OnDestroy {
     setTimeout(() => (this.sending = false), 400);
   }
 
+  closeChat() {
+    this.selectedChat = null;
+
+    if (this.isMobileView) {
+      history.back();
+    }
+  }
+
   private scrollToBottom(): void {
     if (!this.scrollAnchor) return;
+
     requestAnimationFrame(() => {
-      this.scrollAnchor.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'end' });
+      this.scrollAnchor.nativeElement.scrollIntoView({
+        behavior: 'smooth',
+        block: 'end'
+      });
     });
+  }
+
+  checkScreen() {
+    this.isMobileView = window.innerWidth < 768;
   }
 
   ngOnDestroy(): void {

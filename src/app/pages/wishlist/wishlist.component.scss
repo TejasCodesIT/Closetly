@@ -300,12 +300,18 @@ body {
 .add-to-bag-btn:hover {
   background: #e5e8ee;
 }
+.custom-dialog-container .mat-mdc-dialog-container {
+  background: #1b1021;
+  border-radius: 18px;
+  padding: 0;
+  overflow: hidden;
+}
 
 /* FIX RIGHT EMPTY SPACE */
 
 [data-codia-role="shared_rail"]{
-  padding-left: 40px !important;
-  padding-right: 40px !important;
+  // padding-left: 40px !important;
+  // padding-right: 40px !important;
 }
 
 /* ===============================

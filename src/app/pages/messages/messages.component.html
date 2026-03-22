@@ -11,8 +11,9 @@
     <div class="messages-container">
 
       <!-- 🔹 CHAT LIST -->
+       
       <aside class="chat-list">
-        <div class="chat-list-header">Chats</div>
+        <div class="chat-list-header" *ngIf="!isMobileView || !selectedChat">Chats</div>
 
         <div class="chat-empty" *ngIf="chats.length === 0">
           No messages yet. Start conversation
@@ -37,15 +38,27 @@
       </aside>
 
       <!-- 🔹 CHAT WINDOW -->
-      <section class="chat-window" *ngIf="selectedChat; else noChat">
+      <section class="chat-window" 
+  *ngIf="selectedChat && (!isMobileView || selectedChat)">
 
         <!-- HEADER -->
         <div class="chat-window-header">
-          <h3>{{ selectedChat?.name || 'Conversation' }}</h3>
-          <span class="status">
-            {{ connectionState === 'connected' ? 'Connected' : (connectionState === 'connecting' ? 'Connecting...' : 'Disconnected') }}
-          </span>
-        </div>
+
+  <!-- 🔙 BACK BUTTON (only mobile) -->
+  <button 
+    *ngIf="isMobileView"
+    class="back-btn"
+    (click)="closeChat()"
+  >
+    ←
+  </button>
+
+  <h3>{{ selectedChat?.name || 'Conversation' }}</h3>
+
+  <span class="status">
+    {{ connectionState === 'connected' ? 'Connected' : (connectionState === 'connecting' ? 'Connecting...' : 'Disconnected') }}
+  </span>
+</div>
 
         <!-- 🔥 MESSAGES (DYNAMIC) -->
         <div class="messages">

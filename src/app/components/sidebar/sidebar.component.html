@@ -37,6 +37,11 @@
     <span>My Products</span>
   </a>
 
+  <a *ngIf="authService.isAuthenticated()" class="nav-link publish-link" routerLink="/list-new-item" routerLinkActive="active" (click)="onLinkClick()">
+  <img src="https://static.codia.ai/s/image_b56a1d81-3e06-4e02-b64a-a51868663efe.png" alt="Publish Product icon" width="22" height="21" />
+  <span>Publish Product</span>
+</a>
+
   <a *ngIf="authService.isAuthenticated()" class="nav-link" routerLink="/profile" routerLinkActive="active" (click)="onLinkClick()">
     <img src="https://static.codia.ai/s/image_b56a1d81-3e06-4e02-b64a-a51868663efe.png" alt="My Profile icon" width="22" height="21" />
     <span>My Profile</span>

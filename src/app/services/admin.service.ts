@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, BehaviorSubject, throwError } from 'rxjs';
-import { tap, catchError, shareReplay } from 'rxjs/operators';
+import { tap, catchError, shareReplay, map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import {
   AdminSummary,
@@ -65,13 +65,26 @@ export class AdminService {
 
   /**
    * Load summary statistics
+   * FIXED: Handles backend returning DashboardOverviewDTO directly
    */
   loadSummary(): Observable<AdminStatsResponse> {
     this.loadingSubject.next(true);
     this.errorSubject.next(null);
 
-    return this.http.get<AdminStatsResponse>(`${this.apiUrl}/summary`).pipe(
+    return this.http.get<any>(`${this.apiUrl}/summary`).pipe(
+      // Transform backend response to expected format
+      map(response => {
+        console.log('[AdminService] loadSummary() RAW response:', response);
+        // Backend returns DashboardOverviewDTO directly, not wrapped
+        // Convert it to AdminStatsResponse format
+        return {
+          timestamp: new Date().toISOString(),
+          data: response
+        };
+      }),
       tap(response => {
+        console.log('[AdminService] loadSummary() TRANSFORMED response:', response);
+        console.log('[AdminService] loadSummary() SUCCESS - Updating BehaviorSubject with summary data');
         this.summarySubject.next(response.data);
         this.loadingSubject.next(false);
       }),
@@ -84,6 +97,7 @@ export class AdminService {
 
   /**
    * Load reported products with pagination and filtering
+   * FIXED: Transforms Spring Data Page<ReportedProductDTO> to ReportedProductsResponse
    */
   loadReportedProducts(
     params: Partial<PaginationParams> = {},
@@ -104,8 +118,19 @@ export class AdminService {
     if (filters?.status) httpParams = httpParams.set('status', filters.status);
     if (filters?.severity) httpParams = httpParams.set('severity', filters.severity);
 
-    return this.http.get<ReportedProductsResponse>(`${this.apiUrl}/reported-products`, { params: httpParams }).pipe(
+    return this.http.get<any>(`${this.apiUrl}/reported-products`, { params: httpParams }).pipe(
+      // Transform Spring Data Page to ReportedProductsResponse
+      map(response => {
+        console.log('[AdminService] loadReportedProducts() RAW response:', response);
+        const dataArray = response.content || response.data || [];
+        return {
+          data: dataArray,
+          total: response.totalElements || response.total || 0,
+          pending: response.totalElements || 0 // approximation
+        };
+      }),
       tap(response => {
+        console.log('[AdminService] loadReportedProducts() SUCCESS - Updating BehaviorSubject with', response.data.length, 'reported products');
         this.reportedProductsSubject.next(response.data);
         this.loadingSubject.next(false);
       }),
@@ -118,6 +143,7 @@ export class AdminService {
 
   /**
    * Load review moderation tasks
+   * FIXED: Transforms Spring Data Page<ReviewModerationDTO> to ReviewModerationResponse
    */
   loadReviewModerations(
     params: Partial<PaginationParams> = {},
@@ -134,8 +160,19 @@ export class AdminService {
     if (filters?.status) httpParams = httpParams.set('status', filters.status);
 
     // Backend: GET /api/admin/reviews
-    return this.http.get<ReviewModerationResponse>(`${this.apiUrl}/reviews`, { params: httpParams }).pipe(
+    return this.http.get<any>(`${this.apiUrl}/reviews`, { params: httpParams }).pipe(
+      // Transform Spring Data Page to ReviewModerationResponse
+      map(response => {
+        console.log('[AdminService] loadReviewModerations() RAW response:', response);
+        const dataArray = response.content || response.data || [];
+        return {
+          data: dataArray,
+          total: response.totalElements || response.total || 0,
+          pending: response.totalElements || 0 // approximation
+        };
+      }),
       tap(response => {
+        console.log('[AdminService] loadReviewModerations() SUCCESS - Updating BehaviorSubject with', response.data.length, 'reviews');
         this.reviewModerationSubject.next(response.data);
         this.loadingSubject.next(false);
       }),
@@ -148,6 +185,7 @@ export class AdminService {
 
   /**
    * Load system logs
+   * FIXED: Transforms Spring Data Page<SystemLogDTO> to SystemLogsResponse
    */
   loadSystemLogs(
     params: Partial<PaginationParams> = {},
@@ -165,8 +203,17 @@ export class AdminService {
     if (filters?.module) httpParams = httpParams.set('module', filters.module);
 
     // Backend: GET /api/admin/logs
-    return this.http.get<SystemLogsResponse>(`${this.apiUrl}/logs`, { params: httpParams }).pipe(
+    return this.http.get<any>(`${this.apiUrl}/logs`, { params: httpParams }).pipe(
+      // Transform Spring Data Page to SystemLogsResponse
+      map(response => {
+        console.log('[AdminService] loadSystemLogs() RAW response:', response);
+        return {
+          data: response.content || response.data || [],
+          total: response.totalElements || response.total || 0
+        };
+      }),
       tap(response => {
+        console.log('[AdminService] loadSystemLogs() SUCCESS - Updating BehaviorSubject with', response.data.length, 'logs');
         this.systemLogsSubject.next(response.data);
         this.loadingSubject.next(false);
       }),
@@ -262,16 +309,24 @@ export class AdminService {
 
   /**
    * Handle errors and update error subject
+   * FIXED: Enhanced logging with better error details
    */
   private handleError(error: any): void {
     const errorMessage = error?.error?.message || error?.message || 'An error occurred. Please try again.';
     this.errorSubject.next(errorMessage);
     this.loadingSubject.next(false);
-    console.error('Admin Service Error:', error);
+    console.error('[AdminService] ERROR:', {
+      message: errorMessage,
+      status: error?.status,
+      statusText: error?.statusText,
+      url: error?.url,
+      fullError: error
+    });
   }
 
   /**
    * Get all users
+   * FIXED: Transforms Spring Data Page<UserDTO> to PaginatedResponse<UserDTO>
    */
   getAllUsers(params: Partial<PaginationParams> = {}): Observable<PaginatedResponse<UserDTO>> {
     let httpParams = new HttpParams();
@@ -279,7 +334,22 @@ export class AdminService {
     if (params.page) httpParams = httpParams.set('page', params.page.toString());
     if (params.limit) httpParams = httpParams.set('limit', params.limit.toString());
 
-    return this.http.get<PaginatedResponse<UserDTO>>(`${this.apiUrl}/users`, { params: httpParams }).pipe(
+    return this.http.get<any>(`${this.apiUrl}/users`, { params: httpParams }).pipe(
+      // Transform Spring Data Page to PaginatedResponse
+      map(response => {
+        console.log('[AdminService] getAllUsers() RAW response:', response);
+        return {
+          data: response.content || response.data || [],
+          total: response.totalElements || response.total || 0,
+          page: response.number || 0,
+          limit: response.size || 10,
+          totalPages: response.totalPages || 1
+        };
+      }),
+      tap(response => {
+        console.log('[AdminService] getAllUsers() SUCCESS - Updating BehaviorSubject with', response.data.length, 'users');
+        this.usersSubject.next(response.data);
+      }),
       catchError(error => {
         this.handleError(error);
         return throwError(() => error);
@@ -301,6 +371,7 @@ export class AdminService {
 
   /**
    * Get all products
+   * FIXED: Transforms Spring Data Page<ProductDTO> to PaginatedResponse<ProductDTO>
    */
   getAllProducts(params: Partial<PaginationParams> = {}): Observable<PaginatedResponse<ProductDTO>> {
     let httpParams = new HttpParams();
@@ -308,7 +379,22 @@ export class AdminService {
     if (params.page) httpParams = httpParams.set('page', params.page.toString());
     if (params.limit) httpParams = httpParams.set('limit', params.limit.toString());
 
-    return this.http.get<PaginatedResponse<ProductDTO>>(`${this.apiUrl}/products`, { params: httpParams }).pipe(
+    return this.http.get<any>(`${this.apiUrl}/products`, { params: httpParams }).pipe(
+      // Transform Spring Data Page to PaginatedResponse
+      map(response => {
+        console.log('[AdminService] getAllProducts() RAW response:', response);
+        return {
+          data: response.content || response.data || [],
+          total: response.totalElements || response.total || 0,
+          page: response.number || 0,
+          limit: response.size || 10,
+          totalPages: response.totalPages || 1
+        };
+      }),
+      tap(response => {
+        console.log('[AdminService] getAllProducts() SUCCESS - Updating BehaviorSubject with', response.data.length, 'products');
+        this.allProductsSubject.next(response.data);
+      }),
       catchError(error => {
         this.handleError(error);
         return throwError(() => error);
@@ -342,6 +428,7 @@ export class AdminService {
 
   /**
    * Get all bookings
+   * FIXED: Transforms Spring Data Page<BookingDTO> to PaginatedResponse<BookingDTO>
    */
   getAllBookings(params: Partial<PaginationParams> = {}): Observable<PaginatedResponse<BookingDTO>> {
     let httpParams = new HttpParams();
@@ -349,7 +436,22 @@ export class AdminService {
     if (params.page) httpParams = httpParams.set('page', params.page.toString());
     if (params.limit) httpParams = httpParams.set('limit', params.limit.toString());
 
-    return this.http.get<PaginatedResponse<BookingDTO>>(`${this.apiUrl}/bookings`, { params: httpParams }).pipe(
+    return this.http.get<any>(`${this.apiUrl}/bookings`, { params: httpParams }).pipe(
+      // Transform Spring Data Page to PaginatedResponse
+      map(response => {
+        console.log('[AdminService] getAllBookings() RAW response:', response);
+        return {
+          data: response.content || response.data || [],
+          total: response.totalElements || response.total || 0,
+          page: response.number || 0,
+          limit: response.size || 10,
+          totalPages: response.totalPages || 1
+        };
+      }),
+      tap(response => {
+        console.log('[AdminService] getAllBookings() SUCCESS - Updating BehaviorSubject with', response.data.length, 'bookings');
+        this.allBookingsSubject.next(response.data);
+      }),
       catchError(error => {
         this.handleError(error);
         return throwError(() => error);
@@ -359,6 +461,7 @@ export class AdminService {
 
   /**
    * Get all requests
+   * FIXED: Transforms Spring Data Page<RequestDTO> to PaginatedResponse<RequestDTO>
    */
   getAllRequests(params: Partial<PaginationParams> = {}): Observable<PaginatedResponse<RequestDTO>> {
     let httpParams = new HttpParams();
@@ -366,7 +469,22 @@ export class AdminService {
     if (params.page) httpParams = httpParams.set('page', params.page.toString());
     if (params.limit) httpParams = httpParams.set('limit', params.limit.toString());
 
-    return this.http.get<PaginatedResponse<RequestDTO>>(`${this.apiUrl}/requests`, { params: httpParams }).pipe(
+    return this.http.get<any>(`${this.apiUrl}/requests`, { params: httpParams }).pipe(
+      // Transform Spring Data Page to PaginatedResponse
+      map(response => {
+        console.log('[AdminService] getAllRequests() RAW response:', response);
+        return {
+          data: response.content || response.data || [],
+          total: response.totalElements || response.total || 0,
+          page: response.number || 0,
+          limit: response.size || 10,
+          totalPages: response.totalPages || 1
+        };
+      }),
+      tap(response => {
+        console.log('[AdminService] getAllRequests() SUCCESS - Updating BehaviorSubject with', response.data.length, 'requests');
+        this.allRequestsSubject.next(response.data);
+      }),
       catchError(error => {
         this.handleError(error);
         return throwError(() => error);

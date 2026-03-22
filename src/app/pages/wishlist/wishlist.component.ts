@@ -79,20 +79,23 @@ export class WishlistComponent implements OnInit {
   }
 
   addToBag(item: WishlistItem): void {
-    const dialogRef = this.dialog.open(AddToCartDialogComponent, {
-      width: '500px',
-      data: { product: item }
-    });
 
-    dialogRef.afterClosed().subscribe(result => {
-      if (result) {
-        // Item was successfully added to cart
-        console.log('Item added to cart:', result);
-        // Could show a success message or navigate to cart
-        // this.router.navigate(['/cart']);
-      }
-    });
-  }
+  const mappedProduct = this.mapToProduct(item); // ✅ reuse your mapper
+
+  const dialogRef = this.dialog.open(AddToCartDialogComponent, {
+    width: '420px',
+    maxWidth: '95vw',
+    panelClass: 'custom-dialog-container',
+    data: { product: mappedProduct } // ✅ correct data
+  });
+
+  dialogRef.afterClosed().subscribe(result => {
+    if (result) {
+      console.log('Item added to cart:', result);
+    }
+  });
+}
+  
 
   shareWishlist(): void {
     // TODO: Implement share functionality

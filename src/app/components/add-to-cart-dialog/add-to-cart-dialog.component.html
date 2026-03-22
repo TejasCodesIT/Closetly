@@ -1,24 +1,128 @@
 <div class="dialog-container">
-  <h2 mat-dialog-title>Add to Bag</h2>
+  <!-- HEADER -->
+  <div class="dialog-header">
+    <h2 class="dialog-title">Add to Bag</h2>
+    <button class="close-btn" (click)="closeDialog()" aria-label="Close dialog">
+      ✕
+    </button>
+  </div>
 
-  <mat-dialog-content>
-    <div class="product-info">
-      <img [src]="data.product.images && data.product.images[0] ? data.product.images[0] : 'https://via.placeholder.com/80x100'"
-           [alt]="data.product.title" class="product-image" />
-      <div class="product-details">
-        <h3>{{ data.product.title }}</h3>
-        <p class="brand">{{ data.product.brand || 'BRAND' }}</p>
-        <p class="price">
-          Buy: ₹{{ data.product.buyPrice ?? data.product.salePrice ?? 0 }}
-        </p>
+  <!-- CONTENT -->
+  <div class="dialog-content">
+    <!-- PRODUCT PREVIEW SECTION -->
+    <div class="product-preview">
+      <!-- Product Image -->
+      <div class="product-image-wrapper">
+        <img 
+          [src]="getProductImage()" 
+          [alt]="getProductName()"
+          class="product-image"
+        />
+      </div>
+
+      <!-- Product Info -->
+      <div class="product-info">
+        <h3 class="product-name">{{ getProductName() }}</h3>
+        
+        <div class="product-meta">
+          <span *ngIf="selectedSize" class="product-size">
+            Size: <strong>{{ selectedSize }}</strong>
+          </span>
+        </div>
+        
+        <div class="product-price">
+          <span class="current-price">₹{{ getDisplayPrice() }}</span>
+        </div>
+
+        <div *ngIf="selectedType === 'RENT' && calculatedRentTotal > 0" class="rent-info">
+          <span class="rent-days">{{ getDaysCount() }} days</span>
+          <span class="rent-rate">₹{{ rentPricePerDay }}/day</span>
+        </div>
       </div>
     </div>
-  </mat-dialog-content>
 
-  <mat-dialog-actions align="end">
-    <button mat-button (click)="onCancel()">Cancel</button>
-    <button mat-raised-button color="primary" (click)="onAddToCart()">
+    <!-- BUY vs RENT TOGGLE -->
+    <div class="type-selector">
+      <button 
+        class="type-btn"
+        [class.active]="selectedType === 'BUY'"
+        (click)="selectType('BUY')"
+        type="button">
+        Buy
+      </button>
+      <button 
+        class="type-btn"
+        [class.active]="selectedType === 'RENT'"
+        (click)="selectType('RENT')"
+        type="button">
+        Rent
+      </button>
+    </div>
+
+    <!-- DATE SECTION (RENT ONLY) -->
+    <div *ngIf="selectedType === 'RENT'" class="date-section">
+      <!-- Start Date -->
+      <div class="date-group">
+        <label class="section-label">Start Date</label>
+        <input 
+          type="date"
+          class="date-input"
+          [(ngModel)]="startDate"
+          [min]="minDate"
+          (change)="onStartDateChange()"
+          placeholder="Select start date"
+        />
+      </div>
+
+      <!-- End Date -->
+      <div class="date-group">
+        <label class="section-label">End Date</label>
+        <input 
+          type="date"
+          class="date-input"
+          [(ngModel)]="endDate"
+          [min]="startDate || minDate"
+          (change)="onEndDateChange()"
+          placeholder="Select end date"
+        />
+      </div>
+
+      <!-- Date Error -->
+      <div *ngIf="dateError" class="date-error">
+        ⚠ {{ dateError }}
+      </div>
+
+      <!-- Rental Duration Info -->
+      <div *ngIf="startDate && endDate && !dateError" class="rental-info">
+        <div class="rental-info-row">
+          <span class="label">Duration:</span>
+          <span class="value">{{ getDaysCount() }} days</span>
+        </div>
+        <div class="rental-info-row">
+          <span class="label">Rate:</span>
+          <span class="value">₹{{ rentPricePerDay }}/day</span>
+        </div>
+        <div class="rental-info-row total">
+          <span class="label">Total Price:</span>
+          <span class="value">₹{{ calculatedRentTotal }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="dialog-footer">
+    <div class="footer-price">
+      <span class="price-label">Total Price:</span>
+      <span class="price-value">₹{{ getDisplayPrice() }}</span>
+    </div>
+
+    <button 
+      class="add-to-bag-btn"
+      [disabled]="isAddToBagDisabled()"
+      (click)="addToBag()"
+      type="button">
       Add to Bag
     </button>
-  </mat-dialog-actions>
+  </div>
 </div>

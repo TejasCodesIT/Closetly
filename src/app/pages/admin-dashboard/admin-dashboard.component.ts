@@ -74,27 +74,43 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
     this.error$ = this.adminService.error$;
   }
   ngOnInit(): void {
+    console.log('[AdminDashboard] ngOnInit() - Loading initial dashboard data');
     this.loadDashboard();
   }
 
   ngOnDestroy(): void {
+    console.log('[AdminDashboard] ngOnDestroy() - Cleaning up subscriptions');
     this.destroy$.next();
     this.destroy$.complete();
   }
 
   /**
    * Load complete dashboard data
+   * FIXED: Added proper error handling and console logging
    */
   loadDashboard(): void {
+    console.log('[AdminDashboard] loadDashboard() - Fetching summary data from API');
     this.adminService.loadDashboardData()
       .pipe(takeUntil(this.destroy$))
-      .subscribe();
+      .subscribe({
+        next: (response) => {
+          console.log('[AdminDashboard] loadDashboard() SUCCESS - Data received:', response);
+        },
+        error: (error) => {
+          console.error('[AdminDashboard] loadDashboard() ERROR:', error);
+        },
+        complete: () => {
+          console.log('[AdminDashboard] loadDashboard() COMPLETE');
+        }
+      });
   }
 
   /**
    * Switch between tabs
+   * FIXED: Added logging for tab switching
    */
   selectTab(tab: 'summary' | 'users' | 'products' | 'reported-products' | 'bookings' | 'requests' | 'reviews' | 'logs'): void {
+    console.log('[AdminDashboard] selectTab() - Switching to tab:', tab);
     this.activeTab = tab;
     this.currentPage = 1;
 
@@ -126,8 +142,10 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
 
   /**
    * Load reported products
+   * FIXED: Added proper error handling and logging
    */
   loadReportedProducts(): void {
+    console.log('[AdminDashboard] loadReportedProducts() - Fetching data, page:', this.currentPage);
     this.adminService.loadReportedProducts(
       { page: this.currentPage, limit: this.pageSize },
       {
@@ -136,77 +154,115 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
       }
     )
     .pipe(takeUntil(this.destroy$))
-    .subscribe();
+    .subscribe({
+      next: (response) => {
+        console.log('[AdminDashboard] loadReportedProducts() SUCCESS - Received', response.data.length, 'items');
+      },
+      error: (error) => {
+        console.error('[AdminDashboard] loadReportedProducts() ERROR:', error);
+      }
+    });
   }
 
   /**
    * Load review moderations
+   * FIXED: Added proper error handling and logging
    */
   loadReviewModerations(): void {
+    console.log('[AdminDashboard] loadReviewModerations() - Fetching data, page:', this.currentPage);
     this.adminService.loadReviewModerations(
       { page: this.currentPage, limit: this.pageSize },
       { status: this.reviewStatusFilter || undefined }
     )
     .pipe(takeUntil(this.destroy$))
-    .subscribe();
+    .subscribe({
+      next: (response) => {
+        console.log('[AdminDashboard] loadReviewModerations() SUCCESS - Received', response.data.length, 'items');
+      },
+      error: (error) => {
+        console.error('[AdminDashboard] loadReviewModerations() ERROR:', error);
+      }
+    });
   }
 
   /**
    * Load users
+   * FIXED: Removed manual BehaviorSubject update - service handles it now
    */
   loadUsers(): void {
+    console.log('[AdminDashboard] loadUsers() - Fetching data, page:', this.currentPage);
     this.adminService.getAllUsers({ page: this.currentPage, limit: this.pageSize })
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (response) => {
-          this.adminService.usersSubject.next(response.data);
+          console.log('[AdminDashboard] loadUsers() SUCCESS - Received', response.data.length, 'users');
+        },
+        error: (error) => {
+          console.error('[AdminDashboard] loadUsers() ERROR:', error);
         }
       });
   }
 
   /**
    * Load all products
+   * FIXED: Removed manual BehaviorSubject update - service handles it now
    */
   loadAllProducts(): void {
+    console.log('[AdminDashboard] loadAllProducts() - Fetching data, page:', this.currentPage);
     this.adminService.getAllProducts({ page: this.currentPage, limit: this.pageSize })
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (response) => {
-          this.adminService.allProductsSubject.next(response.data);
+          console.log('[AdminDashboard] loadAllProducts() SUCCESS - Received', response.data.length, 'products');
+        },
+        error: (error) => {
+          console.error('[AdminDashboard] loadAllProducts() ERROR:', error);
         }
       });
   }
 
   /**
    * Load all bookings
+   * FIXED: Removed manual BehaviorSubject update - service handles it now
    */
   loadAllBookings(): void {
+    console.log('[AdminDashboard] loadAllBookings() - Fetching data, page:', this.currentPage);
     this.adminService.getAllBookings({ page: this.currentPage, limit: this.pageSize })
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (response) => {
-          this.adminService.allBookingsSubject.next(response.data);
+          console.log('[AdminDashboard] loadAllBookings() SUCCESS - Received', response.data.length, 'bookings');
+        },
+        error: (error) => {
+          console.error('[AdminDashboard] loadAllBookings() ERROR:', error);
         }
       });
   }
 
   /**
    * Load all requests
+   * FIXED: Removed manual BehaviorSubject update - service handles it now
    */
   loadAllRequests(): void {
+    console.log('[AdminDashboard] loadAllRequests() - Fetching data, page:', this.currentPage);
     this.adminService.getAllRequests({ page: this.currentPage, limit: this.pageSize })
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (response) => {
-          this.adminService.allRequestsSubject.next(response.data);
+          console.log('[AdminDashboard] loadAllRequests() SUCCESS - Received', response.data.length, 'requests');
+        },
+        error: (error) => {
+          console.error('[AdminDashboard] loadAllRequests() ERROR:', error);
         }
       });
   }
 
   /**
    * Load system logs
+   * FIXED: Added proper error handling and logging
    */
   loadSystemLogs(): void {
+    console.log('[AdminDashboard] loadSystemLogs() - Fetching data, page:', this.currentPage);
     this.adminService.loadSystemLogs(
       { page: this.currentPage, limit: this.pageSize },
       {
@@ -215,45 +271,70 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
       }
     )
     .pipe(takeUntil(this.destroy$))
-    .subscribe();
+    .subscribe({
+      next: (response) => {
+        console.log('[AdminDashboard] loadSystemLogs() SUCCESS - Received', response.data.length, 'logs');
+      },
+      error: (error) => {
+        console.error('[AdminDashboard] loadSystemLogs() ERROR:', error);
+      }
+    });
   }
 
   /**
    * Update reported product status
+   * FIXED: Added error handling and logging
    */
   updateProductStatus(product: ReportedProduct, newStatus: string): void {
+    console.log('[AdminDashboard] updateProductStatus() - Updating product', product.productId, 'to status:', newStatus);
     this.adminService.updateReportedProductStatus(product.productId, newStatus)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: () => {
+          console.log('[AdminDashboard] updateProductStatus() SUCCESS');
           this.loadReportedProducts();
+        },
+        error: (error) => {
+          console.error('[AdminDashboard] updateProductStatus() ERROR:', error);
         }
       });
   }
 
   /**
    * Update review moderation status
+   * FIXED: Added error handling and logging
    */
   updateReviewStatus(review: ReviewModeration, status: 'approved' | 'rejected'): void {
+    console.log('[AdminDashboard] updateReviewStatus() - Updating review', review.id, 'to status:', status);
     this.adminService.updateReviewModerationStatus(review.id, status)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: () => {
+          console.log('[AdminDashboard] updateReviewStatus() SUCCESS');
           this.loadReviewModerations();
+        },
+        error: (error) => {
+          console.error('[AdminDashboard] updateReviewStatus() ERROR:', error);
         }
       });
   }
 
   /**
    * Delete a user
+   * FIXED: Added error handling and logging
    */
   deleteUser(userId: number): void {
     if (confirm('Are you sure you want to delete this user?')) {
+      console.log('[AdminDashboard] deleteUser() - Deleting user:', userId);
       this.adminService.deleteUser(userId)
         .pipe(takeUntil(this.destroy$))
         .subscribe({
           next: () => {
+            console.log('[AdminDashboard] deleteUser() SUCCESS');
             this.loadUsers();
+          },
+          error: (error) => {
+            console.error('[AdminDashboard] deleteUser() ERROR:', error);
           }
         });
     }
@@ -261,40 +342,58 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
 
   /**
    * Approve a product
+   * FIXED: Added error handling and logging
    */
   approveProduct(productId: number): void {
+    console.log('[AdminDashboard] approveProduct() - Approving product:', productId);
     this.adminService.approveProduct(productId)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: () => {
+          console.log('[AdminDashboard] approveProduct() SUCCESS');
           this.loadAllProducts();
+        },
+        error: (error) => {
+          console.error('[AdminDashboard] approveProduct() ERROR:', error);
         }
       });
   }
 
   /**
    * Reject a product
+   * FIXED: Added error handling and logging
    */
   rejectProduct(productId: number): void {
+    console.log('[AdminDashboard] rejectProduct() - Rejecting product:', productId);
     this.adminService.rejectProduct(productId)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: () => {
+          console.log('[AdminDashboard] rejectProduct() SUCCESS');
           this.loadAllProducts();
+        },
+        error: (error) => {
+          console.error('[AdminDashboard] rejectProduct() ERROR:', error);
         }
       });
   }
 
   /**
    * Delete a product
+   * FIXED: Added error handling and logging
    */
   deleteProduct(productId: number): void {
     if (confirm('Are you sure you want to delete this product?')) {
+      console.log('[AdminDashboard] deleteProduct() - Deleting product:', productId);
       this.adminService.deleteProduct(productId)
         .pipe(takeUntil(this.destroy$))
         .subscribe({
           next: () => {
+            console.log('[AdminDashboard] deleteProduct() SUCCESS');
             this.loadReportedProducts();
+          },
+          error: (error) => {
+            console.error('[AdminDashboard] deleteProduct() ERROR:', error);
           }
         });
     }
@@ -302,6 +401,7 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
 
   /**
    * Export report in selected format
+   * FIXED: Added error handling and logging
    */
   exportReport(): void {
     const sections = Object.keys(this.exportSections)
@@ -312,6 +412,8 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
       return;
     }
 
+    console.log('[AdminDashboard] exportReport() - Exporting sections:', sections, 'in format:', this.selectedExportType);
+
     const request: ExportReportRequest = {
       format: this.selectedExportType,
       sections: sections
@@ -321,50 +423,67 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (response) => {
-          // Trigger download
+          console.log('[AdminDashboard] exportReport() SUCCESS - Download URL:', response.downloadUrl);
           this.downloadFile(response.downloadUrl, response.filename);
+        },
+        error: (error) => {
+          console.error('[AdminDashboard] exportReport() ERROR:', error);
+          alert('Failed to export report. Check console for details.');
         }
       });
   }
 
   /**
    * Download file
+   * FIXED: Added error handling and logging
    */
   private downloadFile(url: string, filename: string): void {
+    console.log('[AdminDashboard] downloadFile() - Starting download:', filename);
     this.adminService.downloadReport(url)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (blob) => {
+          console.log('[AdminDashboard] downloadFile() SUCCESS - File size:', blob.size);
           const blobUrl = window.URL.createObjectURL(blob);
           const link = document.createElement('a');
           link.href = blobUrl;
           link.download = filename;
           link.click();
           window.URL.revokeObjectURL(blobUrl);
+        },
+        error: (error) => {
+          console.error('[AdminDashboard] downloadFile() ERROR:', error);
+          alert('Failed to download file. Check console for details.');
         }
       });
   }
 
   /**
    * Apply filters for products
+   * FIXED: Added logging
    */
   applyProductFilters(): void {
+    console.log('[AdminDashboard] applyProductFilters() - Status:', this.productStatusFilter, 'Severity:', this.productSeverityFilter);
     this.currentPage = 1;
     this.loadReportedProducts();
   }
 
   /**
    * Apply filters for reviews
+   * FIXED: Added logging
    */
   applyReviewFilters(): void {
+    console.log('[AdminDashboard] applyReviewFilters() - Status:', this.reviewStatusFilter);
     this.currentPage = 1;
     this.loadReviewModerations();
   }
 
   /**
    * Apply filters for logs
+   * FIXED: Added logging
    */
   applyLogFilters(): void {
+    console.log('[AdminDashboard] applyLogFilters() - Level:', this.logLevelFilter, 'Module:', this.logModuleFilter);
     this.currentPage = 1;
     this.loadSystemLogs();
   }
