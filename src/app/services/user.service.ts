@@ -23,4 +23,8 @@ export class UserService {
   getUserStats(): Observable<{activeRentals: number, totalEarnings: number, closetValue: number}> {
     return this.http.get<{activeRentals: number, totalEarnings: number, closetValue: number}>(`${this.apiUrl}/stats`);
   }
+
+  updateProfile(profileData: any): Observable<User> {
+    return this.http.put<User>(`${this.apiUrl}/profile`, profileData);
+  }
 }

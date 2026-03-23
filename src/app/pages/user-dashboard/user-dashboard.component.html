@@ -69,13 +69,24 @@
             <!-- Booking rows (fallback to customer requests in overview) -->
             <div class="booking-row" *ngFor="let booking of myRequests" [class.last]="booking === myRequests[myRequests.length - 1]">
               <div class="booking-item-cell">
-                <img class="booking-item-img" src="https://static.codia.ai/s/image_d508a211-08a2-4305-aa2f-6f752adf173b.png" alt="Item" width="51" height="60" />
+                <img 
+                  class="booking-item-img" 
+                  [src]="bookingProductImage(booking)" 
+                  [alt]="bookingTitle(booking)"
+                  (error)="onImageError($event)"
+                  width="51" 
+                  height="60" 
+                />
                 <div class="booking-item-name">
-                  <span class="booking-name-line">Booking #{{ booking.id }}</span>
-                  <span class="booking-name-line">Product ID: {{ booking.productId }}</span>
+                  <span class="booking-name-line">{{ bookingTitle(booking) }}</span>
+                  <span class="booking-name-line dates">
+                    {{ booking.startDate | date:'MMM d' }} → {{ booking.endDate | date:'MMM d, y' }}
+                  </span>
+                  <span class="booking-name-line price" *ngIf="booking.totalPrice">
+                    ₹{{ booking.totalPrice }}
+                  </span>
                 </div>
               </div>
-              <span class="booking-date">{{ booking.startDate | date:'MMM dd' }} - {{ booking.endDate | date:'MMM dd' }}</span>
               <div class="booking-status">
                 <span class="badge" [ngClass]="{
                   'badge-pending': booking.status === 'PENDING',
@@ -108,13 +119,17 @@
 
             <div class="booking-row" *ngFor="let booking of myRequests" [class.last]="booking === myRequests[myRequests.length - 1]">
               <div class="booking-item-cell">
-                <img class="booking-item-img" [src]="bookingProductImage(booking)" [alt]="bookingProductName(booking)" width="51" height="60" />
+                <img class="booking-item-img" [src]="bookingProductImage(booking)" [alt]="bookingTitle(booking)" (error)="onImageError($event)" width="51" height="60" />
                 <div class="booking-item-name">
-                  <span class="booking-name-line">{{ bookingProductName(booking) }}</span>
-                  <span class="booking-name-line">Booking #{{ booking.id }}</span>
+                  <span class="booking-name-line">{{ bookingTitle(booking) }}</span>
+                  <span class="booking-name-line dates">
+                    {{ booking.startDate | date:'MMM d' }} → {{ booking.endDate | date:'MMM d, y' }}
+                  </span>
+                  <span class="booking-name-line price" *ngIf="booking.totalPrice">
+                    ₹{{ booking.totalPrice }}
+                  </span>
                 </div>
               </div>
-              <span class="booking-date">{{ booking.startDate | date:'MMM dd' }} - {{ booking.endDate | date:'MMM dd' }}</span>
               <div class="booking-status">
                 <span [class]="getStatusBadgeClass(booking.status)">{{ booking.status }}</span>
               </div>
@@ -143,11 +158,16 @@
             <div class="booking-row" *ngFor="let booking of myProductBookings" [class.last]="booking === myProductBookings[myProductBookings.length - 1]">
               <div class="booking-item-cell">
                 <div class="booking-item-name">
-                  <span class="booking-name-line">{{ bookingProductName(booking) }}</span>
+                  <span class="booking-name-line">{{ bookingTitle(booking) }}</span>
                   <span class="booking-name-line">{{ bookingCustomerName(booking) }}</span>
+                  <span class="booking-name-line dates">
+                    {{ booking.startDate | date:'MMM d' }} → {{ booking.endDate | date:'MMM d, y' }}
+                  </span>
+                  <span class="booking-name-line price" *ngIf="booking.totalPrice">
+                    ₹{{ booking.totalPrice }}
+                  </span>
                 </div>
               </div>
-              <span class="booking-date">{{ booking.startDate | date:'MMM dd' }} - {{ booking.endDate | date:'MMM dd' }}</span>
               <div class="booking-status">
                 <span [class]="getStatusBadgeClass(booking.status)">{{ booking.status }}</span>
               </div>

@@ -15,7 +15,13 @@ export interface Booking {
   status: 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED';
   message?: string;
 
-  // Optional fields when API populates relations/DTOs
+  // Product details for UI display
+  productTitle: string;
+  productBrand?: string;
+  productImageUrl?: string;
+  totalPrice?: number;
+
+  // Optional fields when API populates relations/DTOs (deprecated, use above)
   productName?: string;
   productImage?: string;
   customerName?: string;

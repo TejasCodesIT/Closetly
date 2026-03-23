@@ -561,4 +561,12 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
       minute: '2-digit'
     });
   }
+
+  /**
+   * Handle image load errors - set fallback image
+   */
+  onImageError(event: any): void {
+    console.log('[AdminDashboard] Image failed to load, using fallback');
+    event.target.src = 'assets/no-image.png';
+  }
 }

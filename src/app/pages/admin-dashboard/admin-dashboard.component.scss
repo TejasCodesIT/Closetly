@@ -1111,3 +1111,51 @@ $info-color: #3b82f6;
     }
   }
 }
+
+// Product Image Cell Styles
+.cell-image {
+  width: 80px;
+  text-align: center;
+  vertical-align: middle;
+
+  .product-thumbnail {
+    max-width: 70px;
+    max-height: 70px;
+    border-radius: 0.5rem;
+    object-fit: cover;
+    border: 1px solid $border-color;
+  }
+
+  .no-image-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 70px;
+    height: 70px;
+    background: $card-bg;
+    border-radius: 0.5rem;
+    border: 1px dashed $border-color;
+    font-size: 1.5rem;
+  }
+}
+
+// Product Details Cell Styles
+.cell-product-details {
+  .product-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+
+    .product-title {
+      font-weight: 600;
+      color: $text-primary;
+      word-break: break-word;
+    }
+
+    .product-brand {
+      font-size: 0.85rem;
+      color: $text-secondary;
+      font-style: italic;
+    }
+  }
+}

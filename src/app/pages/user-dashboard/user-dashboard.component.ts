@@ -11,7 +11,9 @@ import { Booking } from '../../models/booking.model';
 import { Notification } from '../../models/notification.model';
 import { Product } from '../../models/product.model';
 import { WishlistItem } from '../../models/wishlist.model';
-import { SidebarComponent, DashboardSection } from '../../components/sidebar/sidebar.component';
+import { SidebarComponent } from '../../components/sidebar/sidebar.component';
+
+type DashboardSection = 'dashboard' | 'myBookings' | 'bookingRequests' | 'myProducts' | 'profile' | 'messages';
 
 @Component({
   selector: 'app-user-dashboard',
@@ -178,16 +180,23 @@ export class UserDashboardComponent implements OnInit {
     }
   }
 
-  bookingProductName(b: Booking): string {
-    return b.productName || `Product ID: ${b.productId}`;
+  bookingTitle(b: Booking): string {
+    if (b.productTitle) {
+      return b.productBrand ? `${b.productTitle} (${b.productBrand})` : b.productTitle;
+    }
+    return b.productName || `Product #${b.productId}`;
   }
 
   bookingProductImage(b: Booking): string {
-    return b.productImage || 'https://static.codia.ai/s/image_d508a211-08a2-4305-aa2f-6f752adf173b.png';
+    return b.productImageUrl || b.productImage || 'https://static.codia.ai/s/image_d508a211-08a2-4305-aa2f-6f752adf173b.png';
   }
 
   bookingCustomerName(b: Booking): string {
     return b.customerName || `Customer ID: ${b.customerId}`;
+  }
+
+  onImageError(event: any): void {
+    event.target.src = 'https://via.placeholder.com/80x100?text=No+Image';
   }
 
   loadNotifications(): void {

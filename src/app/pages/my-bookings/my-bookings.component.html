@@ -16,13 +16,14 @@
 
 <section class="list" *ngIf="!loading && filtered().length > 0">
   <article class="card booking" *ngFor="let b of filtered()">
-    <img class="img" [src]="b.productImage || 'https://via.placeholder.com/80x100'" [alt]="titleFor(b)" />
+    <img class="img" [src]="b.productImageUrl || b.productImage || 'https://via.placeholder.com/80x100'" [alt]="titleFor(b)" (error)="onImageError($event)" />
     <div class="info">
       <div class="top">
         <div class="name">{{ titleFor(b) }}</div>
         <span [class]="badgeClass(b.status)">{{ b.status }}</span>
       </div>
       <div class="meta">{{ b.startDate | date:'MMM dd, yyyy' }} → {{ b.endDate | date:'MMM dd, yyyy' }}</div>
+      <div class="price" *ngIf="b.totalPrice">₹{{ b.totalPrice }}</div>
     </div>
     <div class="actions" *ngIf="b.status === 'APPROVED'">
       <button class="btn chat" type="button" (click)="openChatForBooking(b)">

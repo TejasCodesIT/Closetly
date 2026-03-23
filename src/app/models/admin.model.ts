@@ -149,6 +149,8 @@ export interface BookingDTO {
   id: number;
   productId: number;
   productTitle: string;
+  productBrand?: string;
+  productImageUrl?: string;
   buyerId: number;
   buyerName: string;
   sellerId: number;

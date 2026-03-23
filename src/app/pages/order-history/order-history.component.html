@@ -10,7 +10,7 @@
 
 <section class="list" *ngIf="!loading && bookings.length > 0">
   <article class="card item" *ngFor="let b of bookings">
-    <img class="img" [src]="b.productImage || 'https://via.placeholder.com/80x100'" [alt]="titleFor(b)" />
+    <img class="img" [src]="b.productImageUrl || b.productImage || 'https://via.placeholder.com/80x100'" [alt]="titleFor(b)" (error)="onImageError($event)" />
     <div class="info">
       <div class="name">{{ titleFor(b) }}</div>
       <div class="meta">
@@ -18,9 +18,9 @@
         <span class="dot">•</span>
         <span>{{ durationDays(b) }} day{{ durationDays(b) !== 1 ? 's' : '' }}</span>
       </div>
-      <div class="price-row">
+      <div class="price-row" *ngIf="b.totalPrice">
         <span class="label">Total</span>
-        <span class="value">—</span>
+        <span class="value">₹{{ b.totalPrice }}</span>
       </div>
     </div>
     <div class="row-actions">

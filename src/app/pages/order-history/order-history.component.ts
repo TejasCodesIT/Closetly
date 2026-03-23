@@ -48,6 +48,9 @@ export class OrderHistoryComponent implements OnInit {
   }
 
   titleFor(b: Booking): string {
+    if (b.productTitle) {
+      return b.productBrand ? `${b.productTitle} (${b.productBrand})` : b.productTitle;
+    }
     return b.productName || `Product #${b.productId}`;
   }
 
@@ -120,6 +123,10 @@ export class OrderHistoryComponent implements OnInit {
 
   isActionLoading(id: number): boolean {
     return this.actionLoadingIds.has(id);
+  }
+
+  onImageError(event: any): void {
+    event.target.src = 'https://via.placeholder.com/80x100?text=No+Image';
   }
 }
 

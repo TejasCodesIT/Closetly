@@ -87,6 +87,9 @@ export class BookingRequestsComponent implements OnInit {
   }
 
   titleFor(b: Booking): string {
+    if (b.productTitle) {
+      return b.productBrand ? `${b.productTitle} (${b.productBrand})` : b.productTitle;
+    }
     return b.productName || `Product #${b.productId}`;
   }
 

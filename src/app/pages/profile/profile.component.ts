@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators, FormControl } from '@angular/forms';
 import { AuthService } from '../../services/auth.service';
+import { UserService } from '../../services/user.service';
 import { User } from '../../models/auth.model';
 
 @Component({
@@ -26,6 +27,7 @@ export class ProfileComponent implements OnInit {
 
   constructor(
     private authService: AuthService,
+    private userService: UserService,
     private formBuilder: FormBuilder
   ) {
     this.editForm = this.formBuilder.group({
@@ -44,18 +46,19 @@ export class ProfileComponent implements OnInit {
   }
 
   ngOnInit(): void {
-   this.authService.getCurrentUser().subscribe(user => {
-  this.currentUser = user;
-});
-    if (this.currentUser) {
-      this.editForm.patchValue({
-        fullName: this.currentUser.fullName,
-        email: this.currentUser.email,
-        latitude: this.currentUser.latitude,
-        longitude: this.currentUser.longitude
-      });
-    }
-    this.loading = false;
+    this.authService.getCurrentUser().subscribe(user => {
+      this.currentUser = user;
+      if (this.currentUser) {
+        this.editForm.patchValue({
+          fullName: this.currentUser.fullName,
+          email: this.currentUser.email,
+          phoneNumber: this.currentUser.phoneNumber || '',
+          latitude: this.currentUser.latitude,
+          longitude: this.currentUser.longitude
+        });
+      }
+      this.loading = false;
+    });
   }
 
   cancelEdit(): void {
@@ -74,9 +77,28 @@ export class ProfileComponent implements OnInit {
 
   saveChanges(): void {
     if (this.editForm.invalid) return;
-    // Call API to update user profile
-    console.log('Updating profile:', this.editForm.value);
-    this.isEditMode = false;
+    const formData = this.editForm.value;
+    console.log('Updating profile:', formData);
+    
+    this.userService.updateProfile(formData).subscribe({
+      next: (response: User) => {
+        console.log('Profile updated successfully:', response);
+        this.currentUser = response;
+        this.editForm.patchValue({
+          fullName: response.fullName,
+          email: response.email,
+          phoneNumber: response.phoneNumber || '',
+          latitude: response.latitude,
+          longitude: response.longitude
+        });
+        this.isEditMode = false;
+        alert('Profile updated successfully!');
+      },
+      error: (error) => {
+        console.error('Error updating profile:', error);
+        alert('Failed to update profile. Please try again.');
+      }
+    });
   }
 
   enterEditMode(): void {

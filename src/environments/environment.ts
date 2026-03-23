@@ -1,4 +1,4 @@
 export const environment = {
   production: false,
-  apiUrl: 'https://right-experiences-pressed-competition.trycloudflare.com',
-  wsUrl: 'https://right-experiences-pressed-competition.trycloudflare.com/ws-chat'};
+  apiUrl: 'https://parks-fees-insertion-bristol.trycloudflare.com',
+  wsUrl: 'https://parks-fees-insertion-bristol.trycloudflare.com/ws-chat'};

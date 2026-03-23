@@ -66,6 +66,9 @@ export class MyBookingsComponent implements OnInit {
   }
 
   titleFor(b: Booking): string {
+    if (b.productTitle) {
+      return b.productBrand ? `${b.productTitle} (${b.productBrand})` : b.productTitle;
+    }
     return b.productName || `Product #${b.productId}`;
   }
 
@@ -73,6 +76,10 @@ export class MyBookingsComponent implements OnInit {
     if (status === 'APPROVED') return 'badge approved';
     if (status === 'REJECTED' || status === 'CANCELLED') return 'badge rejected';
     return 'badge pending';
+  }
+
+  onImageError(event: any): void {
+    event.target.src = 'https://via.placeholder.com/80x100?text=No+Image';
   }
 
   openChatForBooking(b: Booking): void {

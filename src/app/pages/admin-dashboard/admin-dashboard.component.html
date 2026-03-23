@@ -399,7 +399,8 @@
           <table class="data-table">
             <thead>
               <tr>
-                <th>Product</th>
+                <th>Product Image</th>
+                <th>Product Details</th>
                 <th>Buyer</th>
                 <th>Seller</th>
                 <th>Dates</th>
@@ -410,7 +411,22 @@
             </thead>
             <tbody>
               <tr *ngFor="let booking of bookings" class="table-row">
-                <td class="cell-title">{{ booking.productTitle }}</td>
+                <td class="cell-image">
+                  <img *ngIf="booking.productImageUrl; else noImageTemplate" 
+                       [src]="booking.productImageUrl" 
+                       [alt]="booking.productTitle"
+                       class="product-thumbnail"
+                       (error)="onImageError($event)">
+                  <ng-template #noImageTemplate>
+                    <div class="no-image-placeholder">📷</div>
+                  </ng-template>
+                </td>
+                <td class="cell-product-details">
+                  <div class="product-info">
+                    <div class="product-title">{{ booking.productTitle }}</div>
+                    <div class="product-brand" *ngIf="booking.productBrand">{{ booking.productBrand }}</div>
+                  </div>
+                </td>
                 <td>{{ booking.buyerName }}</td>
                 <td>{{ booking.sellerName }}</td>
                 <td>{{ formatDate(booking.startDate) }} - {{ formatDate(booking.endDate) }}</td>

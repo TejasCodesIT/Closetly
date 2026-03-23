@@ -7,7 +7,7 @@ import { CartService } from '../../services/cart.service';
 import { OrderService } from '../../services/order.service';
 import { ToastService } from '../../services/toast.service';
 import { CartItem, CartItemType } from '../../models/cart.model';
-import { Order } from '../../models/order.model';
+import { Order, CreateOrderRequest, OrderItemRequest } from '../../models/order.model';
 import { getErrorMessage } from '../../utils/error.utils';
 
 @Component({
@@ -106,28 +106,29 @@ export class CheckoutComponent implements OnInit {
     if (this.items.length === 0 || this.loading) return;
     this.loading = true;
 
-    // For now, create orders for BUY items only
-    // RENT items would need different handling (booking creation)
-    const buyItems = this.items.filter(item => (item.type || '').toUpperCase() === 'BUY');
+    // Create order items from cart items
+    const orderItems: OrderItemRequest[] = this.items.map(item => ({
+      productId: item.product.id,
+      type: (item.type || '').toString().toUpperCase() as 'BUY' | 'RENT',
+      quantity: item.quantity || 1,
+      startDate: item.startDate,
+      endDate: item.endDate
+    }));
 
-    if (buyItems.length === 0) {
-      this.toast.error('No items available for purchase');
-      this.loading = false;
-      return;
-    }
+    const request: CreateOrderRequest = {
+      items: orderItems
+    };
 
-    const requests = buyItems.map(item => this.orderService.createOrder(item.product.id));
-
-    forkJoin(requests).subscribe({
-      next: (orders: Order[]) => {
+    this.orderService.createOrderWithItems(request).subscribe({
+      next: (order: Order) => {
         // Store purchased orders for chat access (product detail shows "Chat with Seller")
         try {
           const existingRaw = localStorage.getItem('closetly_purchased_orders_v1');
           const existing = existingRaw ? JSON.parse(existingRaw) : [];
-          const mapped = (orders ?? []).map(o => ({
-            productId: o.product?.id,
-            orderId: o.id
-          })).filter(x => typeof x.productId === 'number');
+          const mapped = order.orderItems.map(item => ({
+            productId: item.productId,
+            orderId: order.id
+          }));
 
           const merged = [
             ...(Array.isArray(existing) ? existing : []),

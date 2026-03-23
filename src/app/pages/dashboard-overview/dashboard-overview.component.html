@@ -38,7 +38,7 @@
 
   <div class="list" *ngIf="!loading && recent.length > 0">
     <div class="item" *ngFor="let r of recent">
-      <img class="img" [src]="r.booking.productImage || 'https://via.placeholder.com/80x100'" [alt]="titleFor(r.booking)" />
+      <img class="img" [src]="r.booking.productImageUrl || r.booking.productImage || 'https://via.placeholder.com/80x100'" [alt]="titleFor(r.booking)" (error)="onImageError($event)" />
       <div class="info">
         <div class="top">
           <span class="what">{{ r.label }}</span>
@@ -46,6 +46,7 @@
         </div>
         <div class="name">{{ titleFor(r.booking) }}</div>
         <div class="meta">{{ r.booking.startDate | date:'MMM dd' }} → {{ r.booking.endDate | date:'MMM dd, yyyy' }}</div>
+        <div class="price" *ngIf="r.booking.totalPrice">₹{{ r.booking.totalPrice }}</div>
       </div>
     </div>
   </div>
