@@ -116,12 +116,12 @@ export class ProductDetailComponent implements OnInit {
     });
   }
 
-  private getEffectiveProductType(): 'RENT' | 'BUY' | 'BOTH' {
-    if (!this.product) return 'BUY';
-    if (this.product.productType) return this.product.productType;
+  private getEffectiveProductType(): 'RENT' | 'SALE' | 'BOTH' {
+    if (!this.product) return 'SALE';
+    if (this.product.productType) return this.product.productType as 'RENT' | 'SALE' | 'BOTH';
     if (this.product.isForRent && this.product.isForSale) return 'BOTH';
     if (this.product.isForRent) return 'RENT';
-    return 'BUY';
+    return 'SALE';
   }
 
   canRent(): boolean {
@@ -131,7 +131,7 @@ export class ProductDetailComponent implements OnInit {
 
   canBuy(): boolean {
     const t = this.getEffectiveProductType();
-    return t === 'BUY' || t === 'BOTH';
+    return t === 'SALE' || t === 'BOTH';
   }
 
   getBuyPrice(): number {

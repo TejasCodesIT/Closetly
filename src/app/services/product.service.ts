@@ -49,7 +49,43 @@ listProducts(page: number = 0, size: number = 20): Observable<ProductPage> {
     );
   }
 
+  uploadImage(file: File): Observable<string> {
+    const formData = new FormData();
+    formData.append('file', file);
+    return this.http.post<{url: string; message: string; success: boolean}>(`${environment.apiUrl}/api/images/upload`, formData)
+      .pipe(
+        map(response => {
+          if (!response.success) {
+            throw new Error(response.message || 'Image upload failed');
+          }
+          if (!response.url) {
+            throw new Error('No image URL returned from server');
+          }
+          return response.url;
+        })
+      );
+  }
+
   createProduct(request: ProductRequest): Observable<Product> {
+    console.log('[ProductService.createProduct] Received request');
+    console.log('[ProductService.createProduct] Images field:', request.images);
+    console.log('[ProductService.createProduct] Images is array?', Array.isArray(request.images));
+    console.log('[ProductService.createProduct] Images type:', typeof request.images);
+    
+    // Verify images before sending
+    if (!Array.isArray(request.images)) {
+      console.error('[ProductService.createProduct] ERROR: images is not an array!', typeof request.images);
+      throw new Error('Images must be an array');
+    }
+    
+    console.log('[ProductService.createProduct] Images count:', request.images.length);
+    request.images.forEach((img, i) => {
+      console.log(`[ProductService.createProduct] Image ${i}:`, img);
+    });
+    
+    // Log the exact JSON that will be sent in the HTTP body
+    console.log('[ProductService.createProduct] HTTP Body (stringified):', JSON.stringify(request, null, 2));
+    
     return this.http.post<Product>(this.apiUrl, request);
   }
 

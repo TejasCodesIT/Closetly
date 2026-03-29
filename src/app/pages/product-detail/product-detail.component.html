@@ -11,13 +11,18 @@
     </div>
 
     <div class="thumbnail-list">
-      <img
-        *ngFor="let img of getImages(); let i = index"
-        [src]="img"
-        [class.active]="i === currentImageIndex"
-        (click)="setCurrentImage(i)"
-      />
+  <ng-container *ngFor="let img of getImages(); let i = index">
+    
+    <img *ngIf="i < 4"
+         [src]="img"
+         (click)="setCurrentImage(i)" />
+
+    <div *ngIf="i === 4" class="more-images">
+      +{{ getImages().length - 4 }}
     </div>
+
+  </ng-container>
+</div>
 
   </div>
 

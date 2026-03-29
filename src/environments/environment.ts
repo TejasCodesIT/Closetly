@@ -1,4 +1,6 @@
 export const environment = {
   production: false,
-  apiUrl: 'https://parks-fees-insertion-bristol.trycloudflare.com',
-  wsUrl: 'https://parks-fees-insertion-bristol.trycloudflare.com/ws-chat'};
+  apiUrl: 'http://localhost:8080',
+  wsUrl: 'http://localhost:8080/ws-chat'
+
+};

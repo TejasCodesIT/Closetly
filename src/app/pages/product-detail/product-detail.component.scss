@@ -68,25 +68,43 @@
   }
 
   .thumbnail-list {
-    display: flex;
-    gap: 10px;
-    margin-top: 10px;
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+  overflow-x: auto;        /* ✅ enable horizontal scroll */
+  padding-bottom: 5px;
+  scrollbar-width: thin;   /* Firefox */
+}
 
-    img {
-      width: 70px;
-      height: 90px;
-      object-fit: cover;
-      cursor: pointer;
-      border-radius: 6px;
-      opacity: 0.6;
-      border: 2px solid transparent;
+.thumbnail-list::-webkit-scrollbar {
+  height: 6px;
+}
 
-      &.active {
-        opacity: 1;
-        border: 2px solid #a855f7;
-      }
-    }
-  }
+.thumbnail-list::-webkit-scrollbar-thumb {
+  background: #6b21a8;
+  border-radius: 10px;
+}
+
+.thumbnail-list img {
+  flex: 0 0 auto;   /* ✅ prevents shrinking */
+  width: 70px;
+  height: 90px;
+}
+.image-section {
+  max-width: 500px;   /* prevents overflow */
+}
+}
+
+.more-images {
+  width: 70px;
+  height: 90px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0,0,0,0.6);
+  color: #fff;
+  border-radius: 6px;
+  cursor: pointer;
 }
 
 /* INFO SECTION */

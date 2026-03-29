@@ -48,6 +48,7 @@ export interface ProductRequest {
   title: string;
   description?: string;
   brand?: string;
+  category?: string;
   size?: string;
   condition?: string;
   productType?: 'RENT' | 'BUY' | 'BOTH';

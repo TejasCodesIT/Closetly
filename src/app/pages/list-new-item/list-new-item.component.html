@@ -27,8 +27,8 @@
 
     <!-- Uploaded Images Preview -->
     <div class="images-preview" *ngIf="images.length > 0">
-      <div class="image-item" *ngFor="let image of images; let i = index">
-        <img [src]="getImageUrl(image)" alt="Uploaded image" />
+      <div class="image-item" *ngFor="let image of images; let i = index; trackBy: trackByImage">
+        <img [src]="image.preview" alt="Uploaded image" />
         <button type="button" (click)="removeImage(i)">×</button>
       </div>
     </div>
@@ -100,6 +100,18 @@
         </div>
       </div>
 
+      <!-- Description -->
+      <div class="description-field">
+        <label class="field-label">Description (Optional)</label>
+        <textarea 
+          class="description-textarea"
+          formControlName="description" 
+          placeholder="Describe your product - condition, brand details, any flaws or special features, care instructions, etc."
+          rows="4">
+        </textarea>
+        <p class="field-hint">{{ 1500 - (itemForm.get('description')?.value?.length || 0) }} characters remaining</p>
+      </div>
+
       <!-- Pricing -->
       <div class="pricing-section">
         <div class="pricing-header">
@@ -107,12 +119,15 @@
             <img src="https://static.codia.ai/s/image_cf2c7750-e263-41a5-ac78-bef3abea6247.png" alt="bar" width="5" height="28" />
             <h2>Pricing</h2>
           </div>
-          <div class="dual-badge"><span>DUAL LISTING</span></div>
+          <div class="listing-type-controls">
+            <button type="button" class="type-btn" [class.active]="listingType === 'RENT'" (click)="onListingTypeChange('RENT')">Rent</button>
+            <button type="button" class="type-btn" [class.active]="listingType === 'BUY'" (click)="onListingTypeChange('BUY')">Buy</button>
+            <button type="button" class="type-btn" [class.active]="listingType === 'BOTH'" (click)="onListingTypeChange('BOTH')">Both</button>
+          </div>
         </div>
 
         <div class="pricing-panels">
-          <!-- Daily Rental -->
-          <div class="pricing-panel">
+          <div class="pricing-panel" *ngIf="listingType === 'RENT' || listingType === 'BOTH'">
             <div class="price-panel-header">
               <img src="https://static.codia.ai/s/image_3979251f-5bae-4efe-a547-9f2ff2292f3c.png" alt="calendar" width="18" height="20" />
               <span>Daily Rental Price</span>
@@ -125,16 +140,16 @@
             <p class="price-hint">Recommended: $15 - $25/day</p>
           </div>
 
-          <!-- Resale -->
-          <div class="pricing-panel">
+          <div class="pricing-panel" *ngIf="listingType === 'BUY' || listingType === 'BOTH'">
             <div class="price-panel-header">
               <img src="https://static.codia.ai/s/image_3112a5b7-75e4-44ea-b6f7-f052e25b8662.png" alt="tag" width="16" height="20" />
               <span>Resale Price</span>
             </div>
-            <div class="price-input-wrap">
+            <div class="price-input-wrap" [class.error]="itemForm.get('salePrice')?.invalid && itemForm.get('salePrice')?.touched">
               <img class="dollar-icon" src="https://static.codia.ai/s/image_096c35dc-45c6-4b17-a5e6-624d558a5c6b.png" alt="$" width="8" height="14" />
               <input type="number" formControlName="salePrice" placeholder="0.00" step="0.01" />
             </div>
+            <div class="field-error" *ngIf="itemForm.get('salePrice')?.invalid && itemForm.get('salePrice')?.touched">Sale price is required</div>
             <p class="price-hint">Sell it for good when you're ready.</p>
           </div>
         </div>
