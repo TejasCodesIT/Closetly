@@ -19,12 +19,22 @@
     <span>My Bookings</span>
   </a>
 
+  <a *ngIf="authService.isAuthenticated()" class="nav-link" routerLink="/dashboard/my-orders" routerLinkActive="active" (click)="onLinkClick()">
+    <img src="https://static.codia.ai/s/image_b56a1d81-3e06-4e02-b64a-a51868663efe.png" alt="My Orders icon" width="22" height="21" />
+    <span>My Orders</span>
+  </a>
+
   <a *ngIf="authService.isAuthenticated()" class="nav-link" routerLink="/requests" routerLinkActive="active" (click)="onLinkClick()">
     <img src="https://static.codia.ai/s/image_9547a690-fa49-4fa5-b6fe-fe3c35163055.png" alt="Booking Requests icon" width="20" height="26" />
     <span>
       Booking Requests
       <span class="count-badge" *ngIf="pendingBookingRequests > 0">{{ pendingBookingRequests }}</span>
     </span>
+  </a>
+
+  <a *ngIf="authService.isAuthenticated()" class="nav-link" routerLink="/dashboard/order-requests" routerLinkActive="active" (click)="onLinkClick()">
+    <img src="https://static.codia.ai/s/image_9547a690-fa49-4fa5-b6fe-fe3c35163055.png" alt="Order Requests icon" width="20" height="26" />
+    <span>Order Requests</span>
   </a>
 
   <a *ngIf="authService.isAuthenticated()" class="nav-link" routerLink="/history" routerLinkActive="active" (click)="onLinkClick()">

@@ -54,6 +54,12 @@
   <div class="product-content">
 
     <p class="brand" *ngIf="product.brand">{{ product.brand }}</p>
+    
+    <!-- LOCATION INFO -->
+    <div class="location-info" *ngIf="product.city || product.distance !== undefined">
+      <span class="city" *ngIf="product.city">{{ product.city }}</span>
+      <span class="distance" *ngIf="product.distance !== undefined && product.distance !== null"> • {{ product.distance | number:'1.1-1' }} km away</span>
+    </div>
 
     <!-- PRICE -->
     <div class="price-box">

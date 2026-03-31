@@ -31,5 +31,22 @@ export class OrderService {
   getOrderById(orderId: number): Observable<Order> {
     return this.http.get<Order>(`${this.apiUrl}/${orderId}`);
   }
+
+  // ========== NEW METHODS FOR BUY FLOW ==========
+
+  // Get orders received by seller (for approval/rejection)
+  getSellerOrders(): Observable<Order[]> {
+    return this.http.get<Order[]>(`${this.apiUrl}/seller`);
+  }
+
+  // Approve order (seller only)
+  approveOrder(orderId: number): Observable<Order> {
+    return this.http.post<Order>(`${this.apiUrl}/${orderId}/approve`, {});
+  }
+
+  // Reject order (seller only)
+  rejectOrder(orderId: number): Observable<Order> {
+    return this.http.post<Order>(`${this.apiUrl}/${orderId}/reject`, {});
+  }
 }
 

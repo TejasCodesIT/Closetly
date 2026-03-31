@@ -5,6 +5,8 @@ import { RouterLink } from '@angular/router';
 import { ActivatedRoute } from '@angular/router';
 import { Router } from '@angular/router';
 import { ProductService } from '../../services/product.service';
+import { LocationService } from '../../services/location.service';
+import { LocationModel } from '../../models/location.model';
 import { Product } from '../../models/product.model';
 import { ProductCardComponent } from '../../components/product-card/product-card.component';
 import { MobileFilterPanelComponent } from '../../components/mobile-filter-panel/mobile-filter-panel.component';
@@ -42,6 +44,8 @@ export class ProductsComponent implements OnInit {
   totalPages = 0;
 
   loading = false;
+  locationError = '';
+  selectedLocation: LocationModel | null = null;
 
   searchQuery = '';
   sortBy = 'newest';
@@ -67,6 +71,7 @@ export class ProductsComponent implements OnInit {
 
   sortOptions = [
     { value: 'newest', label: 'Newest' },
+    { value: 'distance', label: 'Nearest First' },
     { value: 'price-low', label: 'Price: Low to High' },
     { value: 'price-high', label: 'Price: High to Low' },
     { value: 'popular', label: 'Most Popular' }
@@ -108,6 +113,7 @@ export class ProductsComponent implements OnInit {
 
   constructor(
     private productService: ProductService,
+    private locationService: LocationService,
     private route: ActivatedRoute,
     private router: Router,
     private searchState: SearchStateService
@@ -159,6 +165,23 @@ export class ProductsComponent implements OnInit {
     })
   );
 
+  // Track location updates
+  this.subs.add(
+    this.locationService.location$.subscribe(location => {
+      this.selectedLocation = location;
+      this.locationError = '';
+      this.currentPage = 0;
+      this.loadProducts();
+    })
+  );
+
+  if (!this.selectedLocation) {
+    // no preset location, attempt to get browser location
+    this.locationService.getCurrentLocationFromBrowser().catch((err) => {
+      this.locationError = err.message || 'Could not detect location. Please set location manually.';
+      this.loadProducts();
+    });
+  }
 }
 
   loadProducts(): void {
@@ -176,20 +199,19 @@ export class ProductsComponent implements OnInit {
       priceMax: this.priceMax || null
     };
 
-    this.productService
-      .searchProducts(this.currentPage, this.pageSize, filters)
-      .subscribe({
+    const request$ = this.selectedLocation
+      ? this.productService.getNearbyProducts(this.selectedLocation.lat, this.selectedLocation.lng, 20, this.currentPage, this.pageSize, this.sortBy || 'distance')
+      : this.productService.searchProducts(this.currentPage, this.pageSize, filters);
 
-        next: (response: ProductSearchResponse) => {
-
-         this.products = response.products ?? [];
-this.totalElements = response.totalElements ?? 0;
-this.totalPages = response.totalPages ?? 0;
-this.currentPage = response.currentPage ?? 0;
-this.pageSize = response.pageSize ?? 20;
-
-          this.loading = false;
-        },
+    request$.subscribe({
+      next: (response: ProductSearchResponse) => {
+        this.products = response.products ?? [];
+        this.totalElements = response.totalElements ?? 0;
+        this.totalPages = response.totalPages ?? 0;
+        // Don't override currentPage with response.currentPage to maintain navigation state
+        this.pageSize = response.pageSize ?? 20;
+        this.loading = false;
+      },
 
         error: (error) => {
           console.error('Error loading products:', error);

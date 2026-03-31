@@ -3,6 +3,8 @@ import { CommonModule } from '@angular/common';
 import { RouterLink, RouterLinkActive, Router, NavigationEnd } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { LayoutService } from '../../services/layout.service';
+import { LocationService } from '../../services/location.service';
+import { LocationModel } from '../../models/location.model';
 import { User } from '../../models/auth.model';
 import { filter } from 'rxjs/operators';
 import { ActivatedRoute } from '@angular/router';
@@ -33,11 +35,19 @@ isSidebarOpen = true;      // for SIDEBAR
   showSearchDropdown = false;
   recentSearches: string[] = [];
 
+  // Location state
+  selectedLocation: LocationModel | null = null;
+  locationModalOpen = false;
+  locationSearchControl = new FormControl<string>('', { nonNullable: true });
+  locationError = '';
+  locationHistory: LocationModel[] = [];
+
   private readonly subs = new Subscription();
 
   constructor(
     private authService: AuthService,
     private layout: LayoutService,
+    private locationService: LocationService,
     private router: Router,
     private route: ActivatedRoute,
     private searchState: SearchStateService
@@ -59,12 +69,25 @@ isSidebarOpen = true;      // for SIDEBAR
       })
     );
 
+    // Location updates
+    this.subs.add(
+      this.locationService.location$.subscribe(location => {
+        this.selectedLocation = location;
+        this.locationError = '';
+        if (location) {
+          this.saveLocationHistory(location);
+        }
+      })
+    );
+
     // History list
     this.subs.add(
       this.searchState.history$.subscribe(h => {
         this.recentSearches = h;
       })
     );
+
+    this.loadLocationHistory();
 
     // Debounced input updates (300ms)
     this.subs.add(
@@ -189,7 +212,77 @@ toggleSidebar(): void {
     this.searchState.clearAll();
   }
 
+  toggleLocationModal(): void {
+    this.locationModalOpen = !this.locationModalOpen;
+    this.locationError = '';
+  }
 
+  useCurrentLocation(): void {
+    this.locationService.getCurrentLocationFromBrowser()
+      .then(location => {
+        this.locationService.setLocation(location);
+        this.locationError = '';
+        this.locationModalOpen = false;
+      })
+      .catch(error => {
+        this.locationError = error?.message || 'Unable to use current location';
+      });
+  }
+
+  searchLocation(): void {
+    const query = this.locationSearchControl.value?.trim();
+    if (!query) {
+      this.locationError = 'Please enter a city name';
+      return;
+    }
+    this.locationService.searchCity(query).subscribe({
+      next: location => {
+        this.locationService.setLocation(location);
+        this.locationError = '';
+        this.locationModalOpen = false;
+        this.locationSearchControl.setValue('');
+        this.saveLocationHistory(location);
+      },
+      error: err => {
+        this.locationError = err?.message || 'City search failed';
+      }
+    });
+  }
+
+  selectRecentLocation(location: LocationModel): void {
+    this.locationService.setLocation(location);
+    this.locationModalOpen = false;
+  }
+
+  clearLocation(): void {
+    this.locationService.clearLocation();
+    this.selectedLocation = null;
+    this.locationModalOpen = false;
+  }
+
+  private loadLocationHistory(): void {
+    try {
+      const raw = localStorage.getItem('closetly_location_history_v1');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          this.locationHistory = parsed;
+        }
+      }
+    } catch {
+      this.locationHistory = [];
+    }
+  }
+
+  private saveLocationHistory(location: LocationModel): void {
+    const existing = this.locationHistory.filter(l => l.city.toLowerCase() !== location.city.toLowerCase());
+    this.locationHistory = [location, ...existing].slice(0, 5);
+    try {
+      localStorage.setItem('closetly_location_history_v1', JSON.stringify(this.locationHistory));
+    } catch {
+      // ignore
+    }
+  }
 
   closeMobileNav(): void {
     this.layout.closeSidebar();

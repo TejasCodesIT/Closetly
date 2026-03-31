@@ -114,6 +114,9 @@
       <p class="error-msg" *ngIf="editError">{{ editError }}</p>
 
       <div class="modal-actions">
+        <button type="button" class="btn-danger" (click)="onDelete()" [disabled]="isSubmitting">
+          Delete Product
+        </button>
         <button type="submit" class="btn-primary" [disabled]="isSubmitting">
           {{ isSubmitting ? 'Saving…' : 'Save Changes' }}
         </button>

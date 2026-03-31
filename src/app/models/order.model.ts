@@ -20,6 +20,9 @@ export interface Order {
   customerId: number;
   customerName: string;
   customerEmail: string;
+  sellerId: number;
+  sellerName: string;
+  sellerEmail: string;
   orderItems: OrderItem[];
   totalAmount: number;
   totalItems: number;

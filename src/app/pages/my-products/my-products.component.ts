@@ -95,6 +95,25 @@ export class MyProductsComponent implements OnInit {
     this.editError = null;
   }
 
+  onDelete(): void {
+    if (!this.editingProduct || !confirm('Are you sure you want to delete this product? This action cannot be undone.')) {
+      return;
+    }
+
+    this.isSubmitting = true;
+    this.productService.deleteProduct(this.editingProduct.id).subscribe({
+      next: () => {
+        this.toast.success('Product deleted successfully.');
+        this.closeEdit();
+        this.load();
+      },
+      error: (err) => {
+        this.toast.error(getErrorMessage(err, 'Failed to delete product.'));
+        this.isSubmitting = false;
+      }
+    });
+  }
+
   onFileSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
     const files = input.files;
@@ -136,14 +155,29 @@ export class MyProductsComponent implements OnInit {
         description: formValue.description || '',
         brand: formValue.brand,
         size: formValue.size,
-        condition: formValue.condition,
+        condition: this.mapConditionToBackend(formValue.condition),
         salePrice: formValue.salePrice || undefined,
         rentPricePerDay: formValue.rentPricePerDay,
-        isForSale: !!formValue.salePrice,
-        isForRent: !!formValue.rentPricePerDay,
+        // FIX: Infer listing type from existing product to avoid flipping flags
+        // Based on original product's productType
+        isForSale: this.editingProduct!.productType === 'BUY' || this.editingProduct!.productType === 'BOTH',
+        isForRent: this.editingProduct!.productType === 'RENT' || this.editingProduct!.productType === 'BOTH',
+        productType: this.editingProduct!.productType,
         quantity: this.editingProduct!.quantity ?? 1,
-        images: imageStrings
+        images: imageStrings,
+        // Preserve existing location
+        latitude: this.editingProduct!.latitude,
+        longitude: this.editingProduct!.longitude,
+        city: this.editingProduct!.city,
+        address: this.editingProduct!.address,
+        state: this.editingProduct!.state || 'Maharashtra'
       };
+
+      // Debug log the payload
+      console.log('[Product Update] FINAL JSON PAYLOAD:', JSON.stringify(request, null, 2));
+      console.log('[Product Update] Original product type:', this.editingProduct!.productType);
+      console.log('[Product Update] Calculated isForSale:', request.isForSale);
+      console.log('[Product Update] Calculated isForRent:', request.isForRent);
 
       this.productService.updateProduct(this.editingProduct!.id, request).subscribe({
         next: () => {
@@ -170,5 +204,15 @@ export class MyProductsComponent implements OnInit {
       reader.onload = () => resolve(reader.result as string);
       reader.onerror = (e) => reject(e);
     });
+  }
+
+  private mapConditionToBackend(condition: string): string {
+    const conditionMap: { [key: string]: string } = {
+      'new': 'NEW',
+      'excellent': 'EXCELLENT',
+      'good': 'GOOD',
+      'fair': 'FAIR'
+    };
+    return conditionMap[condition] || 'GOOD';
   }
 }

@@ -1,0 +1,237 @@
+.order-requests-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+
+  h1 {
+    margin-bottom: 30px;
+    color: #333;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 30px;
+    border-bottom: 1px solid #e0e0e0;
+
+    button {
+      padding: 12px 24px;
+      border: none;
+      background: none;
+      cursor: pointer;
+      border-radius: 8px 8px 0 0;
+      font-weight: 500;
+      color: #666;
+      transition: all 0.2s;
+
+      &.active {
+        background: #007bff;
+        color: white;
+      }
+
+      &:hover:not(.active) {
+        background: #f8f9fa;
+        color: #333;
+      }
+    }
+  }
+
+  .loading {
+    text-align: center;
+    padding: 50px;
+    color: #666;
+  }
+
+  .orders-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+
+    .empty-state {
+      text-align: center;
+      padding: 50px;
+      color: #666;
+      background:#2a1040;;
+      border-radius: 8px;
+    }
+
+    .order-card {
+      background: #2a1040;;
+      border: 1px solid #e0e0e0;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+
+      .order-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 20px;
+
+        .order-info {
+          h3 {
+            margin: 0 0 8px 0;
+            color: #333;
+          }
+
+          .customer {
+            color: #666;
+            margin: 4px 0;
+          }
+
+          .date {
+            color: #888;
+            font-size: 14px;
+            margin: 4px 0;
+          }
+        }
+
+        .order-status {
+          .badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+
+            &.pending {
+              background: #fff3cd;
+              color: #856404;
+            }
+
+            &.approved {
+              background: #d4edda;
+              color: #155724;
+            }
+
+            &.rejected {
+              background: #f8d7da;
+              color: #721c24;
+            }
+          }
+        }
+      }
+
+      .order-items {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        margin-bottom: 20px;
+
+        .order-item {
+          display: flex;
+          gap: 16px;
+          padding: 16px;
+          background: #2a1040;
+          border-radius: 8px;
+
+          .item-image {
+            img {
+              width: 80px;
+              height: 100px;
+              object-fit: cover;
+              border-radius: 4px;
+              cursor: pointer;
+              transition: transform 0.2s;
+
+              &:hover {
+                transform: scale(1.05);
+              }
+            }
+          }
+
+          .item-details {
+            flex: 1;
+
+            h4 {
+              margin: 0 0 8px 0;
+              color: #333;
+              cursor: pointer;
+              transition: color 0.2s;
+
+              &:hover {
+                color: #007bff;
+              }
+            }
+
+            p {
+              margin: 4px 0;
+              color: #666;
+              font-size: 14px;
+
+              &.price {
+                font-weight: 600;
+                color: #333;
+                font-size: 16px;
+              }
+            }
+          }
+        }
+      }
+
+      .order-total {
+        text-align: right;
+        margin-bottom: 20px;
+        padding-top: 16px;
+        border-top: 1px solid #e0e0e0;
+
+        p {
+          margin: 0;
+          font-size: 18px;
+          color: #333;
+        }
+      }
+
+      .order-actions {
+        display: flex;
+        gap: 12px;
+        justify-content: flex-end;
+
+        button {
+          padding: 10px 20px;
+          border: none;
+          border-radius: 6px;
+          cursor: pointer;
+          font-weight: 500;
+          transition: all 0.2s;
+
+          &.btn-approve {
+            background: #28a745;
+            color: white;
+
+            &:hover:not(:disabled) {
+              background: #218838;
+            }
+
+            &:disabled {
+              opacity: 0.6;
+              cursor: not-allowed;
+            }
+          }
+
+          &.btn-reject {
+            background: #dc3545;
+            color: white;
+
+            &:hover:not(:disabled) {
+              background: #c82333;
+            }
+
+            &:disabled {
+              opacity: 0.6;
+              cursor: not-allowed;
+            }
+          }
+
+          &.btn-primary {
+            background: #007bff;
+            color: white;
+
+            &:hover {
+              background: #0056b3;
+            }
+          }
+        }
+      }
+    }
+  }
+}

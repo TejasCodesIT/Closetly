@@ -17,8 +17,8 @@ export class ProductService {
   mapProduct(apiProduct: any): Product {
   return {
     ...apiProduct,
-    isForSale: !!apiProduct.forSale,
-    isForRent: !!apiProduct.forRent
+    isForSale: apiProduct.isForSale ?? false,
+    isForRent: apiProduct.isForRent ?? false
   };
 }
 
@@ -95,6 +95,23 @@ listProducts(page: number = 0, size: number = 20): Observable<ProductPage> {
 
   deleteProduct(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
+  }
+
+  getNearbyProducts(lat: number, lng: number, radiusKm: number = 20, page: number = 0, size: number = 20, sort: string = 'distance'): Observable<ProductPage> {
+    const params = new HttpParams()
+      .set('lat', lat.toString())
+      .set('lng', lng.toString())
+      .set('radius', radiusKm.toString())
+      .set('page', page.toString())
+      .set('size', size.toString())
+      .set('sort', sort);
+
+    return this.http.get<ProductPage>(`${this.apiUrl}/nearby`, { params }).pipe(
+      map((response: ProductPage) => ({
+        ...response,
+        products: response.products.map(p => this.mapProduct(p))
+      }))
+    );
   }
 
   searchProducts(page: number = 0, size: number = 20, filters?: any): Observable<ProductPage> {

@@ -12,6 +12,8 @@ import { DashboardOverviewComponent } from './pages/dashboard-overview/dashboard
 import { MyBookingsComponent } from './pages/my-bookings/my-bookings.component';
 import { BookingRequestsComponent } from './pages/booking-requests/booking-requests.component';
 import { MyProductsComponent } from './pages/my-products/my-products.component';
+import { MyOrdersComponent } from './pages/my-orders/my-orders.component';
+import { OrderRequestsComponent } from './pages/order-requests/order-requests.component';
 import { OrderHistoryComponent } from './pages/order-history/order-history.component';
 import { SettingsComponent } from './pages/settings/settings.component';
 import { ListNewItemComponent } from './pages/list-new-item/list-new-item.component';
@@ -50,6 +52,8 @@ export const routes: Routes = [
           { path: 'bookings', component: MyBookingsComponent },
           { path: 'requests', component: BookingRequestsComponent },
           { path: 'my-products', component: MyProductsComponent },
+          { path: 'my-orders', component: MyOrdersComponent },
+          { path: 'order-requests', component: OrderRequestsComponent },
           { path: 'history', component: OrderHistoryComponent },
           { path: 'profile', component: ProfileComponent },
           { path: 'settings', component: SettingsComponent }

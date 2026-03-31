@@ -1,5 +1,6 @@
 export const environment = {
   production: true,
-  apiUrl: 'https://api.closetly.com',
-  wsUrl: 'https://api.closetly.com/ws-chat'
+  apiUrl: 'https://localhost:8080',
+  wsUrl: 'https://localhost:8080/ws-chat',
+  opencageApiKey: '631480d5c1394cc683b8f2cf644ef7ee' // in real apps, use server-side
 };

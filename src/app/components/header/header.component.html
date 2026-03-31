@@ -80,6 +80,10 @@
 
     <!-- RIGHT ICONS -->
     <div class="nav-icons">
+      <button class="location-button" type="button" (click)="toggleLocationModal()">
+        📍 {{ selectedLocation?.city || 'Select Location' }}
+      </button>
+      
       <img class="nav-icon-heart" src="https://static.codia.ai/s/image_e72b14c4-b938-46ca-85be-1ec9d11210fb.png" (click)="handleWishlist()" />
       <img class="nav-icon-bag" src="https://static.codia.ai/s/image_a32e452e-5bf1-4d13-9433-7cec49e3811a.png" (click)="handleBag()" />
 
@@ -96,5 +100,30 @@
       </div>
     </div>
 
+    <div *ngIf="locationModalOpen" class="location-modal-backdrop" (click)="locationModalOpen = false">
+      <div class="location-modal" (click)="$event.stopPropagation()">
+        <h3>Choose Location</h3>
+        <button type="button" class="primary-btn" (click)="useCurrentLocation()">Use Current Location</button>
+
+        <div class="location-search">
+          <input type="text" placeholder="Search city" [formControl]="locationSearchControl" />
+          <button type="button" class="secondary-btn" (click)="searchLocation()">Search</button>
+        </div>
+
+        <div class="location-history" *ngIf="locationHistory?.length">
+          <h4>Recent locations</h4>
+          <ul>
+            <li *ngFor="let loc of locationHistory">
+              <button type="button" (click)="selectRecentLocation(loc)">📍 {{loc.city}}, {{loc.state}}, {{loc.country}}</button>
+            </li>
+          </ul>
+        </div>
+
+        <div class="location-error" *ngIf="locationError">{{ locationError }}</div>
+
+        <button type="button" class="text-btn" (click)="clearLocation()">Clear location</button>
+        <button type="button" class="text-btn" (click)="locationModalOpen = false">Close</button>
+      </div>
+    </div>
   </div>
 </nav>

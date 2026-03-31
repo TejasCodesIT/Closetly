@@ -32,6 +32,11 @@ export interface Product {
   quantity: number;
   sellerId: number;
   images?: string[];
+  latitude?: number;
+  longitude?: number;
+  city?: string;
+  address?: string;
+  state?: string;
   rentalStart?: string;
   rentalEnd?: string;
   rentalDuration?: number;
@@ -42,11 +47,17 @@ export interface Product {
   deleted?: boolean;
   createdAt?: string;
   updatedAt?: string;
+  distance?: number;
 }
 
 export interface ProductRequest {
   title: string;
   description?: string;
+  latitude?: number;
+  longitude?: number;
+  city?: string;
+  address?: string;
+  state?: string;
   brand?: string;
   category?: string;
   size?: string;

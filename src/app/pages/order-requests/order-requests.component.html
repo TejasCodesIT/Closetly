@@ -1,0 +1,101 @@
+<div class="order-requests-container">
+  <h1>Order Requests</h1>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button
+      [class.active]="tab === 'pending'"
+      (click)="setTab('pending')">
+      Pending ({{ pendingCount }})
+    </button>
+    <button
+      [class.active]="tab === 'approved'"
+      (click)="setTab('approved')">
+      Approved ({{ approvedCount }})
+    </button>
+    <button
+      [class.active]="tab === 'rejected'"
+      (click)="setTab('rejected')">
+      Rejected ({{ rejectedCount }})
+    </button>
+  </div>
+
+  <!-- LOADING -->
+  <div *ngIf="loading" class="loading">
+    <p>Loading order requests...</p>
+  </div>
+
+  <!-- ORDERS LIST -->
+  <div *ngIf="!loading" class="orders-list">
+    <div *ngIf="filteredOrders.length === 0" class="empty-state">
+      <p>No orders found in this category.</p>
+    </div>
+
+    <div *ngFor="let order of filteredOrders" class="order-card">
+      <div class="order-header">
+        <div class="order-info">
+          <h3>Order #{{ order.id }}</h3>
+          <p class="customer">Customer: {{ order.customerName }} ({{ order.customerEmail }})</p>
+          <p class="date">{{ order.createdAt | date:'medium' }}</p>
+        </div>
+        <div class="order-status">
+          <span [class]="getStatusBadgeClass(order.status)">
+            {{ getStatusText(order.status) }}
+          </span>
+        </div>
+      </div>
+
+      <!-- ORDER ITEMS -->
+      <div class="order-items">
+        <div *ngFor="let item of order.orderItems" class="order-item">
+          <div class="item-image" *ngIf="item.productImage">
+            <img [src]="item.productImage" [alt]="item.productTitle" (click)="viewProduct(item.productId)" />
+          </div>
+          <div class="item-details">
+            <h4 (click)="viewProduct(item.productId)">{{ item.productTitle }}</h4>
+            <p *ngIf="item.productBrand">{{ item.productBrand }}</p>
+            <p>Quantity: {{ item.quantity }}</p>
+            <p>Type: {{ item.type }}</p>
+            <p *ngIf="item.startDate && item.endDate">
+              {{ item.startDate | date }} - {{ item.endDate | date }}
+              ({{ item.rentalDays }} days)
+            </p>
+            <p class="price">${{ item.totalPrice.toFixed(2) }}</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ORDER TOTAL -->
+      <div class="order-total">
+        <p><strong>Total: ${{ order.totalAmount.toFixed(2) }}</strong></p>
+      </div>
+
+      <!-- ACTIONS -->
+      <div class="order-actions" *ngIf="order.status === 'PLACED'">
+        <button
+          class="btn-approve"
+          [disabled]="isActionLoading(order.id)"
+          (click)="approve(order.id)">
+          <span *ngIf="isActionLoading(order.id)">Approving...</span>
+          <span *ngIf="!isActionLoading(order.id)">✅ Approve</span>
+        </button>
+        <button
+          class="btn-reject"
+          [disabled]="isActionLoading(order.id)"
+          (click)="reject(order.id)">
+          <span *ngIf="isActionLoading(order.id)">Rejecting...</span>
+          <span *ngIf="!isActionLoading(order.id)">❌ Reject</span>
+        </button>
+      </div>
+
+      <!-- CHAT BUTTON (only for approved orders) -->
+      <div class="order-actions" *ngIf="canChat(order)">
+        <button
+          class="btn-primary"
+          (click)="openChat(order)">
+          💬 Chat with Customer
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

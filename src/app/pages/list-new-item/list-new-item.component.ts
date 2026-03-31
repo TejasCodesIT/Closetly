@@ -1,9 +1,11 @@
 import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { ReactiveFormsModule, FormBuilder, FormGroup, Validators, FormArray } from '@angular/forms';
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { ProductService } from '../../services/product.service';
+import { LocationService } from '../../services/location.service';
+import { LocationModel } from '../../models/location.model';
 import { ProductRequest } from '../../models/product.model';
 import { ToastService } from '../../services/toast.service';
 import { BreadcrumbComponent, BreadcrumbItem } from '../../components/breadcrumb/breadcrumb.component';
@@ -12,6 +14,17 @@ import { getErrorMessage } from '../../utils/error.utils';
 interface ProductImage {
   file: File;
   preview: string;
+  isUploading: boolean;
+  uploadProgress: number;
+  uploadedUrl?: string;
+  error?: string;
+}
+
+interface Step {
+  id: number;
+  title: string;
+  subtitle: string;
+  isValid: boolean;
 }
 
 @Component({
@@ -22,27 +35,64 @@ interface ProductImage {
 })
 export class ListNewItemComponent implements OnInit {
   @ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>;
-  itemForm: FormGroup;
+
+  // Stepper state
+  currentStep = 0;
+  steps: Step[] = [
+    { id: 0, title: 'Upload Images', subtitle: 'Add photos of your item', isValid: false },
+    { id: 1, title: 'Item Details', subtitle: 'Tell us about your item', isValid: false },
+    { id: 2, title: 'Pricing', subtitle: 'Set your rental and sale prices', isValid: false },
+    { id: 3, title: 'Location', subtitle: 'Where is your item located?', isValid: false },
+    { id: 4, title: 'Review', subtitle: 'Review and list your item', isValid: true }
+  ];
+
+  // Form groups for each step
+  imageForm: FormGroup;
+  detailsForm: FormGroup;
+  pricingForm: FormGroup;
+  locationForm: FormGroup;
+
+  // Image management
   images: ProductImage[] = [];
-  isSubmitting = false;
+  isDragOver = false;
+  isUploadingImages = false;
+  uploadedImagesCount = 0;
+
+  // Other state
   listingType: 'RENT' | 'BUY' | 'BOTH' = 'RENT';
+  selectedLocation: LocationModel | null = null;
+  locationError = '';
+  isSubmitting = false;
 
   constructor(
     private formBuilder: FormBuilder,
     private productService: ProductService,
+    private locationService: LocationService,
     private router: Router,
     private toast: ToastService
   ) {
-    this.itemForm = this.formBuilder.group({
-      title: ['', Validators.required],
-      category: ['', Validators.required],
+    // Initialize form groups
+    this.imageForm = this.formBuilder.group({
+      images: [[]]
+    });
+
+    this.detailsForm = this.formBuilder.group({
+      title: ['', [Validators.required, Validators.minLength(3)]],
+      description: ['', [Validators.maxLength(1000)]],
       brand: ['', Validators.required],
+      category: ['', Validators.required],
       size: ['', Validators.required],
-      condition: ['', Validators.required],
+      condition: ['', Validators.required]
+    });
+
+    this.pricingForm = this.formBuilder.group({
       listingType: ['RENT', Validators.required],
       rentPricePerDay: [null],
-      salePrice: [null],
-      description: ['']
+      salePrice: [null]
+    });
+
+    this.locationForm = this.formBuilder.group({
+      address: ['']
     });
 
     this.onListingTypeChange('RENT');
@@ -54,23 +104,158 @@ export class ListNewItemComponent implements OnInit {
     { label: 'List New Item' }
   ];
 
-  ngOnInit(): void {}
+  ngOnInit(): void {
+    this.setupFormSubscriptions();
+    this.updateStepValidity();
+
+    this.locationService.location$.subscribe(location => {
+      this.selectedLocation = location;
+      this.locationError = '';
+      this.updateStepValidity();
+    });
+
+    if (!this.selectedLocation) {
+      this.locationService.getCurrentLocationFromBrowser()
+        .then(location => {
+          this.locationService.setLocation(location);
+        })
+        .catch(error => {
+          console.warn('[Location] Could not get browser location', error);
+          this.locationError = 'Please select location manually';
+        });
+    }
+  }
+
+  private setupFormSubscriptions(): void {
+    // Subscribe to form value changes for real-time validation
+    this.detailsForm.valueChanges.subscribe(() => {
+      this.updateStepValidity();
+    });
+
+    this.pricingForm.valueChanges.subscribe(() => {
+      this.updateStepValidity();
+    });
+
+    this.locationForm.valueChanges.subscribe(() => {
+      this.updateStepValidity();
+    });
+
+    // Listen to listing type changes specifically
+    this.pricingForm.get('listingType')?.valueChanges.subscribe((type: 'RENT' | 'BUY' | 'BOTH') => {
+      this.onListingTypeChange(type);
+    });
+  }
+
+  // Stepper methods
+  nextStep(): void {
+    if (this.currentStep < this.steps.length - 1 && this.isCurrentStepValid()) {
+      this.currentStep++;
+      this.updateStepValidity();
+    }
+  }
+
+  previousStep(): void {
+    if (this.currentStep > 0) {
+      this.currentStep--;
+    }
+  }
+
+  goToStep(stepId: number): void {
+    if (stepId >= 0 && stepId < this.steps.length && this.canAccessStep(stepId)) {
+      this.currentStep = stepId;
+    }
+  }
+
+  isCurrentStepValid(): boolean {
+    return this.steps[this.currentStep].isValid;
+  }
+
+  canAccessStep(stepId: number): boolean {
+    // Can access previous steps, but not future steps unless current is valid
+    if (stepId < this.currentStep) return true;
+    if (stepId === this.currentStep) return true;
+    return this.steps[this.currentStep].isValid;
+  }
+
+  updateStepValidity(): void {
+    this.steps[0].isValid = this.images.length > 0;
+    this.steps[1].isValid = this.detailsForm.valid;
+    this.steps[2].isValid = this.pricingForm.valid;
+    this.steps[3].isValid = this.selectedLocation !== null;
+    this.steps[4].isValid = true; // Review step is always valid
+  }
+
+  getProgressPercentage(): number {
+    return ((this.currentStep + 1) / this.steps.length) * 100;
+  }
+
+  // Drag & Drop methods
+  onDragOver(event: DragEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.isDragOver = true;
+  }
+
+  onDragLeave(event: DragEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.isDragOver = false;
+  }
+
+  onDrop(event: DragEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.isDragOver = false;
+
+    const files = event.dataTransfer?.files;
+    if (files && files.length > 0) {
+      this.processFiles(files);
+    }
+  }
 
   onFileSelected(event: any): void {
     const files: FileList = event.target.files;
-    if (!files || files.length === 0) {
-      return;
+    if (files && files.length > 0) {
+      this.processFiles(files);
     }
+  }
+
+  private processFiles(files: FileList): void {
+    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
+    const maxSize = 10 * 1024 * 1024; // 10MB
 
     for (let i = 0; i < files.length && this.images.length < 10; i++) {
       const file = files[i];
-      const duplicate = this.images.some(img => img.file.name === file.name && img.file.size === file.size);
-      if (duplicate) {
+
+      // Validate file type
+      if (!allowedTypes.includes(file.type)) {
+        this.toast.error(`Invalid file type: ${file.name}. Only image files are allowed.`);
         continue;
       }
+
+      // Validate file size
+      if (file.size > maxSize) {
+        this.toast.error(`File too large: ${file.name}. Maximum size is 10MB.`);
+        continue;
+      }
+
+      // Check for duplicates
+      const duplicate = this.images.some(img => img.file.name === file.name && img.file.size === file.size);
+      if (duplicate) {
+        this.toast.info(`Duplicate file skipped: ${file.name}`);
+        continue;
+      }
+
       const preview = URL.createObjectURL(file);
-      this.images.push({ file, preview });
+      this.images.push({
+        file,
+        preview,
+        isUploading: false,
+        uploadProgress: 0
+      });
     }
+
+    this.updateStepValidity();
 
     if (this.images.length >= 10) {
       this.toast.info('Maximum of 10 images allowed');
@@ -85,6 +270,7 @@ export class ListNewItemComponent implements OnInit {
     if (removed && removed.preview) {
       URL.revokeObjectURL(removed.preview);
     }
+    this.updateStepValidity();
   }
 
   onUploadZoneClick(): void {
@@ -93,10 +279,9 @@ export class ListNewItemComponent implements OnInit {
 
   onListingTypeChange(type: 'RENT' | 'BUY' | 'BOTH'): void {
     this.listingType = type;
-    this.itemForm.get('listingType')?.setValue(type);
 
-    const rentControl = this.itemForm.get('rentPricePerDay');
-    const saleControl = this.itemForm.get('salePrice');
+    const rentControl = this.pricingForm.get('rentPricePerDay');
+    const saleControl = this.pricingForm.get('salePrice');
 
     // Clear all validators first
     rentControl?.clearValidators();
@@ -104,17 +289,14 @@ export class ListNewItemComponent implements OnInit {
 
     // Set validators based on listing type
     if (type === 'RENT') {
-      // For RENT: rental price required, sale price not needed
-      rentControl?.setValidators([Validators.required, Validators.min(1)]);
+      rentControl?.setValidators([Validators.required, Validators.min(0.01)]);
       saleControl?.setValue(null);
     } else if (type === 'BUY') {
-      // For BUY: sale price required, rental price not needed
-      saleControl?.setValidators([Validators.required, Validators.min(1)]);
+      saleControl?.setValidators([Validators.required, Validators.min(0.01)]);
       rentControl?.setValue(null);
     } else if (type === 'BOTH') {
-      // For BOTH: both prices required
-      rentControl?.setValidators([Validators.required, Validators.min(1)]);
-      saleControl?.setValidators([Validators.required, Validators.min(1)]);
+      rentControl?.setValidators([Validators.required, Validators.min(0.01)]);
+      saleControl?.setValidators([Validators.required, Validators.min(0.01)]);
     }
 
     // Update form validity
@@ -124,137 +306,152 @@ export class ListNewItemComponent implements OnInit {
     console.log(`[Listing Type] Changed to: ${type} | Rent required: ${type === 'RENT' || type === 'BOTH'} | Buy required: ${type === 'BUY' || type === 'BOTH'}`);
   }
 
-  onSubmit(): void {
-    this.itemForm.markAllAsTouched();
+  getEstimatedMonthlyEarnings(): number {
+    const rentPrice = this.pricingForm.get('rentPricePerDay')?.value;
+    if (!rentPrice || rentPrice <= 0) return 0;
+    // Assuming average rental duration of 7 days per month
+    return Math.round(rentPrice * 7);
+  }
+
+  askChangeLocation(): void {
+    const query = prompt('Enter city to change location', this.selectedLocation?.city || '');
+    if (!query?.trim()) {
+      return;
+    }
+    this.locationService.searchCity(query.trim()).subscribe({
+      next: location => {
+        this.locationService.setLocation(location);
+        this.selectedLocation = location;
+      },
+      error: err => {
+        console.error('Failed to set location', err);
+        this.toast.error('Could not resolve location. Please try again.');
+      }
+    });
+  }
+
+  async onSubmit(): Promise<void> {
+    // Mark all forms as touched
+    this.detailsForm.markAllAsTouched();
+    this.pricingForm.markAllAsTouched();
+    this.locationForm.markAllAsTouched();
+
+    // Validate all forms
+    if (!this.detailsForm.valid || !this.pricingForm.valid || !this.locationForm.valid) {
+      this.toast.error('Please fill in all required fields');
+      return;
+    }
 
     if (!this.images.length) {
       this.toast.error('Please upload at least one image');
       return;
     }
 
-    // Validate form
-    if (this.itemForm.invalid) {
-      console.error('[Product Creation] Form is invalid');
+    if (!this.selectedLocation || this.selectedLocation.lat == null || this.selectedLocation.lng == null) {
+      this.toast.error('Please select your location before listing the product');
       return;
     }
 
     this.isSubmitting = true;
-    const formValue = this.itemForm.value;
+    this.isUploadingImages = true;
+    this.uploadedImagesCount = 0;
 
-    console.log(`[Image Upload] Starting upload of ${this.images.length} images`);
+    try {
+      // Upload images with progress tracking
+      const imageUrls: string[] = [];
 
-    const uploadTasks = this.images.slice(0, 10).map((img, index) => {
-      console.log(`[Image Upload] Uploading image ${index + 1}/${this.images.length}: ${img.file.name}`);
-      return firstValueFrom(this.productService.uploadImage(img.file));
-    });
+      for (let i = 0; i < this.images.length; i++) {
+        const image = this.images[i];
+        image.isUploading = true;
+        image.uploadProgress = 0;
 
-    Promise.all(uploadTasks)
-      .then(imageUrls => {
-        console.log('[Image Upload] All images uploaded successfully:', imageUrls);
-        console.log('[Image Upload] Images array type:', Array.isArray(imageUrls), 'Length:', imageUrls.length);
-
-        if (!imageUrls || imageUrls.length === 0) {
-          throw new Error('No image URLs returned from server');
+        try {
+          console.log(`[Image Upload] Uploading image ${i + 1}/${this.images.length}: ${image.file.name}`);
+          const url = await firstValueFrom(this.productService.uploadImage(image.file));
+          image.uploadedUrl = url;
+          image.isUploading = false;
+          image.uploadProgress = 100;
+          imageUrls.push(url);
+          this.uploadedImagesCount++;
+          console.log(`[Image Upload] Image ${i + 1} uploaded successfully: ${url}`);
+        } catch (error) {
+          image.isUploading = false;
+          image.error = 'Upload failed';
+          console.error(`[Image Upload] Failed to upload image ${i + 1}:`, error);
+          throw new Error(`Failed to upload image: ${image.file.name}`);
         }
+      }
 
-        // Verify each URL is a string
-        imageUrls.forEach((url, idx) => {
-          console.log(`[Image Upload] Image ${idx}: ${typeof url === 'string' ? url : 'NOT A STRING!'}`);
-        });
+      this.isUploadingImages = false;
 
-        // ========== ENUM MAPPING: BUY not SALE ==========
-        // Determine product type and flags based on listing type
-        const listingType = formValue.listingType as 'RENT' | 'BUY' | 'BOTH';
-        const isForRent = listingType === 'RENT' || listingType === 'BOTH';
-        const isForBuy = listingType === 'BUY' || listingType === 'BOTH';
+      if (!imageUrls || imageUrls.length === 0) {
+        throw new Error('No image URLs returned from server');
+      }
 
-        console.log(`[Enum Mapping] Listing Type: ${listingType} → productType: ${listingType}`);
-        console.log(`[Enum Mapping] isForRent: ${isForRent}, isForBuy: ${isForBuy}`);
+      // Build product request
+      const productRequest: ProductRequest = {
+        title: this.detailsForm.get('title')?.value,
+        description: this.detailsForm.get('description')?.value || '',
+        brand: this.detailsForm.get('brand')?.value,
+        category: this.detailsForm.get('category')?.value,
+        size: this.detailsForm.get('size')?.value,
+        condition: this.mapConditionToBackend(this.detailsForm.get('condition')?.value),
+        productType: this.pricingForm.get('listingType')?.value,
+        salePrice: this.listingType === 'BUY' || this.listingType === 'BOTH' ? this.pricingForm.get('salePrice')?.value : null,
+        rentPricePerDay: this.listingType === 'RENT' || this.listingType === 'BOTH' ? this.pricingForm.get('rentPricePerDay')?.value : null,
+        isForSale: this.listingType === 'BUY' || this.listingType === 'BOTH',
+        isForRent: this.listingType === 'RENT' || this.listingType === 'BOTH',
+        quantity: 1,
+        images: imageUrls,
+        latitude: this.selectedLocation?.lat,
+        longitude: this.selectedLocation?.lng,
+        city: this.selectedLocation?.city,
+        address: this.locationForm.get('address')?.value || null,
+        state: 'Maharashtra'
+      };
 
-        // Validate pricing requirements
-        if (isForRent && (!formValue.rentPricePerDay || formValue.rentPricePerDay <= 0)) {
-          throw new Error('Daily rental price is required for rent listings');
-        }
-        if (isForBuy && (!formValue.salePrice || formValue.salePrice <= 0)) {
-          throw new Error('Sale price is required for buy listings');
-        }
+      // Log the final payload with detailed breakdown
+      console.log('[Product Creation] listingType:', this.listingType);
+      console.log('[Product Creation] isForSale calculation: listingType === BUY || BOTH?', this.listingType === 'BUY' || this.listingType === 'BOTH', '=> isForSale:', productRequest.isForSale);
+      console.log('[Product Creation] isForRent calculation: listingType === RENT || BOTH?', this.listingType === 'RENT' || this.listingType === 'BOTH', '=> isForRent:', productRequest.isForRent);
+      console.log('[Product Creation] productType:', productRequest.productType);
+      console.log('[Product Creation] salePrice:', productRequest.salePrice);
+      console.log('[Product Creation] rentPricePerDay:', productRequest.rentPricePerDay);
+      const jsonPayload = JSON.stringify(productRequest, null, 2);
+      console.log('[Product Creation] FINAL JSON PAYLOAD:', jsonPayload);
 
-        // Ensure images is always an array of strings
-        const imagesArray: string[] = Array.isArray(imageUrls) ? imageUrls : [imageUrls];
-        console.log('[Image Processing] Final images array:', imagesArray);
-        console.log('[Image Processing] Images count:', imagesArray.length);
-        imagesArray.forEach((url, i) => {
-          if (typeof url !== 'string') {
-            console.error(`[Image Processing] ERROR: Image ${i} is not a string:`, typeof url, url);
-            throw new Error(`Image ${i} is not a valid URL string`);
-          }
-          console.log(`[Image Processing] Image ${i} URL:`, url);
-        });
+      // Submit product
+      await firstValueFrom(this.productService.createProduct(productRequest));
 
-        // ========== PAYLOAD CONSTRUCTION: No undefined values ==========
-        const productRequest: ProductRequest = {
-          title: formValue.title,
-          description: formValue.description || '',
-          brand: formValue.brand,
-          category: formValue.category,
-          size: formValue.size,
-          condition: formValue.condition,
-          productType: listingType,
-          salePrice: isForBuy ? formValue.salePrice : null,
-          rentPricePerDay: isForRent ? formValue.rentPricePerDay : null,
-          isForSale: isForBuy,
-          isForRent: isForRent,
-          quantity: 1,
-          images: imagesArray
-        };
+      console.log('[Product Creation] Product created successfully');
+      this.toast.success('Item listed successfully!');
+      this.router.navigate(['/dashboard/my-products']);
 
-        // Log the ACTUAL JSON payload that will be sent
-        const jsonPayload = JSON.stringify(productRequest, null, 2);
-        console.log('[Product Creation] ACTUAL JSON PAYLOAD:', jsonPayload);
-        console.log('[Product Creation] Payload Validation:');
-        console.log('  - productType:', productRequest.productType);
-        console.log('  - isForSale:', productRequest.isForSale);
-        console.log('  - isForRent:', productRequest.isForRent);
-        console.log('  - title:', productRequest.title);
-        console.log('  - description:', productRequest.description, `(length: ${productRequest.description?.length || 0})`);
-        console.log('  - salePrice:', productRequest.salePrice, '(required for BUY)');
-        console.log('  - rentPricePerDay:', productRequest.rentPricePerDay, '(required for RENT)');
-        console.log('  - images array:', Array.isArray(productRequest.images), 'Length:', productRequest.images!.length);
-
-        this.productService.createProduct(productRequest).subscribe({
-          next: () => {
-            console.log('[Product Creation] Product created successfully');
-            this.isSubmitting = false;
-            this.toast.success('Item listed successfully!');
-            this.router.navigate(['/user-dashboard']);
-          },
-          error: (error) => {
-            console.error('[Product Creation] Error creating product:', error);
-            this.isSubmitting = false;
-            this.toast.error(getErrorMessage(error, 'Something went wrong, please try again later.'));
-          }
-        });
-      })
-      .catch(error => {
-        console.error('[Image Upload] Error uploading images:', error);
-        this.isSubmitting = false;
-        const errorMessage = error?.message || getErrorMessage(error, 'Image upload failed. Please try again.');
-        console.error('[Image Upload] Error message:', errorMessage);
-        this.toast.error(errorMessage);
-      });
-  }
-
-  saveAsDraft(): void {
-    // Implement save as draft functionality
-    console.log('Save as draft');
+    } catch (error) {
+      console.error('[Product Creation] Error:', error);
+      this.isUploadingImages = false;
+      this.toast.error(getErrorMessage(error, 'Something went wrong, please try again later.'));
+    } finally {
+      this.isSubmitting = false;
+    }
   }
 
   cancel(): void {
-    this.router.navigate(['/user-dashboard']);
+    this.router.navigate(['/dashboard']);
   }
 
   trackByImage(index: number, item: { preview: string; file: File }): string {
     return item.preview;
+  }
+
+  private mapConditionToBackend(condition: string): string {
+    const conditionMap: { [key: string]: string } = {
+      'new': 'NEW',
+      'excellent': 'EXCELLENT',
+      'good': 'GOOD',
+      'fair': 'FAIR'
+    };
+    return conditionMap[condition] || 'GOOD';
   }
 
   ngOnDestroy(): void {
