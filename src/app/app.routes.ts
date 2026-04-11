@@ -14,7 +14,6 @@ import { BookingRequestsComponent } from './pages/booking-requests/booking-reque
 import { MyProductsComponent } from './pages/my-products/my-products.component';
 import { MyOrdersComponent } from './pages/my-orders/my-orders.component';
 import { OrderRequestsComponent } from './pages/order-requests/order-requests.component';
-import { OrderHistoryComponent } from './pages/order-history/order-history.component';
 import { SettingsComponent } from './pages/settings/settings.component';
 import { ListNewItemComponent } from './pages/list-new-item/list-new-item.component';
 import { AdminDashboardComponent } from './pages/admin-dashboard/admin-dashboard.component';
@@ -54,7 +53,6 @@ export const routes: Routes = [
           { path: 'my-products', component: MyProductsComponent },
           { path: 'my-orders', component: MyOrdersComponent },
           { path: 'order-requests', component: OrderRequestsComponent },
-          { path: 'history', component: OrderHistoryComponent },
           { path: 'profile', component: ProfileComponent },
           { path: 'settings', component: SettingsComponent }
         ]
@@ -71,7 +69,6 @@ export const routes: Routes = [
   { path: 'bookings', redirectTo: '/dashboard/bookings', pathMatch: 'full' },
   { path: 'requests', redirectTo: '/dashboard/requests', pathMatch: 'full' },
   { path: 'my-products', redirectTo: '/dashboard/my-products', pathMatch: 'full' },
-  { path: 'history', redirectTo: '/dashboard/history', pathMatch: 'full' },
   { path: 'profile', redirectTo: '/dashboard/profile', pathMatch: 'full' },
   { path: 'settings', redirectTo: '/dashboard/settings', pathMatch: 'full' },
   { path: 'user-dashboard', redirectTo: '/dashboard/overview', pathMatch: 'full' },

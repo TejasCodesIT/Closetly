@@ -19,6 +19,11 @@
       Approved
     </button>
     <button
+      [class.active]="tab === 'delivered'"
+      (click)="setTab('delivered')">
+      Delivered
+    </button>
+    <button
       [class.active]="tab === 'rejected'"
       (click)="setTab('rejected')">
       Rejected

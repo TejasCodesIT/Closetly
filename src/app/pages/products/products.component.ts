@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -34,7 +34,7 @@ interface ProductSearchResponse {
     MobileFilterPanelComponent
   ]
 })
-export class ProductsComponent implements OnInit {
+export class ProductsComponent implements OnInit, OnDestroy {
 
   products: Product[] = [];
 
@@ -121,56 +121,66 @@ export class ProductsComponent implements OnInit {
 
   ngOnInit(): void {
 
-  // Initial load from URL and persisted search state
+  // ✅ MAIN: Subscribe to URL query params as source of truth
   this.subs.add(
     this.route.queryParams.subscribe(params => {
-      const q = (params['q'] ?? '').toString();
-      const type = (params['type'] ?? '').toString();
+      console.log('[ProductsComponent] URL query params changed:', params);
 
-      if (q && q !== this.searchState.currentQuery) {
-        this.searchState.setQuery(q);
+      // Read ALL params from URL
+      this.searchQuery = (params['q'] ?? '').toString();
+      this.sortBy = (params['sort'] ?? 'newest').toString();
+      this.filterType = (params['type'] ?? '').toString();
+      this.filterBrand = (params['brand'] ?? '').toString();
+      this.filterSize = (params['itemSize'] ?? '').toString();
+      this.filterCondition = (params['condition'] ?? '').toString();
+      this.priceMin = (params['minPrice'] ?? '').toString();
+      this.priceMax = (params['maxPrice'] ?? '').toString();
+      this.currentPage = parseInt(params['page'] ?? '0', 10);
+      console.log(this.filterSize, 'filter size from URL');
+
+      // Update search state from URL
+      if (this.searchQuery && this.searchQuery !== this.searchState.currentQuery) {
+        this.searchState.setQuery(this.searchQuery);
       }
 
-      this.searchQuery = this.searchState.currentQuery;
-      this.filterType = type || this.filterType;
-
-      this.currentPage = 0;
       this.loadProducts();
     })
   );
 
-  // React to header search updates (no redirect needed)
+  // React to header search updates - update URL
   this.subs.add(
     this.searchState.query$.subscribe(q => {
       if (q === this.searchQuery) return;
       this.searchQuery = q;
       this.currentPage = 0;
 
+      console.log('[ProductsComponent] Search query changed, updating URL:', q);
       this.router.navigate([], {
         relativeTo: this.route,
-        queryParams: { q: q || null },
+        queryParams: { q: q || null, page: null },
         queryParamsHandling: 'merge',
         replaceUrl: true
       });
-
-      this.loadProducts();
     })
   );
 
   // Clear signal resets filters + list
   this.subs.add(
     this.searchState.clear$.subscribe(() => {
-      this.searchQuery = '';
+      console.log('[ProductsComponent] Clearing all filters');
       this.clearFilters();
     })
   );
 
-  // Track location updates
+  // Track location updates - update URL and reload
   this.subs.add(
     this.locationService.location$.subscribe(location => {
       this.selectedLocation = location;
       this.locationError = '';
       this.currentPage = 0;
+
+      console.log('[ProductsComponent] Location changed:', location);
+      // Don't update URL here, let loadProducts handle it
       this.loadProducts();
     })
   );
@@ -188,6 +198,7 @@ export class ProductsComponent implements OnInit {
 
     this.loading = true;
 
+    // ✅ Build filters object including location
     const filters: any = {
       search: this.searchQuery || null,
       sort: this.sortBy || null,
@@ -196,25 +207,38 @@ export class ProductsComponent implements OnInit {
       size: this.filterSize || null,
       condition: this.filterCondition || null,
       priceMin: this.priceMin || null,
-      priceMax: this.priceMax || null
+      priceMax: this.priceMax || null,
+      // ✅ NEW: Add location params if available
+      latitude: this.selectedLocation?.lat ?? null,
+      longitude: this.selectedLocation?.lng ?? null,
+      radius: this.selectedLocation ? 30 : null
     };
 
-    const request$ = this.selectedLocation
-      ? this.productService.getNearbyProducts(this.selectedLocation.lat, this.selectedLocation.lng, 20, this.currentPage, this.pageSize, this.sortBy || 'distance')
-      : this.productService.searchProducts(this.currentPage, this.pageSize, filters);
+    console.log('[ProductsComponent] loadProducts - Filters:', filters);
+    console.log('[ProductsComponent] loadProducts - Page:', this.currentPage, 'Size:', this.pageSize);
+
+    // ✅ UNIFIED: Use searchProducts for everything (handles location + filters together)
+    const request$ = this.productService.searchProducts(this.currentPage, this.pageSize, filters);
 
     request$.subscribe({
       next: (response: ProductSearchResponse) => {
-        this.products = response.products ?? [];
-        this.totalElements = response.totalElements ?? 0;
-        this.totalPages = response.totalPages ?? 0;
-        // Don't override currentPage with response.currentPage to maintain navigation state
-        this.pageSize = response.pageSize ?? 20;
+        console.log('[ProductsComponent] API RESPONSE:', response);
+        console.log('[ProductsComponent] Response has products field:', response.hasOwnProperty('products'));
+        console.log('[ProductsComponent] Response products count:', response.products?.length ?? 'undefined');
+        console.log('[ProductsComponent] Response totalElements:', response.totalElements);
+
+        this.products = response.products || [];
+        this.totalElements = response.totalElements || 0;
+        this.totalPages = response.totalPages || 0;
+        this.pageSize = response.pageSize || 20;
         this.loading = false;
+
+        console.log('[ProductsComponent] UI products count:', this.products.length);
+        console.log('[ProductsComponent] UI showing "No products found":', this.products.length === 0);
       },
 
         error: (error) => {
-          console.error('Error loading products:', error);
+          console.error('[ProductsComponent] Error loading products:', error);
           this.products = [];
           this.loading = false;
         }
@@ -223,13 +247,15 @@ export class ProductsComponent implements OnInit {
   }
 
   onSearchChange(): void {
+    console.log('[ProductsComponent] onSearchChange, search query:', this.searchQuery);
     this.currentPage = 0;
-    this.loadProducts();
+    this.updateUrlAndLoad();
   }
 
   onFilterChange(): void {
+    console.log('[ProductsComponent] onFilterChange');
     this.currentPage = 0;
-    this.loadProducts();
+    this.updateUrlAndLoad();
   }
 
   openFilterPanel(): void {
@@ -241,36 +267,61 @@ export class ProductsComponent implements OnInit {
   }
 
   applyFilters(filters: any): void {
+    console.log('[ProductsComponent] applyFilters:', filters);
+    this.sortBy = filters.sortBy;
+    this.filterType = filters.filterType;
+    this.filterBrand = filters.filterBrand;
+    this.filterSize = filters.filterSize;
+    this.filterCondition = filters.filterCondition;
+    this.priceMin = filters.priceMin;
+    this.priceMax = filters.priceMax;
 
-  this.sortBy = filters.sortBy;
-  this.filterType = filters.filterType;
-  this.filterBrand = filters.filterBrand;
-  this.filterSize = filters.filterSize;
-  this.filterCondition = filters.filterCondition;
-  this.priceMin = filters.priceMin;
-  this.priceMax = filters.priceMax;
+    this.currentPage = 0;
 
-  this.currentPage = 0;
+    this.closeFilterPanel();
 
-  this.closeFilterPanel();
-
-  this.loadProducts();
-}
+    this.updateUrlAndLoad();
+  }
 
   clearFilters(): void {
+    console.log('[ProductsComponent] clearFilters');
+    this.sortBy = 'newest';
+    this.filterType = '';
+    this.filterBrand = '';
+    this.filterSize = '';
+    this.filterCondition = '';
+    this.priceMin = '';
+    this.priceMax = '';
+    this.searchQuery = '';
 
-  this.sortBy = 'newest';
-  this.filterType = '';
-  this.filterBrand = '';
-  this.filterSize = '';
-  this.filterCondition = '';
-  this.priceMin = '';
-  this.priceMax = '';
+    this.currentPage = 0;
 
-  this.currentPage = 0;
+    this.updateUrlAndLoad();
+  }
 
-  this.loadProducts();
-}
+  // ✅ NEW: Update URL with all current state, then load
+  private updateUrlAndLoad(): void {
+    const queryParams: any = {
+      page: this.currentPage || null,
+      q: this.searchQuery || null,
+      sort: this.sortBy || null,
+      type: this.filterType || null,
+      brand: this.filterBrand || null,
+      size: this.filterSize || null,
+      condition: this.filterCondition || null,
+      minPrice: this.priceMin || null,
+      maxPrice: this.priceMax || null
+    };
+
+    console.log('[ProductsComponent] updateUrlAndLoad - new params:', queryParams);
+
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams,
+      queryParamsHandling: 'merge',
+      replaceUrl: false
+    });
+  }
 
   nextPage(): void {
 
@@ -278,7 +329,9 @@ export class ProductsComponent implements OnInit {
 
       this.currentPage++;
 
-      this.loadProducts();
+      console.log('[ProductsComponent] nextPage -> page:', this.currentPage);
+
+      this.updateUrlAndLoad();
 
       window.scrollTo({
         top: 0,
@@ -293,7 +346,9 @@ export class ProductsComponent implements OnInit {
 
       this.currentPage--;
 
-      this.loadProducts();
+      console.log('[ProductsComponent] previousPage -> page:', this.currentPage);
+
+      this.updateUrlAndLoad();
 
       window.scrollTo({
         top: 0,
@@ -309,6 +364,8 @@ export class ProductsComponent implements OnInit {
   get isLastPage(): boolean {
     return this.currentPage >= this.totalPages - 1;
   }
-  
 
+  ngOnDestroy(): void {
+    this.subs.unsubscribe();
+  }
 }

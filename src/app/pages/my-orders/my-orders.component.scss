@@ -103,6 +103,11 @@
               color: #155724;
             }
 
+            &.delivered {
+              background: #cce5ff;
+              color: #004085;
+            }
+
             &.rejected {
               background: #f8d7da;
               color: #721c24;

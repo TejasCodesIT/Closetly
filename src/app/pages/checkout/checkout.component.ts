@@ -106,48 +106,39 @@ export class CheckoutComponent implements OnInit {
     if (this.items.length === 0 || this.loading) return;
     this.loading = true;
 
-    // Create order items from cart items
-    const orderItems: OrderItemRequest[] = this.items.map(item => ({
-      productId: item.product.id,
-      type: (item.type || '').toString().toUpperCase() as 'BUY' | 'RENT',
-      quantity: item.quantity || 1,
-      startDate: item.startDate,
-      endDate: item.endDate
-    }));
+    // ✅ FIXED: Use checkout endpoint that groups by seller
+    this.orderService.checkout().subscribe({
+      next: (orders: Order[]) => {
+        // Handle multiple orders (one per seller)
+        orders.forEach(order => {
+          // Store purchased orders for chat access (product detail shows "Chat with Seller")
+          try {
+            const existingRaw = localStorage.getItem('closetly_purchased_orders_v1');
+            const existing = existingRaw ? JSON.parse(existingRaw) : [];
+            const mapped = order.orderItems.map(item => ({
+              productId: item.productId,
+              orderId: order.id
+            }));
 
-    const request: CreateOrderRequest = {
-      items: orderItems
-    };
+            const merged = [
+              ...(Array.isArray(existing) ? existing : []),
+              ...mapped
+            ].reduce((acc: Array<{ productId: number; orderId: number }>, item) => {
+              // Replace by productId (latest order wins)
+              const filtered = acc.filter(x => x.productId !== item.productId);
+              filtered.push(item);
+              return filtered;
+            }, []);
 
-    this.orderService.createOrderWithItems(request).subscribe({
-      next: (order: Order) => {
-        // Store purchased orders for chat access (product detail shows "Chat with Seller")
-        try {
-          const existingRaw = localStorage.getItem('closetly_purchased_orders_v1');
-          const existing = existingRaw ? JSON.parse(existingRaw) : [];
-          const mapped = order.orderItems.map(item => ({
-            productId: item.productId,
-            orderId: order.id
-          }));
-
-          const merged = [
-            ...(Array.isArray(existing) ? existing : []),
-            ...mapped
-          ].reduce((acc: Array<{ productId: number; orderId: number }>, item) => {
-            // Replace by productId (latest order wins)
-            const filtered = acc.filter(x => x.productId !== item.productId);
-            filtered.push(item);
-            return filtered;
-          }, []);
-
-          localStorage.setItem('closetly_purchased_orders_v1', JSON.stringify(merged));
-        } catch (e) {
-          console.warn('Could not persist purchased orders for chat:', e);
-        }
+            localStorage.setItem('closetly_purchased_orders_v1', JSON.stringify(merged));
+          } catch (e) {
+            console.warn('Could not persist purchased orders for chat:', e);
+          }
+        });
 
         this.cartService.clearCart().subscribe(() => {
           this.loading = false;
-          this.toast.success('Order placed successfully!');
+          this.toast.success(`Order${orders.length > 1 ? 's' : ''} placed successfully!`);
           this.router.navigate(['/user-dashboard']);
         });
       },

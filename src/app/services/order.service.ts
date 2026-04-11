@@ -2,51 +2,105 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { Order, CreateOrderRequest } from '../models/order.model';
+import { Order, CreateOrderRequest, OrderPage } from '../models/order.model';
 
 @Injectable({
   providedIn: 'root'
 })
 export class OrderService {
+
   private apiUrl = `${environment.apiUrl}/api/orders`;
 
   constructor(private http: HttpClient) {}
 
-  // Legacy method for backward compatibility
+  // ================= CREATE =================
+
   createOrder(productId: number): Observable<Order> {
     return this.http.post<Order>(`${this.apiUrl}/single`, { productId });
   }
 
-  // New method for creating orders with multiple items
   createOrderWithItems(request: CreateOrderRequest): Observable<Order> {
     return this.http.post<Order>(this.apiUrl, request);
   }
 
-  // Get customer's orders
-  getCustomerOrders(): Observable<Order[]> {
-    return this.http.get<Order[]>(this.apiUrl);
+  // ✅ NEW: Checkout method that groups by seller
+  checkout(): Observable<Order[]> {
+    return this.http.post<Order[]>(`${this.apiUrl}/checkout`, {});
   }
 
-  // Get specific order
-  getOrderById(orderId: number): Observable<Order> {
-    return this.http.get<Order>(`${this.apiUrl}/${orderId}`);
+  // ================= CUSTOMER =================
+
+  // ✅ FIXED: return full page
+
+  getMyOrders(page: number = 0, size: number = 20): Observable<OrderPage> {
+  return this.http.get<OrderPage>(
+    `${this.apiUrl}/my-orders?page=${page}&size=${size}`
+  );
+}
+
+
+  getOrderHistory(
+    sellerSide: boolean = false,
+    page: number = 0,
+    size: number = 20
+  ): Observable<OrderPage> {
+    return this.http.get<OrderPage>(
+      `${this.apiUrl}/order-history?seller=${sellerSide}&page=${page}&size=${size}`
+    );
   }
 
-  // ========== NEW METHODS FOR BUY FLOW ==========
+  // ================= SELLER (OLD - ORDER आधारित) =================
 
-  // Get orders received by seller (for approval/rejection)
+  getOrderRequests(page: number = 0, size: number = 20): Observable<OrderPage> {
+    return this.http.get<OrderPage>(
+      `${this.apiUrl}/order-requests?page=${page}&size=${size}`
+    );
+  }
+
+  getSellerOrdersPaged(page: number = 0, size: number = 20): Observable<OrderPage> {
+    return this.http.get<OrderPage>(
+      `${this.apiUrl}/seller-orders?page=${page}&size=${size}`
+    );
+  }
+
   getSellerOrders(): Observable<Order[]> {
     return this.http.get<Order[]>(`${this.apiUrl}/seller`);
   }
 
-  // Approve order (seller only)
+  // ================= SELLER (NEW - ITEM आधारित) =================
+
+  // 🚀 THIS IS YOUR MAIN FIX
+  getSellerOrderItems(page: number = 0, size: number = 20): Observable<any> {
+  return this.http.get<any>(
+    `${this.apiUrl}/order-items/seller?page=${page}&size=${size}`
+  );
+}
+
+  approveOrderItem(orderItemId: number): Observable<any> {
+    return this.http.post(
+      `${this.apiUrl}/order-items/${orderItemId}/approve`,
+      {}
+    );
+  }
+
+  rejectOrderItem(orderItemId: number): Observable<any> {
+    return this.http.post(
+      `${this.apiUrl}/order-items/${orderItemId}/reject`,
+      {}
+    );
+  }
+
+  // ================= COMMON =================
+
+  getOrderById(orderId: number): Observable<Order> {
+    return this.http.get<Order>(`${this.apiUrl}/${orderId}`);
+  }
+
   approveOrder(orderId: number): Observable<Order> {
     return this.http.post<Order>(`${this.apiUrl}/${orderId}/approve`, {});
   }
 
-  // Reject order (seller only)
   rejectOrder(orderId: number): Observable<Order> {
     return this.http.post<Order>(`${this.apiUrl}/${orderId}/reject`, {});
   }
 }
-

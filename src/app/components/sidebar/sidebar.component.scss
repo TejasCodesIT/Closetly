@@ -110,14 +110,24 @@
 .nav-link:hover {
   background: rgba(255, 255, 255, 0.04);
   color: rgba(239, 238, 241, 0.86);
+  
+}
+.nav-link img {
+  width: 24px;
+  height: 24px;
 }
 
 .nav-link.active {
-  background: rgba(255, 255, 255, 0.06);
-  color: #efeef1;
-  box-shadow: inset 3px 0 0 #a312eb, 0 10px 30px rgba(0, 0, 0, 0.2);
-}
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
 
+  box-shadow: 
+    inset 4px 0 0 #a312eb,
+    0 0 15px rgba(163, 18, 235, 0.35),
+    0 10px 25px rgba(0, 0, 0, 0.4);
+
+  transform: translateX(2px);
+}
 /* Pending count badge */
 .count-badge {
   display: inline-flex;
@@ -137,7 +147,7 @@
 
 /* spacer pushes logout to bottom */
 .sidebar-spacer {
-  flex: 1;
+  flex: 0.9;
 }
 
 /* node 90 - logout */

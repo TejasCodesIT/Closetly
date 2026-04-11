@@ -74,7 +74,9 @@ private bookingService: BookingService
     });
   }
   viewProductDetails(productId: number): void {
-    this.router.navigate(['/products', productId]);
+    this.router.navigate(['/products', productId], {
+      queryParamsHandling: 'preserve'
+    });
   }
 addToBag(item: WishlistItem): void {
 

@@ -114,36 +114,62 @@ listProducts(page: number = 0, size: number = 20): Observable<ProductPage> {
     );
   }
 
-  searchProducts(page: number = 0, size: number = 20, filters?: any): Observable<ProductPage> {
+  searchProducts(page: number = 0, pageSize: number = 20, filters?: any): Observable<ProductPage> {
 
   let params = new HttpParams()
     .set('page', page.toString())
-    .set('sizePerPage', size.toString());
+    .set('sizePerPage', pageSize.toString()); // ✅ FIXED: Use correct backend param name
 
   if (filters) {
+    // ✅ VALIDATION LAYER: Clean invalid filters before sending
+    if (filters.size && typeof filters.size === 'number') {
+      console.warn('[ProductService] WARNING: size filter is numeric, ignoring:', filters.size);
+      filters.size = null; // Ignore numeric size values
+    }
+
+    if (page < 0) {
+      console.warn('[ProductService] WARNING: page is negative, setting to 0');
+      page = 0;
+    }
+
+    // ✅ REQUIRED PARAMS: Ensure ALL filters are sent
+    if (filters.sort) {
+      params = params.set('sort', filters.sort);
+    } else {
+      params = params.set('sort', 'newest'); // Default sort
+    }
 
     if (filters.search) {
       params = params.set('query', filters.search);
     }
 
-    if (filters.sort) {
-      params = params.set('sort', filters.sort);
+    if (filters.brand && filters.brand.trim()) {
+      params = params.set('brand', filters.brand.toLowerCase());
     }
 
-    if (filters.brand) {
-      params = params.set('brand', filters.brand);
+    if (filters.category && filters.category.trim()) {
+      params = params.set('category', filters.category.toLowerCase());
     }
 
-    if (filters.category) {
-      params = params.set('category', filters.category);
+    // ✅ SIZE FILTER: Only send valid sizes as itemSize parameter
+    if (filters.size && typeof filters.size === 'string' && filters.size.trim()) {
+      const validSizes = ['xs', 's', 'm', 'l', 'xl'];
+      const sizeValue = filters.size.toLowerCase().trim();
+
+      if (validSizes.includes(sizeValue)) {
+        params = params.set('itemSize', sizeValue); // ✅ FIXED: Use itemSize parameter
+        console.log('[ProductService] Sending valid size filter:', sizeValue);
+      } else {
+        console.warn('[ProductService] Invalid size filter ignored:', filters.size);
+      }
     }
 
-    if (filters.size) {
-      params = params.set('size', filters.size);
+    if (filters.condition && filters.condition.trim()) {
+      params = params.set('condition', filters.condition.toLowerCase());
     }
 
-    if (filters.condition) {
-      params = params.set('condition', filters.condition);
+    if (filters.type && filters.type.trim()) {
+      params = params.set('type', filters.type);
     }
 
     if (filters.priceMin) {
@@ -154,11 +180,20 @@ listProducts(page: number = 0, size: number = 20): Observable<ProductPage> {
       params = params.set('maxPrice', filters.priceMax);
     }
 
-    // 🔥🔥🔥 THIS IS THE MISSING PART
-    if (filters.type) {
-      params = params.set('type', filters.type);
+    // ✅ LOCATION PARAMS: Only add if latitude and longitude provided
+    if (filters.latitude != null && filters.longitude != null) {
+      params = params.set('latitude', filters.latitude.toString());
+      params = params.set('longitude', filters.longitude.toString());
+      params = params.set('radius', (filters.radius || 20).toString());
     }
   }
+
+  console.log('[ProductService] FINAL API PARAMS:', {
+    page,
+    pageSize,
+    filters: filters || {},
+    params: params.keys()
+  });
 
   return this.http.get<ProductPage>(`${this.apiUrl}/search`, { params }).pipe(
   map((response: ProductPage) => ({

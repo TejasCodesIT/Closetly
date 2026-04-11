@@ -42,3 +42,11 @@ export interface OrderItemRequest {
   endDate?: string;
 }
 
+export interface OrderPage {
+  content: Order[];
+  totalElements: number;
+  totalPages: number;
+  number: number;
+  size: number;
+}
+

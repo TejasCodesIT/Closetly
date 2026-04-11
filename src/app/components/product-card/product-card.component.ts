@@ -73,7 +73,10 @@ handleAddToBag() {
   }
 
   goToDetails(): void {
-    this.router.navigate(['/products', this.product.id]);
+    // ✅ FIX PAGINATION RESET: Preserve query params when navigating to product details
+    this.router.navigate(['/products', this.product.id], {
+      queryParamsHandling: 'preserve'
+    });
   }
 
   onEdit(): void {

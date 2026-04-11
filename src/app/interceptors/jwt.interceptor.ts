@@ -28,10 +28,17 @@ export class JwtInterceptor implements HttpInterceptor {
 
     return next.handle(request).pipe(
       catchError((error: HttpErrorResponse) => {
-        if (error.status === 401) {
+        // ✅ Handle both 401 (unauthorized) and 403 (forbidden) errors
+        if (error.status === 401 || error.status === 403) {
           const url = error.url || '';
-          const isAuthEndpoint = url.includes('/api/auth/login') || url.includes('/api/auth/register');
+          // Don't logout on auth endpoints (login/register) to avoid loops
+          const isAuthEndpoint = url.includes('/api/auth/login') ||
+                                url.includes('/api/auth/register') ||
+                                url.includes('/api/auth/forgot-password') ||
+                                url.includes('/api/auth/reset-password');
+
           if (!isAuthEndpoint) {
+            console.log('[Auth] Authentication expired or invalid. Logging out automatically...');
             this.authService.logout();
             this.router.navigate(['/login']);
           }

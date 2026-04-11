@@ -298,6 +298,8 @@ export class UserDashboardComponent implements OnInit {
   }
 
   viewProduct(productId: number): void {
-    this.router.navigate(['/products', productId]);
+    this.router.navigate(['/products', productId], {
+      queryParamsHandling: 'preserve'
+    });
   }
 }

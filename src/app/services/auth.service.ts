@@ -46,7 +46,13 @@ export class AuthService {
     });
 }
 
+  // ✅ NEW: Validate current token on app load
+  validateToken(): Observable<User> {
+    return this.http.get<User>(`${this.apiUrl}/me`);
+  }
+
   logout(): void {
+    console.log('[Auth] Logging out user...');
     localStorage.removeItem('accessToken');
     localStorage.removeItem('currentUser');
     this.currentUserSubject.next(null);
