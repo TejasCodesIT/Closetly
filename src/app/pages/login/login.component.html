@@ -1,157 +1,78 @@
+<header class="auth-header">
+  <a routerLink="/home" class="auth-logo">
+    <!-- <span class="auth-logo-text">Closetly</span> -->
+  </a>
+<div class="auth-container">
 
-<div class="page-body">
-  <!-- Top row: left hero panel + right login content -->
-  <div class="top-row">
-    <!-- Left panel: hero image with brand overlay -->
-    <div class="left-panel">
-      <img
-        class="hero-img"
-    src="https://static.codia.ai/s/image_22afa8e7-ff17-4188-a11c-38239d559faf.png"
-        alt="Luxury handbag"
-      />
-      <div class="brand-overlay">
-        <div class="brand-row">
-          <img
-            class="brand-icon"
-            src="https://static.codia.ai/s/image_b933bff0-7f0b-449f-9b37-a5a92d1e832a.png"
-            alt="Closetly icon"
-          />
-          <img
-            class="brand-logo"
-            src="https://static.codia.ai/s/image_2f446b01-e156-4c37-aded-75a632d563e8.png"
-            alt="Closetly logo"
-          />
-        </div>
-        <p class="brand-tagline">Access the world's most coveted wardrobes&#10;Sustainable luxury, delivered to your door.</p>
+  <div class="auth-layout">
+
+
+    <!-- LEFT PANEL -->
+    <div class="auth-left">
+      <img src="assets/images/loginpage/login_left.png" />
+
+      <div class="overlay">
+        <h2>Access premium fashion</h2>
+        <p>Rent or buy luxury outfits from people around you.</p>
       </div>
     </div>
 
-    <!-- Right content: login form -->
-    <div class="right-content">
-      <div class="right-inner">
-        <section class="heading-section">
-          <h1 class="welcome-title">Welcome Back</h1>
-          <p class="welcome-subtitle">Please enter your details to sign in.</p>
-        </section>
+    <!-- RIGHT -->
+    <div class="auth-right">
 
-        <!-- Login card -->
-        <div class="login-card">
-          <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
-            <!-- Email field -->
-            <div class="field-group">
-              <label class="field-label" for="email">Email Address</label>
-              <div class="input-wrapper">
-                <img
-                  class="input-icon"
-                  src="https://static.codia.ai/s/image_1716a887-76f2-40bb-84b2-c183dd1608d8.png"
-                  alt="email icon"
-                />
-                <input
-                  type="email"
-                  id="email"
-                  formControlName="email"
-                  placeholder="alex@example.com"
-                  [class.error]="(submitted || f['email'].touched) && f['email'].invalid"
-                />
-              </div>
-              <div *ngIf="(submitted || f['email'].touched) && f['email'].invalid" class="error-message">
-                <span *ngIf="f['email'].errors?.['required']">Email is required</span>
-                <span *ngIf="f['email'].errors?.['email']">Please enter a valid email address.</span>
-              </div>
-            </div>
-
-            <!-- Password field -->
-            <div class="password-group">
-              <div class="password-label-row">
-                <label class="pw-label" for="password">Password</label>
-                <a routerLink="/forgot-password" class="forgot-link">Forgot Password?</a>
-              </div>
-              <div class="pw-input-wrapper">
-               
-                
-                <input
-                  [type]="showPassword ? 'text' : 'password'"
-                  id="password"
-                  formControlName="password"
-                  [class.error]="(submitted || f['password'].touched) && f['password'].invalid"
-                />
-                <img
-                  class="eye-icon"
-                  src="https://static.codia.ai/s/image_b980a559-f0c3-4beb-ab16-d29e5b609a12.png"
-                  alt="toggle password"
-                  id="toggle-pw"
-                  (click)="togglePasswordVisibility()"
-                  [style.cursor]="'pointer'"
-                />
-              </div>
-              <div *ngIf="(submitted || f['password'].touched) && f['password'].invalid" class="error-message">
-                <span *ngIf="f['password'].errors?.['required']">Password is required</span>
-              </div>
-            </div>
-
-            
-
-            <!-- Sign In button -->
-            <button class="signin-btn" type="submit" [disabled]="loading">
-              <span class="signin-btn-text" *ngIf="!loading">Sign In</span>
-              <span class="signin-btn-text" *ngIf="loading">Signing In...</span>
-              <img
-                class="signin-arrow"
-                src="https://static.codia.ai/s/image_20a97701-f536-4114-b520-319b80291bec.png"
-                alt="arrow"
-              />
-            </button>
-
-            <!-- Error message -->
-            <div *ngIf="loginError" class="error-message" style="margin-top: 16px; text-align: center;">
-              {{ loginError }}
-            </div>
-          </form>
-        </div>
-
-        <!-- Below card section -->
-        <div class="below-card">
-          <!-- New account -->
-          <div class="new-account-row">
-            <span class="new-account-text">New to Closetly?</span>
-            <a routerLink="/register" class="create-link">Create an account</a>
-          </div>
-
-          <!-- Divider -->
-          <div class="divider-row">
-            <img
-              class="divider-line"
-              src="https://static.codia.ai/s/image_43d67c72-fb49-4f70-bb97-c173b3741396.png"
-              alt=""
-            />
-            <span class="divider-text">OR CONTINUE WITH</span>
-            <img
-              class="divider-line"
-              src="https://static.codia.ai/s/image_e9ff262c-e0df-471d-8fff-63d3bf5abc84.png"
-              alt=""
-            />
-          </div>
-
-          <!-- Social buttons -->
-          <div class="social-row">
-            <!-- Google -->
-            <button class="social-btn social-btn-google" type="button" (click)="loginWithGoogle()">
-              <span class="social-btn-bg"></span>
-              <span class="social-btn-content">
-                
-                <span class="social-btn-text">Google</span>
-              </span>
-            </button>
-            <!-- Facebook -->
-           
-          </div>
-
-          <!-- Footer -->
-          <div class="footer-row">
-            <p class="footer-text">&#169; 2026 CLOSETLY PREMIUM MARKET. ALL RIGHTS RESERVED.</p>
-          </div>
+      <!-- SUCCESS BANNER -->
+      <div class="success-banner" *ngIf="showBanner">
+        <div class="banner-content">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12Z" stroke="#10B981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M8 12L11 15L16 9" stroke="#10B981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Account created successfully. Please verify your email before logging in.</span>
         </div>
       </div>
+
+      <div class="auth-box">
+
+        <h1>Welcome Back</h1>
+        <p class="subtitle">Login to continue</p>
+
+        <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+
+          <!-- EMAIL -->
+          <div class="field">
+            <label>Email</label>
+            <input type="email" formControlName="email" placeholder="Enter email" />
+          </div>
+
+          <!-- PASSWORD -->
+          <div class="field">
+            <label>Password</label>
+            <div class="password-input">
+              <input [type]="showPassword ? 'text' : 'password'" formControlName="password" />
+              <span (click)="togglePasswordVisibility()">👁</span>
+            </div>
+          </div>
+
+          <!-- BUTTON -->
+          <button class="primary-btn" [disabled]="loading">
+            {{ loading ? 'Signing In...' : 'Sign In' }}
+          </button>
+
+          <!-- ERROR -->
+          <div class="error" *ngIf="loginError">
+            {{ loginError }}
+          </div>
+
+        </form>
+
+        <div class="bottom-link">
+          New user? <a routerLink="/register">Create account</a>
+        </div>
+
+      </div>
+
     </div>
+
   </div>
+
 </div>

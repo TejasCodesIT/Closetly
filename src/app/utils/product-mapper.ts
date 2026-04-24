@@ -10,9 +10,9 @@ export function mapWishlistToProduct(item: WishlistItem): Product {
 
     // ✅ STRICT CHECK
     isForSale: item.productSalePrice != null && item.productSalePrice > 0,
-    isForRent: item.productRentPricePerDay != null && item.productRentPricePerDay > 0,
+    isForRent: item.productRentPrice != null && item.productRentPrice > 0,
 
     salePrice: item.productSalePrice,
-    rentPricePerDay: item.productRentPricePerDay
+    rentPrice: item.productRentPrice
   } as Product;
 }

@@ -87,8 +87,9 @@ export class ListNewItemComponent implements OnInit {
 
     this.pricingForm = this.formBuilder.group({
       listingType: ['RENT', Validators.required],
-      rentPricePerDay: [null],
-      salePrice: [null]
+      rentPrice: [null],
+      salePrice: [null],
+      quantity: [1, [Validators.required, Validators.min(1)]]
     });
 
     this.locationForm = this.formBuilder.group({
@@ -280,7 +281,7 @@ export class ListNewItemComponent implements OnInit {
   onListingTypeChange(type: 'RENT' | 'BUY' | 'BOTH'): void {
     this.listingType = type;
 
-    const rentControl = this.pricingForm.get('rentPricePerDay');
+    const rentControl = this.pricingForm.get('rentPrice');
     const saleControl = this.pricingForm.get('salePrice');
 
     // Clear all validators first
@@ -307,7 +308,7 @@ export class ListNewItemComponent implements OnInit {
   }
 
   getEstimatedMonthlyEarnings(): number {
-    const rentPrice = this.pricingForm.get('rentPricePerDay')?.value;
+    const rentPrice = this.pricingForm.get('rentPrice')?.value;
     if (!rentPrice || rentPrice <= 0) return 0;
     // Assuming average rental duration of 7 days per month
     return Math.round(rentPrice * 7);
@@ -398,10 +399,10 @@ export class ListNewItemComponent implements OnInit {
         condition: this.mapConditionToBackend(this.detailsForm.get('condition')?.value),
         productType: this.pricingForm.get('listingType')?.value,
         salePrice: this.listingType === 'BUY' || this.listingType === 'BOTH' ? this.pricingForm.get('salePrice')?.value : null,
-        rentPricePerDay: this.listingType === 'RENT' || this.listingType === 'BOTH' ? this.pricingForm.get('rentPricePerDay')?.value : null,
+        rentPrice: this.listingType === 'RENT' || this.listingType === 'BOTH' ? this.pricingForm.get('rentPrice')?.value : null,
         isForSale: this.listingType === 'BUY' || this.listingType === 'BOTH',
         isForRent: this.listingType === 'RENT' || this.listingType === 'BOTH',
-        quantity: 1,
+        quantity: this.pricingForm.get('quantity')?.value,
         images: imageUrls,
         latitude: this.selectedLocation?.lat,
         longitude: this.selectedLocation?.lng,
@@ -416,7 +417,7 @@ export class ListNewItemComponent implements OnInit {
       console.log('[Product Creation] isForRent calculation: listingType === RENT || BOTH?', this.listingType === 'RENT' || this.listingType === 'BOTH', '=> isForRent:', productRequest.isForRent);
       console.log('[Product Creation] productType:', productRequest.productType);
       console.log('[Product Creation] salePrice:', productRequest.salePrice);
-      console.log('[Product Creation] rentPricePerDay:', productRequest.rentPricePerDay);
+      console.log('[Product Creation] rentPrice:', productRequest.rentPrice);
       const jsonPayload = JSON.stringify(productRequest, null, 2);
       console.log('[Product Creation] FINAL JSON PAYLOAD:', jsonPayload);
 

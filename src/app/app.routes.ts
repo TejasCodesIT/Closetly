@@ -2,6 +2,8 @@ import { Routes } from '@angular/router';
 import { HomeComponent } from './pages/home/home.component';
 import { LoginComponent } from './pages/login/login.component';
 import { RegisterComponent } from './pages/register/register.component';
+import { RegisterSuccessComponent } from './pages/register-success/register-success.component';
+import { EmailVerificationComponent } from './pages/email-verification/email-verification.component';
 import { ForgotPasswordComponent } from './pages/forgot-password/forgot-password.component';
 import { ResetPasswordComponent } from './pages/reset-password/reset-password.component';
 import { ProductsComponent } from './pages/products/products.component';
@@ -31,6 +33,8 @@ export const routes: Routes = [
 
   { path: 'login', component: AuthLayoutComponent, children: [{ path: '', component: LoginComponent }] },
   { path: 'register', component: AuthLayoutComponent, children: [{ path: '', component: RegisterComponent }] },
+  { path: 'register-success', component: AuthLayoutComponent, children: [{ path: '', component: RegisterSuccessComponent }] },
+  { path: 'email-verification', component: AuthLayoutComponent, children: [{ path: '', component: EmailVerificationComponent }] },
   { path: 'forgot-password', component: AuthLayoutComponent, children: [{ path: '', component: ForgotPasswordComponent }] },
   { path: 'reset-password', component: AuthLayoutComponent, children: [{ path: '', component: ResetPasswordComponent }] },
 

@@ -36,7 +36,7 @@
 
         <div *ngIf="selectedType === 'RENT' && calculatedRentTotal > 0" class="rent-info">
           <span class="rent-days">{{ getDaysCount() }} days</span>
-          <span class="rent-rate">₹{{ rentPricePerDay }}/day</span>
+          <span class="rent-rate">₹{{ rentPrice }}/day</span>
         </div>
       </div>
     </div>
@@ -110,7 +110,7 @@
         </div>
         <div class="rental-info-row">
           <span class="label">Rate:</span>
-          <span class="value">₹{{ rentPricePerDay }}/day</span>
+          <span class="value">₹{{ rentPrice }}/day</span>
         </div>
         <div class="rental-info-row total">
           <span class="label">Total Price:</span>

@@ -204,7 +204,7 @@
             <div class="wishlist-item-content">
               <h4 class="wishlist-item-title">{{ item.productTitle }}</h4>
               <p class="wishlist-item-price" *ngIf="item.productSalePrice">${{ item.productSalePrice }}</p>
-              <p class="wishlist-item-price" *ngIf="item.productRentPricePerDay && !item.productSalePrice">${{ item.productRentPricePerDay }}/day</p>
+              <p class="wishlist-item-price" *ngIf="item.productRentPrice && !item.productSalePrice">${{ item.productRentPrice }}/day</p>
               <div class="wishlist-item-actions">
                 <button class="btn-view" (click)="viewProduct(item.productId)">View</button>
                 <button class="btn-remove" (click)="removeFromWishlist(item.productId)">Remove</button>

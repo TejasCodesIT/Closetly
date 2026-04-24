@@ -1,95 +1,93 @@
-<div data-codia-role="app_shell">
-  <div data-codia-role="scroll_content">
-    <div data-codia-role="shared_rail">
-      <!-- MAIN CONTENT -->
-      <main class="main-content">
-        <!-- BREADCRUMB -->
-        <nav class="breadcrumb" aria-label="Breadcrumb">
-          <a routerLink="/home">HOME</a>
-          <span class="separator">›</span>
-          <!-- <a routerLink="/user-dashboard">ACCOUNT</a> -->
-          <!-- <span class="separator">›</span> -->
-          <span class="current">Bag</span>
-        </nav>
+<div class="cart-page">
 
-        <!-- PAGE HEADER -->
-        <div class="page-header">
-          <div class="page-title-group">
-            <p class="page-subtitle" *ngIf="cartItems.length > 0">
-              You have {{ totalItems }} item{{ totalItems !== 1 ? 's' : '' }} in your bag.
-            </p>
+  <!-- HEADER -->
+  <div class="cart-header">
+    <h1>Your Bag</h1>
+    <p *ngIf="cartItems.length > 0">
+      {{ totalItems }} item{{ totalItems !== 1 ? 's' : '' }} in your bag
+    </p>
+  </div>
+
+  <!-- LOADING -->
+  <div *ngIf="loading" class="state loading">
+    Loading your bag...
+  </div>
+
+  <!-- EMPTY -->
+  <div *ngIf="!loading && cartItems.length === 0" class="state empty">
+    <p>Your bag is empty</p>
+    <a routerLink="/products" class="primary-btn">Browse Products</a>
+  </div>
+
+  <!-- CONTENT -->
+  <div *ngIf="!loading && cartItems.length > 0" class="cart-layout">
+
+    <!-- ITEMS -->
+    <div class="cart-items">
+
+      <div class="cart-item" *ngFor="let item of cartItems">
+
+        <!-- IMAGE -->
+        <div class="image">
+          <img [src]="item.product.images?.[0] || 'https://via.placeholder.com/150x200'" />
+        </div>
+
+        <!-- INFO -->
+        <div class="info">
+          <h3>{{ item.product.title }}</h3>
+          <p class="brand">{{ item.product.brand }}</p>
+
+          <div class="meta">
+            <span *ngIf="item.type === 'RENT'" class="rent-badge">
+              Rent • {{ getRentalDays(item) }} days
+            </span>
+            <span>Qty: {{ item.quantity || 1 }}</span>
           </div>
         </div>
 
-        <!-- LOADING STATE -->
-        <div *ngIf="loading" class="loading-state">
-          <p>Loading your shopping bag...</p>
+        <!-- PRICE -->
+        <div class="price">
+          ₹{{ getItemPrice(item) }}
         </div>
 
-        <!-- EMPTY STATE -->
-        <div *ngIf="!loading && cartItems.length === 0" class="empty-state">
-          <p>Your shopping bag is empty. Start browsing products to add some items!</p>
-          <a routerLink="/products" class="browse-btn">Browse Products</a>
-        </div>
+        <!-- REMOVE -->
+        <button class="remove-btn" (click)="removeFromCart(item.id)">
+          ✕
+        </button>
 
-        <!-- CART ITEMS -->
-        <div *ngIf="!loading && cartItems.length > 0" class="cart-content">
-          <div class="cart-items">
-            <article class="cart-item" *ngFor="let item of cartItems">
-              <div class="item-image">
-                <img [src]="item.product.images && item.product.images[0] ? item.product.images[0] : 'https://via.placeholder.com/150x200'"
-                     [alt]="item.product.title" />
-              </div>
-              <div class="item-details">
-                <div class="item-info">
-                  <span class="item-brand">{{ item.product.brand || 'BRAND' }}</span>
-                  <h3 class="item-title">{{ item.product.title }}</h3>
-                  <span class="item-type" *ngIf="item.type === 'RENT'">
-                    RENT ({{ getRentalDays(item) }} days)
-                  </span>
-                </div>
-                <div class="item-pricing">
-                  <div class="price-info">
-                    <span class="price-label">{{ getItemTypeLabel(item) }}</span>
-                    <span class="price-amount">₹{{ getItemPrice(item) }}</span>
-                  </div>
-                  <div class="quantity-info">Qty: {{ item.quantity || 1 }}</div>
-                  <div class="rent-duration" *ngIf="item.type?.toString()?.toUpperCase() === 'RENT'">
-                    {{ getRentalDays(item) || 0 }} days
-                  </div>
-                  <button class="remove-btn" (click)="removeFromCart(item.id)">
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-    <path d="M3 6h18M8 6V4h8v2m-9 0v14h10V6" stroke="#FF4D4F" stroke-width="2"/>
-  </svg>
-</button>
-                </div>
-              </div>
-            </article>
-          </div>
-
-          <!-- CART SUMMARY -->
-          <div class="cart-summary">
-            <div class="summary-card">
-              <h3>Order Summary</h3>
-              <div class="summary-row">
-                <span>Items ({{ totalItems }})</span>
-                <span>₹{{ totalValue.toFixed(2) }}</span>
-              </div>
-              <div class="summary-row total">
-                <span>Total</span>
-                <span>₹{{ totalValue.toFixed(2) }}</span>
-              </div>
-              <button class="checkout-btn" (click)="checkout()" [disabled]="loading">
-                Checkout
-              </button>
-              <button class="clear-cart-btn" (click)="clearCart()" [disabled]="loading">
-                Clear Bag
-              </button>
-            </div>
-          </div>
-        </div>
-      </main>
+      </div>
 
     </div>
+
+    <!-- SUMMARY -->
+    <div class="summary">
+
+      <div class="summary-card">
+
+        <h3>Order Summary</h3>
+
+        <div class="row">
+          <span>Items</span>
+          <span>{{ totalItems }}</span>
+        </div>
+
+        <div class="row total">
+          <span>Total</span>
+          <span>₹{{ totalValue }}</span>
+        </div>
+
+        <button class="checkout-btn" (click)="checkout()">
+          Checkout
+        </button>
+
+        <button class="secondary-btn" (click)="clearCart()">
+          Clear Bag
+        </button>
+
+      </div>
+
+    </div>
+
   </div>
+
 </div>

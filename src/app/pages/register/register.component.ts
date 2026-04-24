@@ -70,7 +70,7 @@ export class RegisterComponent {
     this.authService.register(registerData).subscribe({
       next: () => {
         this.loading = false;
-        this.router.navigate(['/login']);
+        this.router.navigate(['/register-success']);
       },
       error: (error) => {
         this.loading = false;

@@ -20,7 +20,7 @@ export class AddToCartDialogComponent implements OnInit {
   dateError: string = '';
   
   buyPrice: number = 0;
-  rentPricePerDay: number = 0;
+  rentPrice: number = 0;
   calculatedRentTotal: number = 0;
 
   product: any = null;
@@ -57,10 +57,10 @@ export class AddToCartDialogComponent implements OnInit {
 
       // Try multiple field names for pricing
       this.buyPrice = this.getBuyPrice();
-      this.rentPricePerDay = this.getRentPrice();
+      this.rentPrice = this.getRentPrice();
 
       console.log('Buy Price:', this.buyPrice);
-      console.log('Rent Price Per Day:', this.rentPricePerDay);
+      console.log('Rent Price Per Day:', this.rentPrice);
 
       this.setMinDate();
     } catch (error) {
@@ -115,7 +115,7 @@ export class AddToCartDialogComponent implements OnInit {
   }
 
   calculateRentPrice(): void {
-    if (!this.startDate || !this.endDate || this.rentPricePerDay <= 0) {
+    if (!this.startDate || !this.endDate || this.rentPrice <= 0) {
       this.calculatedRentTotal = 0;
       return;
     }
@@ -126,7 +126,7 @@ export class AddToCartDialogComponent implements OnInit {
       const days = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
 
       if (days > 0) {
-        this.calculatedRentTotal = this.rentPricePerDay * days;
+        this.calculatedRentTotal = this.rentPrice * days;
       }
     } catch (error) {
       console.error('Error calculating rent price:', error);
@@ -188,7 +188,7 @@ export class AddToCartDialogComponent implements OnInit {
     if (!this.product) return 0;
 
     return (
-      this.product?.rentPricePerDay ||
+      this.product?.rentPrice ||
       this.product?.rentalPrice ||
       this.product?.dailyRentPrice ||
       this.product?.rentPrice ||
@@ -241,7 +241,7 @@ export class AddToCartDialogComponent implements OnInit {
       if (this.selectedType === 'BUY') {
         return this.buyPrice || 0;
       } else {
-        return this.calculatedRentTotal || (this.rentPricePerDay * 1) || 0;
+        return this.calculatedRentTotal || (this.rentPrice * 1) || 0;
       }
     } catch (error) {
       console.error('Error getting display price:', error);

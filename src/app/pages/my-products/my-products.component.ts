@@ -41,9 +41,31 @@ export class MyProductsComponent implements OnInit {
       brand: ['', Validators.required],
       size: ['', Validators.required],
       condition: ['', Validators.required],
-      rentPricePerDay: [null, Validators.required],
+      rentPrice: [null],
       salePrice: [null],
       description: ['']
+    });
+
+    // Add dynamic validation: at least one price must be provided
+    this.editForm.valueChanges.subscribe(() => {
+      const rentPrice = this.editForm.get('rentPrice')?.value;
+      const salePrice = this.editForm.get('salePrice')?.value;
+
+      const hasRentPrice = rentPrice != null && rentPrice > 0;
+      const hasSalePrice = salePrice != null && salePrice > 0;
+
+      // If neither price is set, both become required
+      if (!hasRentPrice && !hasSalePrice) {
+        this.editForm.get('rentPrice')?.setValidators([Validators.required, Validators.min(0.01)]);
+        this.editForm.get('salePrice')?.setValidators([Validators.required, Validators.min(0.01)]);
+      } else {
+        // If at least one price is set, make both optional
+        this.editForm.get('rentPrice')?.setValidators(hasRentPrice ? [Validators.min(0.01)] : null);
+        this.editForm.get('salePrice')?.setValidators(hasSalePrice ? [Validators.min(0.01)] : null);
+      }
+
+      this.editForm.get('rentPrice')?.updateValueAndValidity({ emitEvent: false });
+      this.editForm.get('salePrice')?.updateValueAndValidity({ emitEvent: false });
     });
   }
 
@@ -77,7 +99,7 @@ export class MyProductsComponent implements OnInit {
           brand: product.brand ?? '',
           size: product.size ?? '',
           condition: product.condition ?? '',
-          rentPricePerDay: product.rentPricePerDay ?? null,
+          rentPrice: product.rentPrice ?? null,
           salePrice: product.salePrice ?? product.buyPrice ?? null,
           description: product.description ?? ''
         });
@@ -157,12 +179,12 @@ export class MyProductsComponent implements OnInit {
         size: formValue.size,
         condition: this.mapConditionToBackend(formValue.condition),
         salePrice: formValue.salePrice || undefined,
-        rentPricePerDay: formValue.rentPricePerDay,
-        // FIX: Infer listing type from existing product to avoid flipping flags
-        // Based on original product's productType
-        isForSale: this.editingProduct!.productType === 'BUY' || this.editingProduct!.productType === 'BOTH',
-        isForRent: this.editingProduct!.productType === 'RENT' || this.editingProduct!.productType === 'BOTH',
-        productType: this.editingProduct!.productType,
+        rentPrice: formValue.rentPrice,
+        // ✅ FIX: Infer listing type from the prices entered, not from existing product
+        // This allows users to change the listing type when editing
+        isForSale: formValue.salePrice != null && formValue.salePrice > 0,
+        isForRent: formValue.rentPrice != null && formValue.rentPrice > 0,
+        productType: this.inferProductType(formValue.salePrice, formValue.rentPrice),
         quantity: this.editingProduct!.quantity ?? 1,
         images: imageStrings,
         // Preserve existing location
@@ -175,7 +197,7 @@ export class MyProductsComponent implements OnInit {
 
       // Debug log the payload
       console.log('[Product Update] FINAL JSON PAYLOAD:', JSON.stringify(request, null, 2));
-      console.log('[Product Update] Original product type:', this.editingProduct!.productType);
+      console.log('[Product Update] Inferred productType:', request.productType);
       console.log('[Product Update] Calculated isForSale:', request.isForSale);
       console.log('[Product Update] Calculated isForRent:', request.isForRent);
 
@@ -214,5 +236,18 @@ export class MyProductsComponent implements OnInit {
       'fair': 'FAIR'
     };
     return conditionMap[condition] || 'GOOD';
+  }
+
+  private inferProductType(salePrice: number | null, rentPrice: number | null): 'RENT' | 'BUY' | 'BOTH' {
+    const hasSalePrice = salePrice != null && salePrice > 0;
+    const hasRentPrice = rentPrice != null && rentPrice > 0;
+
+    if (hasSalePrice && hasRentPrice) {
+      return 'BOTH';
+    } else if (hasSalePrice) {
+      return 'BUY';
+    } else {
+      return 'RENT';
+    }
   }
 }

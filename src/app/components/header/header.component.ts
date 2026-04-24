@@ -1,4 +1,4 @@
-import { Component, OnDestroy } from '@angular/core';
+import { Component, ElementRef, HostListener, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, RouterLinkActive, Router, NavigationEnd } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
@@ -28,6 +28,8 @@ export class HeaderComponent implements OnDestroy {
   currentRoute = '';
   isMobileNavOpen = false;   // for TOP NAV
 isSidebarOpen = true;      // for SIDEBAR
+isScrolled = false;
+
 
   // Responsive UI state
   isSearchOpen = false;
@@ -50,7 +52,8 @@ isSidebarOpen = true;      // for SIDEBAR
     private locationService: LocationService,
     private router: Router,
     private route: ActivatedRoute,
-    private searchState: SearchStateService
+    private searchState: SearchStateService,
+    private eRef: ElementRef
   )  {
     
 
@@ -107,6 +110,7 @@ isSidebarOpen = true;      // for SIDEBAR
           }
         })
     );
+    
 
     this.authService.currentUser$.subscribe(user => {
       this.currentUser = user;
@@ -290,6 +294,7 @@ toggleSidebar(): void {
   }
 
   logout(): void {
+    this.showMenu = false;
     this.authService.logout();
     this.router.navigate(['/login']);
     this.showMenu = false;
@@ -314,4 +319,20 @@ toggleSidebar(): void {
     }
     this.router.navigate(['/cart']);
   }
+
+  // ✅ CLICK OUTSIDE HANDLER
+  @HostListener('document:click', ['$event'])
+  clickOutside(event: Event) {
+    if (!this.eRef.nativeElement.contains(event.target)) {
+      this.showMenu = false;
+    }
+    
+  
+}
+
+@HostListener('window:scroll', [])
+onWindowScroll(): void {
+  this.isScrolled = window.scrollY > 10;
+}
+
 }

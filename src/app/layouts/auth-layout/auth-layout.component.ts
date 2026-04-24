@@ -1,19 +1,17 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterOutlet, RouterLink } from '@angular/router';
+import { HeaderComponent } from "../../components/header/header.component";
 
 @Component({
   selector: 'app-auth-layout',
   standalone: true,
-  imports: [CommonModule, RouterOutlet, RouterLink],
+  imports: [CommonModule, RouterOutlet, RouterLink, HeaderComponent],
   template: `
     <div class="auth-layout">
-      <header class="auth-header">
-        <a routerLink="/home" class="auth-logo">
-          <span class="auth-logo-text">Closetly</span>
-        </a>
-      </header>
+       
       <main class="auth-content">
+        <app-header></app-header>
         <router-outlet></router-outlet>
       </main>
     </div>

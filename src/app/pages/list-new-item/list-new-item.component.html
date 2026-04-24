@@ -1,6 +1,6 @@
 <div class="page-wrap">
   <div class="header-section">
-    <app-breadcrumb [items]="breadcrumbItems"></app-breadcrumb>
+
     <h1 class="page-title">List a New Item</h1>
     <p class="page-subtitle">Monetize your wardrobe. Fill in the details to start earning.</p>
 
@@ -215,13 +215,13 @@
               <img src="https://static.codia.ai/s/image_3979251f-5bae-4efe-a547-9f2ff2292f3c.png" alt="calendar" width="18" height="20" />
               <span>Daily Rental Price</span>
             </div>
-            <div class="price-input-wrap" [class.error]="pricingForm.get('rentPricePerDay')?.invalid && pricingForm.get('rentPricePerDay')?.touched">
+            <div class="price-input-wrap" [class.error]="pricingForm.get('rentPrice')?.invalid && pricingForm.get('rentPrice')?.touched">
               <img class="dollar-icon" src="https://static.codia.ai/s/image_8afd9a62-096d-4412-a7ed-32f06e17452b.png" alt="$" width="8" height="14" />
-              <input type="number" formControlName="rentPricePerDay" placeholder="0.00" step="0.01" min="0.01" />
+              <input type="number" formControlName="rentPrice" placeholder="0.00" step="0.01" min="0.01" />
             </div>
-            <div class="field-error" *ngIf="pricingForm.get('rentPricePerDay')?.invalid && pricingForm.get('rentPricePerDay')?.touched">
-              <span *ngIf="pricingForm.get('rentPricePerDay')?.errors?.['required']">Daily rental price is required</span>
-              <span *ngIf="pricingForm.get('rentPricePerDay')?.errors?.['min']">Price must be greater than $0</span>
+            <div class="field-error" *ngIf="pricingForm.get('rentPrice')?.invalid && pricingForm.get('rentPrice')?.touched">
+              <span *ngIf="pricingForm.get('rentPrice')?.errors?.['required']">Daily rental price is required</span>
+              <span *ngIf="pricingForm.get('rentPrice')?.errors?.['min']">Price must be greater than $0</span>
             </div>
             <p class="price-hint">Recommended: $15 - $25/day</p>
             <p class="earnings-estimate" *ngIf="getEstimatedMonthlyEarnings() > 0">
@@ -244,6 +244,19 @@
             </div>
             <p class="price-hint">Items priced lower sell faster.</p>
           </div>
+        </div>
+
+        <!-- Quantity Input -->
+        <div class="quantity-section">
+          <label class="field-label">Quantity Available</label>
+          <div class="quantity-input-wrap" [class.error]="pricingForm.get('quantity')?.invalid && pricingForm.get('quantity')?.touched">
+            <input type="number" formControlName="quantity" placeholder="1" min="1" />
+          </div>
+          <div class="field-error" *ngIf="pricingForm.get('quantity')?.invalid && pricingForm.get('quantity')?.touched">
+            <span *ngIf="pricingForm.get('quantity')?.errors?.['required']">Quantity is required</span>
+            <span *ngIf="pricingForm.get('quantity')?.errors?.['min']">Quantity must be at least 1</span>
+          </div>
+          <p class="quantity-hint">How many of this item do you have available?</p>
         </div>
 
       </form>
@@ -309,7 +322,7 @@
             <div class="preview-pricing">
               <div class="price-item" *ngIf="listingType === 'RENT' || listingType === 'BOTH'">
                 <span class="price-label">Rent:</span>
-                <span class="price-value">${{ pricingForm.get('rentPricePerDay')?.value }}/day</span>
+                <span class="price-value">${{ pricingForm.get('rentPrice')?.value }}/day</span>
               </div>
               <div class="price-item" *ngIf="listingType === 'BUY' || listingType === 'BOTH'">
                 <span class="price-label">Buy:</span>

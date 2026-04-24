@@ -12,7 +12,7 @@ export interface WishlistItem {
   productDescription: string;
   productBrand: string;
   productSalePrice: number;
-  productRentPricePerDay: number;
+  productRentPrice: number;
   productImages: string[];
   addedAt: string; // ISO date string
 }

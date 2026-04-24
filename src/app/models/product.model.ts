@@ -22,7 +22,7 @@ export interface Product {
    * If backend doesn't send it yet, UI may infer it from `isForRent` / `isForSale`.
    */
   productType?: 'RENT' | 'BUY' | 'BOTH';
-  rentPricePerDay?: number;
+  rentPrice?: number;
   buyPrice?: number;
 
   // Backwards-compatible fields used in existing UI/API payloads
@@ -63,7 +63,7 @@ export interface ProductRequest {
   size?: string;
   condition?: string;
   productType?: 'RENT' | 'BUY' | 'BOTH';
-  rentPricePerDay?: number;
+  rentPrice?: number;
   buyPrice?: number;
 
   // Backwards-compatible fields

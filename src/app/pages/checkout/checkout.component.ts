@@ -66,7 +66,7 @@ export class CheckoutComponent implements OnInit {
   }
 
   if (type === 'RENT') {
-    if (!item.startDate || !item.endDate || !item.product.rentPricePerDay) {
+    if (!item.startDate || !item.endDate || !item.product.rentPrice) {
       return 0;
     }
 
@@ -74,7 +74,7 @@ export class CheckoutComponent implements OnInit {
     const end = new Date(item.endDate);
     const days = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
 
-    return days > 0 ? item.product.rentPricePerDay * days : 0;
+    return days > 0 ? item.product.rentPrice * days : 0;
   }
 
   return 0;

@@ -5,13 +5,14 @@ import { CommonModule } from '@angular/common';
 import { AuthService } from '../../services/auth.service';
 import { LoginRequest } from '../../models/auth.model';
 import { getErrorMessage } from '../../utils/error.utils';
+import { HeaderComponent } from "../../components/header/header.component";
 
 @Component({
   selector: 'app-login',
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.scss'],
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink]
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, HeaderComponent]
 })
 export class LoginComponent {
   loginForm: FormGroup;
@@ -19,6 +20,9 @@ export class LoginComponent {
   submitted = false;
   loginError = '';
   showPassword = false;
+  successMessage = ''; 
+  showNav = false; // ✅ Add this property to control header visibility
+  showBanner = false;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -30,6 +34,11 @@ export class LoginComponent {
       password: ['', [Validators.required]],
       keepSignedIn: [false]
     });
+
+     // ✅ GET MESSAGE FROM REGISTER PAGE
+  const navigation = this.router.getCurrentNavigation();
+  this.successMessage = navigation?.extras?.state?.['message'] || '';
+  this.showBanner = navigation?.extras?.state?.['showBanner'] || false;
   }
 
   get f() { return this.loginForm.controls; }

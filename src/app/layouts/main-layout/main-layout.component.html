@@ -3,7 +3,9 @@
 
   <div class="layout-body">
 
-    <!-- SIDEBAR -->
+   
+    <div class="sidebar-backdrop" *ngIf="layout.sidebarOpen" (click)="layout.closeSidebar()" aria-hidden="true"></div>
+
     <aside 
       class="sidebar-wrapper"
       [class.open]="layout.sidebarOpen"

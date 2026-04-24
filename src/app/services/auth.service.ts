@@ -38,6 +38,10 @@ export class AuthService {
     return this.http.post<any>(`${this.apiUrl}/reset-password`, request);
   }
 
+  verifyEmail(token: string): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/verify-email`, { token });
+  }
+
   loadCurrentUser() {
   this.http.get<User>(`${this.apiUrl}/me`)
     .subscribe(user => {

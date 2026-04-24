@@ -1,43 +1,42 @@
 <main class="dashboard">
-  <header class="header">
-    <div class="title">
+
+  <!-- HEADER -->
+  <div class="page-header">
+    <div>
       <h1>Dashboard</h1>
       <p class="subtitle">Bookings you made and bookings on your products.</p>
     </div>
+  </div>
 
-    <nav class="tabs" aria-label="Dashboard sections">
-      <button
-        type="button"
-        class="tab"
-        [class.active]="activeTab === 'requests'"
-        (click)="setTab('requests')"
-      >
-        My Requests
-      </button>
-      <button
-        type="button"
-        class="tab"
-        [class.active]="activeTab === 'productBookings'"
-        (click)="setTab('productBookings')"
-      >
-        My Product Bookings
-      </button>
-    </nav>
-  </header>
+  <!-- TABS -->
+  <nav class="tabs">
+    <button
+      class="tab"
+      [class.active]="activeTab === 'requests'"
+      (click)="setTab('requests')">
+      My Requests
+    </button>
 
-  <!-- My Requests -->
-  <section class="panel" *ngIf="activeTab === 'requests'">
-    <div class="panel-head">
-      <h2>My Requests</h2>
-      <span class="hint">GET /api/bookings/my-requests</span>
-    </div>
+    <button
+      class="tab"
+      [class.active]="activeTab === 'productBookings'"
+      (click)="setTab('productBookings')">
+      My Product Bookings
+    </button>
+  </nav>
+
+  <!-- ================= MY REQUESTS ================= -->
+  <section *ngIf="activeTab === 'requests'">
 
     <div class="state" *ngIf="loadingRequests">Loading…</div>
-    <div class="state" *ngIf="!loadingRequests && myRequests.length === 0">No requests yet.</div>
+    <div class="state" *ngIf="!loadingRequests && myRequests.length === 0">
+      No requests yet.
+    </div>
 
-    <div class="list" *ngIf="!loadingRequests && myRequests.length > 0">
-      <article class="row" *ngFor="let b of myRequests">
-        <img class="img" [src]="productImg(b)" [alt]="productTitle(b)" />
+    <section class="list" *ngIf="!loadingRequests && myRequests.length > 0">
+      <article class="card row-card" *ngFor="let b of myRequests">
+
+        <img class="img" [src]="productImg(b)" />
 
         <div class="info">
           <div class="name">{{ productTitle(b) }}</div>
@@ -47,43 +46,52 @@
         </div>
 
         <div class="right">
-          <span [class]="badgeClass(b.status)">{{ b.status }}</span>
+          <span [class]="badgeClass(b.status)">
+            {{ b.status }}
+          </span>
         </div>
+
       </article>
-    </div>
+    </section>
   </section>
 
-  <!-- My Product Bookings -->
-  <section class="panel" *ngIf="activeTab === 'productBookings'">
-    <div class="panel-head">
-      <h2>My Product Bookings</h2>
-      <span class="hint">GET /api/bookings/my-products</span>
-    </div>
+  <!-- ================= PRODUCT BOOKINGS ================= -->
+  <section *ngIf="activeTab === 'productBookings'">
 
     <div class="state" *ngIf="loadingProductBookings">Loading…</div>
-    <div class="state" *ngIf="!loadingProductBookings && myProductBookings.length === 0">No bookings on your products yet.</div>
+    <div class="state" *ngIf="!loadingProductBookings && myProductBookings.length === 0">
+      No bookings on your products yet.
+    </div>
 
-    <div class="list" *ngIf="!loadingProductBookings && myProductBookings.length > 0">
-      <article class="row" *ngFor="let b of myProductBookings">
+    <section class="list" *ngIf="!loadingProductBookings && myProductBookings.length > 0">
+      <article class="card row-card" *ngFor="let b of myProductBookings">
+
         <div class="info">
           <div class="name">{{ productTitle(b) }}</div>
+
           <div class="meta">
-            <span class="customer">{{ customerLabel(b) }}</span>
+            <span>{{ customerLabel(b) }}</span>
             <span class="dot">•</span>
-            <span>{{ b.startDate | date:'MMM dd, yyyy' }} → {{ b.endDate | date:'MMM dd, yyyy' }}</span>
+            <span>
+              {{ b.startDate | date:'MMM dd, yyyy' }} →
+              {{ b.endDate | date:'MMM dd, yyyy' }}
+            </span>
           </div>
         </div>
 
         <div class="right">
-          <span [class]="badgeClass(b.status)">{{ b.status }}</span>
+          <span [class]="badgeClass(b.status)">
+            {{ b.status }}
+          </span>
 
           <div class="actions" *ngIf="b.status === 'PENDING'">
-            <button type="button" class="btn approve" (click)="approve(b.id)">Approve</button>
-            <button type="button" class="btn reject" (click)="reject(b.id)">Reject</button>
+            <button class="btn approve" (click)="approve(b.id)">Approve</button>
+            <button class="btn reject" (click)="reject(b.id)">Reject</button>
           </div>
         </div>
-      </article>
-    </div>
-  </section>
-</main>
 
+      </article>
+    </section>
+  </section>
+
+</main>

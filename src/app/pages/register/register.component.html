@@ -1,184 +1,74 @@
-<div class="register-container">
+<div class="auth-container">
 
-  <div class="body-row">
+  <div class="auth-layout">
 
+    <!-- LEFT SAME -->
+    <div class="auth-left">
+      <img src="https://static.codia.ai/s/image_22afa8e7-ff17-4188-a11c-38239d559faf.png" />
 
-<!-- LEFT PANEL -->
-<div class="left-panel">
-  <img
-    class="left-panel-bg"
-    src="https://static.codia.ai/s/image_22afa8e7-ff17-4188-a11c-38239d559faf.png"
-    alt="Fashion model"
-  />
-
-  <div class="left-panel-overlay">
-    <div class="left-label-row">
-      <span class="left-label-text">PREMIUM MARKETPLACE</span>
+      <div class="overlay">
+        <h2>Join Closetly</h2>
+        <p>Sell, rent & discover fashion around you.</p>
+      </div>
     </div>
 
-    <h2 class="left-heading">
-      Redefine your wardrobe<br>
-      with luxury essentials.
-    </h2>
+    <!-- RIGHT -->
+    <div class="auth-right">
 
-    <p class="left-subtext">
-      Join 50,000+ fashion enthusiasts renting and selling high-end designer pieces.
-    </p>
-  </div>
-</div>
+      <div class="auth-box">
 
+        <h1>Create Account</h1>
+        <p class="subtitle">Start your journey</p>
 
-<!-- RIGHT PANEL -->
-<div class="right-panel">
+        <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
 
-  <div class="right-content">
+          <!-- NAME -->
+          <div class="field">
+            <label>Full Name</label>
+            <input type="text" formControlName="fullName" />
+          </div>
 
-    <h1 class="form-heading">Create Your Account</h1>
+          <!-- EMAIL -->
+          <div class="field">
+            <label>Email</label>
+            <input type="email" formControlName="email" />
+          </div>
 
-    <form
-      [formGroup]="registerForm"
-      (ngSubmit)="onSubmit()"
-      class="register-form"
-    >
+          <!-- PASSWORD -->
+          <div class="field">
+            <label>Password</label>
+            <div class="password-input">
+              <input [type]="showPassword ? 'text' : 'password'" formControlName="password" />
+              <span (click)="togglePasswordVisibility()">👁</span>
+            </div>
+          </div>
 
-      <!-- FULL NAME -->
-      <label class="field-label">Full Name</label>
+          <!-- TERMS -->
+          <div class="terms">
+            <input type="checkbox" formControlName="termsAccepted" />
+            <span>I agree to Terms & Privacy</span>
+          </div>
 
-      <div class="input-wrapper">
-        <input
-          class="input-field"
-          type="text"
-          formControlName="fullName"
-          placeholder="Alex Harrison"
-        />
-      </div>
+          <!-- BUTTON -->
+          <button class="primary-btn" [disabled]="loading">
+            {{ loading ? 'Creating...' : 'Create Account' }}
+          </button>
 
-      <div class="error-text" *ngIf="(submitted || f['fullName'].touched) && f['fullName'].invalid">
-        <span *ngIf="f['fullName'].errors?.['required']">
-          Full name is required
-        </span>
-        <span *ngIf="f['fullName'].errors?.['minlength']">
-          Full name must be at least 3 characters
-        </span>
-      </div>
+          <!-- ERROR -->
+          <div class="error" *ngIf="errorMessage">
+            {{ errorMessage }}
+          </div>
 
+        </form>
 
-      <!-- EMAIL -->
-      <label class="field-label">Email Address</label>
-
-      <div class="input-wrapper">
-        <input
-          class="input-field"
-          type="email"
-          formControlName="email"
-          placeholder="name@example.com"
-        />
-      </div>
-
-      <div class="error-text" *ngIf="(submitted || f['email'].touched) && f['email'].invalid">
-        <span *ngIf="f['email'].errors?.['required']">
-          Email is required
-        </span>
-        <span *ngIf="f['email'].errors?.['email']">
-          Please enter a valid email address.
-        </span>
-      </div>
-
-
-      <!-- PASSWORD -->
-      <label class="field-label">Password</label>
-
-      <div class="password-wrapper">
-        <input
-          class="password-input"
-          [type]="showPassword ? 'text' : 'password'"
-          formControlName="password"
-          placeholder="Create a strong password"
-        />
-
-        <img
-          class="password-eye"
-          src="https://static.codia.ai/s/image_512cebad-6dbe-41c2-9459-72316fc50468.png"
-          (click)="togglePasswordVisibility()"
-        />
-      </div>
-
-      <div class="error-text" *ngIf="(submitted || f['password'].touched) && f['password'].invalid">
-        <span *ngIf="f['password'].errors?.['required']">
-          Password is required
-        </span>
-        <span *ngIf="f['password'].errors?.['weakPassword']">
-          Password must be at least 8 characters and contain letters and numbers.
-        </span>
-      </div>
-
-
-      <!-- TERMS -->
-      <div class="checkbox-row">
-
-        <input
-          type="checkbox"
-          formControlName="termsAccepted"
-        />
-
-        <span>I agree to the</span>
-
-        <a href="#">Terms of Service</a>
-
-        <span>and</span>
-
-        <a href="#">Privacy Policy</a>
+        <div class="bottom-link">
+          Already have account? <a routerLink="/login">Login</a>
+        </div>
 
       </div>
 
-
-      <!-- BUTTON -->
-      <button
-        class="create-btn"
-        type="submit"
-        [disabled]="loading"
-      >
-        {{ loading ? 'Creating...' : 'Create Account' }}
-      </button>
-
-
-      <!-- ERROR -->
-      <div class="error-message" *ngIf="errorMessage">
-        {{ errorMessage }}
-      </div>
-
-    </form>
-
-
-    <!-- LOGIN -->
-    <div class="login-row">
-      <span>Already have an account?</span>
-      <a routerLink="/login">Log in here</a>
     </div>
 
   </div>
-
-</div>
-
-
-  </div>
-
-  <!-- FOOTER -->
-
-  <footer class="footer">
-
-
-<span>
-  © 2026 CLOSETLY MARKETPLACE INC.
-</span>
-
-<div class="footer-links">
-  <a href="#">Support</a>
-  <a href="#">Sustainability</a>
-  <a href="#">Careers</a>
-</div>
-
-
-  </footer>
 
 </div>

@@ -139,7 +139,7 @@ export class ProductDetailComponent implements OnInit {
   }
 
   getRentPricePerDay(): number {
-    return this.product?.rentPricePerDay ?? 0;
+    return this.product?.rentPrice ?? 0;
   }
 
   loadProduct(id: number): void {

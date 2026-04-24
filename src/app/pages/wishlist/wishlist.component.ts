@@ -193,7 +193,7 @@ handleCartAction(result: any, product: any) {
   }
 
   getRentPrice(item: WishlistItem): string {
-    return item.productRentPricePerDay ? `$${item.productRentPricePerDay}` : 'N/A';
+    return item.productRentPrice ? `$${item.productRentPrice}` : 'N/A';
   }
 
   getBuyPrice(item: WishlistItem): string {

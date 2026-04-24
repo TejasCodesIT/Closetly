@@ -1,9 +1,9 @@
 import { Component, OnInit, AfterViewInit, ElementRef, ViewChild, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterOutlet } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { HeaderComponent } from '../../components/header/header.component';
 import { SidebarComponent } from '../../components/sidebar/sidebar.component';
-import { FooterComponent } from '../../components/footer/footer.component';
 import { LayoutService } from '../../services/layout.service';
 import { BookingService } from '../../services/booking.service';
 import { AuthService } from '../../services/auth.service';
@@ -11,13 +11,14 @@ import { AuthService } from '../../services/auth.service';
 @Component({
   selector: 'app-main-layout',
   standalone: true,
-  imports: [CommonModule, RouterOutlet, HeaderComponent, SidebarComponent, FooterComponent],
+  imports: [CommonModule, RouterOutlet, HeaderComponent, SidebarComponent],
   templateUrl: './main-layout.component.html',
   styleUrl: './main-layout.component.scss'
 })
 export class MainLayoutComponent implements OnInit, AfterViewInit, OnDestroy {
   pendingRequestsCount = 0;
   sidebarCollapsed = false;
+  private subscriptions = new Subscription();
   @ViewChild('appFooter', { read: ElementRef }) footerRef?: ElementRef<HTMLElement>;
   private resizeObserver?: ResizeObserver;
 
@@ -41,6 +42,13 @@ export class MainLayoutComponent implements OnInit, AfterViewInit, OnDestroy {
     this.layout.sidebarCollapsed$.subscribe(collapsed => {
       this.sidebarCollapsed = collapsed;
     });
+
+    // Keep body from scrolling while sidebar is open
+    this.subscriptions.add(
+      this.layout.sidebarOpen$.subscribe(open => {
+        document.body.classList.toggle('no-scroll', open);
+      })
+    );
   }
 
   private updateFooterHeight = (): void => {
@@ -57,6 +65,7 @@ export class MainLayoutComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.subscriptions.unsubscribe();
     this.resizeObserver?.disconnect();
     if (this.footerRef) {
       window.removeEventListener('resize', this.updateFooterHeight);

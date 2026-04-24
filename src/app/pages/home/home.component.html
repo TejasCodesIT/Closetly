@@ -1,84 +1,208 @@
 <div class="home-page">
-  <!-- HERO -->
+
+  <!-- HERO CAROUSEL -->
   <section class="hero">
-    <div class="hero-bg"></div>
-    <div class="hero-inner">
-      <div class="hero-content">
-        <p class="hero-tag">NEW SEASON ARRIVALS</p>
-        <h1 class="hero-title">Luxury fashion,<br />shared.</h1>
-        <p class="hero-desc">Rent and resell the world's most coveted wardrobes. High-fashion at your fingertips for every occasion.</p>
-        <div class="hero-actions">
-          <a routerLink="/products" class="btn btn-primary">Explore Rentals</a>
-          <a routerLink="/list-new-item" class="btn btn-outline">Start Selling</a>
+    <div class="hero-slides">
+      <div class="hero-slide" *ngFor="let slide of heroSlides; let i = index"
+           [class.active]="i === currentSlide"
+           [class.prev]="i === prevSlide">
+        <div class="slide-bg" [style.backgroundImage]="'url(' + slide.image + ')'"></div>
+        <div class="slide-overlay"></div>
+        <div class="slide-content">
+          <span class="slide-label">{{ slide.label }}</span>
+          <h1 class="slide-title" [innerHTML]="slide.title"></h1>
+          <p class="slide-sub">{{ slide.sub }}</p>
+          <div class="slide-actions">
+            <a routerLink="/products" [queryParams]="{mode: 'rent'}" class="btn btn-gold">Rent Now</a>
+            <a routerLink="/products" [queryParams]="{mode: 'buy'}" class="btn btn-ghost">Shop Now</a>
+          </div>
         </div>
+        <div class="slide-accent"></div>
       </div>
-      <div class="hero-image-wrap">
-        <img src="https://static.codia.ai/s/image_346b7f32-9cf9-4a8c-9727-12fe01a21abf.png" alt="Fashion hero" class="hero-img" />
-      </div>
+    </div>
+
+    <!-- Carousel Controls -->
+    <button class="carousel-arrow left" (click)="prevSlideAction()" aria-label="Previous">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <button class="carousel-arrow right" (click)="nextSlideAction()" aria-label="Next">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+    </button>
+
+    <!-- Dots -->
+    <div class="carousel-dots">
+      <button *ngFor="let s of heroSlides; let i = index"
+              class="dot" [class.active]="i === currentSlide"
+              (click)="goToSlide(i)"></button>
+    </div>
+
+    <!-- Scroll hint -->
+    <div class="scroll-hint">
+      <span>Scroll</span>
+      <div class="scroll-line"></div>
     </div>
   </section>
 
+  <!-- MARQUEE TICKER -->
+  <div class="ticker-wrap">
+    <div class="ticker-track">
+      <span *ngFor="let item of tickerItems">{{ item }} <em>✦</em></span>
+      <span *ngFor="let item of tickerItems">{{ item }} <em>✦</em></span>
+    </div>
+  </div>
+
   <!-- CATEGORIES -->
-  <section class="categories-section">
-    <h2 class="section-title">Browse Categories</h2>
-    <div class="category-cards">
-      <a *ngFor="let cat of categories" [routerLink]="cat.route" [queryParams]="cat.query" class="category-card">
-        <span class="cat-icon">{{ cat.icon }}</span>
-        <span class="cat-name">{{ cat.name }}</span>
+  <section class="categories-section reveal-section">
+    <div class="section-header">
+      <div>
+        <p class="eyebrow">Explore</p>
+        <h2 class="section-title">Shop by Occasion</h2>
+      </div>
+      <a routerLink="/products" class="view-all">View All <span>→</span></a>
+    </div>
+    <div class="category-grid">
+      <a *ngFor="let cat of categories; let i = index"
+         [routerLink]="cat.route"
+         [queryParams]="cat.query"
+         class="cat-card"
+         [attr.data-index]="i">
+        <div class="cat-img-wrap">
+          <div class="cat-bg" [style.background]="cat.gradient"></div>
+          <span class="cat-emoji">{{ cat.icon }}</span>
+        </div>
+        <div class="cat-info">
+          <span class="cat-name">{{ cat.name }}</span>
+          <span class="cat-count">{{ cat.count }} items</span>
+        </div>
+        <div class="cat-arrow">→</div>
       </a>
     </div>
   </section>
 
-  <!-- FEATURED / TRENDING -->
-  <section class="featured-section">
+  <!-- TRENDING PRODUCTS -->
+  <section class="featured-section reveal-section">
     <div class="section-header">
-      <h2 class="section-title">Trending Now</h2>
-      <a routerLink="/products" class="view-all">View All →</a>
+      <div>
+        <p class="eyebrow">Curated</p>
+        <h2 class="section-title">Trending Now</h2>
+      </div>
+      <a routerLink="/products" class="view-all">View All <span>→</span></a>
     </div>
     <div class="product-grid" *ngIf="!loading && featuredProducts.length > 0">
       <app-product-card *ngFor="let p of featuredProducts" [product]="p"></app-product-card>
     </div>
     <div class="loading-state" *ngIf="loading">
-      <div class="loading-spinner"></div>
-      <p>Loading featured items...</p>
+      <div class="loading-ring"><div></div><div></div><div></div><div></div></div>
+      <p>Curating your collection...</p>
     </div>
     <div class="empty-state" *ngIf="!loading && featuredProducts.length === 0">
-      <p>No products yet. Be the first to list!</p>
-      <a routerLink="/list-new-item" class="btn btn-primary">List an Item</a>
+      <div class="empty-icon">✦</div>
+      <p>No items yet — be the first to list.</p>
+      <a routerLink="/list-new-item" class="btn btn-gold">List an Item</a>
     </div>
   </section>
 
-  <!-- FEATURES + TESTIMONIAL -->
-  <section class="features-section">
-    <div class="features-inner">
-      <div class="features-left">
-        <h2 class="features-title">Own the look,<br />Not the wardrobe.</h2>
-        <div class="feature-item">
-          <span class="feature-icon">♻️</span>
-          <div class="feature-text">
-            <p class="feature-name">Sustainable Luxury</p>
-            <p class="feature-desc">Reduce waste by participating in the circular fashion economy.</p>
-          </div>
+  <!-- HOW IT WORKS -->
+  <section class="how-section reveal-section">
+    <div class="how-header">
+      <p class="eyebrow">Simple Process</p>
+      <h2 class="section-title">How It Works</h2>
+    </div>
+    <div class="steps-row">
+      <div class="step-card" *ngFor="let step of steps; let i = index">
+        <div class="step-num">{{ i + 1 | number:'2.0' }}</div>
+        <div class="step-icon-wrap">
+          <span class="step-emoji">{{ step.icon }}</span>
         </div>
-        <div class="feature-item">
-          <span class="feature-icon">✓</span>
-          <div class="feature-text">
-            <p class="feature-name">Verified Authentic</p>
-            <p class="feature-desc">Every item is authenticated by our experts before being listed.</p>
-          </div>
-        </div>
-        <div class="feature-item">
-          <span class="feature-icon">📦</span>
-          <div class="feature-text">
-            <p class="feature-name">Seamless Logistics</p>
-            <p class="feature-desc">Insured shipping and professional cleaning included in every rental.</p>
-          </div>
-        </div>
-      </div>
-      <div class="testimonial-card">
-        <p class="testimonial-quote">"Closetly changed how I shop."</p>
-        <p class="testimonial-author">— Sarah J, Fashion Stylist</p>
+        <h3 class="step-title">{{ step.title }}</h3>
+        <p class="step-desc">{{ step.desc }}</p>
+        <div class="step-connector" *ngIf="i < steps.length - 1"></div>
       </div>
     </div>
   </section>
+
+  <!-- WHY CHOOSE US -->
+  <section class="why-section reveal-section">
+    <div class="why-inner">
+      <div class="why-left">
+        <p class="eyebrow">The Closetly Difference</p>
+        <h2 class="why-title">Own the look,<br/><em>not the wardrobe.</em></h2>
+        <p class="why-sub">Fashion that moves with your life. Rent for the moment, buy for forever — always at the price you deserve.</p>
+        <a routerLink="/products" class="btn btn-gold">Start Exploring</a>
+      </div>
+      <div class="why-right">
+        <div class="feature-tile" *ngFor="let f of features">
+          <div class="feature-icon-box">{{ f.icon }}</div>
+          <div>
+            <h4 class="feature-name">{{ f.name }}</h4>
+            <p class="feature-desc">{{ f.desc }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURED SELLERS -->
+  <section class="sellers-section reveal-section">
+    <div class="section-header">
+      <div>
+        <p class="eyebrow">Top Rated</p>
+        <h2 class="section-title">Featured Sellers</h2>
+      </div>
+    </div>
+    <div class="sellers-row">
+      <div class="seller-card" *ngFor="let seller of featuredSellers">
+        <div class="seller-avatar">{{ seller.initials }}</div>
+        <div class="seller-info">
+          <h4 class="seller-name">{{ seller.name }}</h4>
+          <span class="seller-badge">{{ seller.specialty }}</span>
+        </div>
+        <div class="seller-stats">
+          <span class="stars">★★★★★</span>
+          <span class="rating-count">{{ seller.reviews }} reviews</span>
+        </div>
+        <a routerLink="/products" [queryParams]="{seller: seller.id}" class="seller-cta">View Closet →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section class="testimonials-section reveal-section">
+    <div class="section-header centered">
+      <p class="eyebrow">Real Stories</p>
+      <h2 class="section-title">What Our Community Says</h2>
+    </div>
+    <div class="testimonial-track-wrap">
+      <div class="testimonial-track" [style.transform]="'translateX(-' + (testimonialIndex * 340) + 'px)'">
+        <div class="testi-card" *ngFor="let t of testimonials">
+          <div class="quote-mark">"</div>
+          <p class="testi-text">{{ t.text }}</p>
+          <div class="testi-author">
+            <div class="testi-avatar">{{ t.initials }}</div>
+            <div>
+              <strong>{{ t.name }}</strong>
+              <span>{{ t.role }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="testi-controls">
+      <button class="testi-dot" *ngFor="let t of testimonials; let i = index"
+              [class.active]="i === testimonialIndex"
+              (click)="testimonialIndex = i"></button>
+    </div>
+  </section>
+
+  <!-- CTA BANNER -->
+  <section class="cta-banner reveal-section">
+    <div class="cta-glow"></div>
+    <p class="eyebrow light">Join Closetly</p>
+    <h2 class="cta-title">Your dream wardrobe<br/>is one click away.</h2>
+    <div class="cta-actions">
+      <a routerLink="/register" class="btn btn-gold btn-lg">Get Started Free</a>
+      <a routerLink="/list-new-item" class="btn btn-ghost btn-lg">Become a Seller</a>
+    </div>
+  </section>
+
 </div>

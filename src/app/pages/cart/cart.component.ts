@@ -91,7 +91,7 @@ export class CartComponent implements OnInit {
     if (type === CartItemType.BUY) {
       return item.product.buyPrice ?? item.product.salePrice ?? 0;
     } else if (type === CartItemType.RENT) {
-      if (!item.startDate || !item.endDate || !item.product.rentPricePerDay) {
+      if (!item.startDate || !item.endDate || !item.product.rentPrice) {
         return 0;
       }
 
@@ -99,7 +99,7 @@ export class CartComponent implements OnInit {
       const end = new Date(item.endDate);
       const days = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
 
-      return days > 0 ? item.product.rentPricePerDay * days : 0;
+      return days > 0 ? item.product.rentPrice * days : 0;
     }
 
     return 0;

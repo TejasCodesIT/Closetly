@@ -1,0 +1,7 @@
+<div class="toast" [ngClass]="type" [@toastAnimation] *ngIf="isVisible">
+  <div class="toast-content">
+    <span class="toast-icon">{{ getIcon() }}</span>
+    <span class="toast-message">{{ message }}</span>
+    <button class="toast-close" *ngIf="showCloseButton" (click)="close()">×</button>
+  </div>
+</div>
