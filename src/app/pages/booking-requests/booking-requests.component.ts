@@ -6,7 +6,7 @@ import { ChatService } from '../../services/chat.service';
 import { Booking } from '../../models/booking.model';
 import { Router } from '@angular/router';
 
-type RequestTab = 'pending' | 'approved' | 'rejected';
+type RequestTab = 'pending' | 'approved' | 'rejected' | 'cancelled';
 
 @Component({
   selector: 'app-booking-requests',
@@ -40,6 +40,16 @@ export class BookingRequestsComponent implements OnInit {
     localStorage.setItem(this.tabKey, tab);
   }
 
+  cancelLoadingIds = new Set<number>();
+  cancelReasonMap = new Map<number, string>();
+  bookingCancelReasons = [
+    'Customer requested cancellation',
+    'Product unavailable',
+    'Scheduling conflict',
+    'Pricing error',
+    'Other'
+  ];
+
   load(): void {
     this.loading = true;
     this.bookingService.getMyProductBookings().subscribe({
@@ -54,11 +64,62 @@ export class BookingRequestsComponent implements OnInit {
     });
   }
 
+  canCancel(booking: Booking): boolean {
+    // Cannot cancel if already cancelled, rejected, delivered, or completed
+    if (['CANCELLED', 'REJECTED', 'DELIVERED', 'COMPLETED', 'CANCELLED_BY_CUSTOMER', 'CANCELLED_BY_SELLER'].includes(booking.status)) {
+      return false;
+    }
+
+    // Cannot cancel if booking start date has already passed
+    const today = new Date();
+    today.setHours(0, 0, 0, 0); // Reset time to start of day
+    const startDate = new Date(booking.startDate);
+    startDate.setHours(0, 0, 0, 0);
+
+    return startDate >= today;
+  }
+
+  getCancelReason(bookingId: number): string {
+    return this.cancelReasonMap.get(bookingId) ?? this.bookingCancelReasons[0];
+  }
+
+  updateCancelReason(bookingId: number, reason: string): void {
+    this.cancelReasonMap.set(bookingId, reason);
+  }
+
+  isCancelLoading(id: number): boolean {
+    return this.actionLoadingIds.has(id) || this.cancelLoadingIds.has(id);
+  }
+
+  cancelBooking(id: number): void {
+    if (this.cancelLoadingIds.has(id)) return;
+
+    const reason = this.getCancelReason(id);
+    if (!reason) {
+      alert('Please select a cancellation reason.');
+      return;
+    }
+
+    this.cancelLoadingIds.add(id);
+    this.bookingService.cancelBooking(id, reason).subscribe({
+      next: () => this.load(),
+      error: (err) => {
+        console.error('Failed to cancel booking request', err);
+        alert(err?.error?.message || 'Failed to cancel booking');
+      },
+      complete: () => this.cancelLoadingIds.delete(id)
+    });
+  }
+
   filtered(): Booking[] {
     return this.bookings.filter(b => {
       if (this.tab === 'pending') return b.status === 'PENDING';
       if (this.tab === 'approved') return b.status === 'APPROVED';
-      return b.status === 'REJECTED' || b.status === 'CANCELLED';
+      if (this.tab === 'rejected') return b.status === 'REJECTED';
+      if (this.tab === 'cancelled') return b.status === 'CANCELLED_BY_CUSTOMER' ||
+                                         b.status === 'CANCELLED_BY_SELLER' ||
+                                         b.status === 'CANCELLED';
+      return false;
     });
   }
 

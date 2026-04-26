@@ -10,8 +10,8 @@
 
     <!-- BADGES -->
     <div class="badges">
-      <span *ngIf="product.isForSale" class="badge sale">Buy</span>
-      <span *ngIf="product.isForRent" class="badge rent">Rent</span>
+      <span *ngIf="canBuy" class="badge sale">Buy</span>
+      <span *ngIf="canRent" class="badge rent">Rent</span>
     </div>
 
     <!-- WISHLIST -->
@@ -64,25 +64,41 @@
     <!-- PRICE -->
     <div class="price-box">
   <span 
-    *ngIf="product.isForSale" 
+    *ngIf="canBuy" 
     class="price buy">
-    ₹{{ product.salePrice }}
+    ₹{{ product.buyPrice ?? product.salePrice }}
   </span>
 
   <span 
-    *ngIf="product.isForRent" 
+    *ngIf="canRent" 
     class="price rent">
     ₹{{ product.rentPrice }}/day
   </span>
 </div>
 
-<button
-  *ngIf="showAddToBagButton && hasAnyAction"
-  class="bag-btn"
-  [disabled]="!hasAnyAction"
-  (click)="handleAddToBag(); $event.stopPropagation()">
-  {{ addToBagLabel }}
-</button>
+<div *ngIf="showAddToBagButton && hasAnyAction" class="action-buttons">
+  <button
+    *ngIf="canBuy && canRent"
+    class="bag-btn buy"
+    (click)="handleAddToBag('BUY'); $event.stopPropagation()">
+    Buy
+  </button>
+
+  <button
+    *ngIf="canBuy && canRent"
+    class="bag-btn rent"
+    (click)="handleAddToBag('RENT'); $event.stopPropagation()">
+    Rent
+  </button>
+
+  <button
+    *ngIf="!(canBuy && canRent)"
+    class="bag-btn"
+    [disabled]="!hasAnyAction"
+    (click)="handleAddToBag(); $event.stopPropagation()">
+    {{ addToBagLabel }}
+  </button>
+</div>
 
     <!-- VIEW DETAILS BUTTON -->
     <button 

@@ -109,11 +109,53 @@
             <div class="select-wrap" [class.error]="detailsForm.get('category')?.invalid && detailsForm.get('category')?.touched">
               <select formControlName="category">
                 <option value="">Select Category</option>
-                <option value="bags">Bags</option>
-                <option value="shoes">Shoes</option>
-                <option value="clothing">Clothing</option>
-                <option value="accessories">Accessories</option>
+<!-- Ethnic Wear -->
+<option value="sarees">Sarees</option>
+<option value="kurtis">Kurtis</option>
+<option value="salwar-suits">Salwar Suits</option>
+<option value="lehengas">Lehenga (Ghagra)</option>
+<option value="dupattas">Dupattas</option>
+
+<!-- Western Wear -->
+<option value="tops">Tops</option>
+<option value="dresses">Dresses</option>
+<option value="shirts">Shirts</option>
+<option value="jeans">Jeans</option>
+<option value="skirts">Skirts</option>
+
+<!-- Outerwear -->
+<option value="jackets">Jackets</option>
+<option value="shrugs">Shrugs</option>
+<option value="blazers">Blazers</option>
+
+<!-- Everyday -->
+<option value="casual-wear">Everyday Wear</option>
+<option value="workwear">Workwear</option>
+<option value="loungewear">Loungewear</option>
+
+<!-- Occasion -->
+<option value="party-wear">Party Wear</option>
+<option value="wedding-wear">Wedding Collection</option>
+<option value="festive-wear">Festive Collection</option>
+
+<!-- Fusion -->
+<option value="indo-western">Indo-Western</option>
+<option value="jacket-saree">Jacket Saree</option>
+
+<!-- Accessories -->
+<option value="bags">Bags</option>
+<option value="jewellery">Jewellery</option>
+<option value="belts">Belts</option>
+<option value="scarves">Scarves</option>
+<option value="other">Other</option>
               </select>
+<!-- Custom input -->
+<input class="custom-category-input"
+  *ngIf="showCustomCategory"
+  type="text"
+  [(ngModel)]="customCategory"
+  placeholder="Enter your category"
+/>
             </div>
             <div class="field-error" *ngIf="detailsForm.get('category')?.invalid && detailsForm.get('category')?.touched">Category is required</div>
           </div>
@@ -131,6 +173,7 @@
             <div class="select-wrap-dark">
               <select formControlName="size" [class.error]="detailsForm.get('size')?.invalid && detailsForm.get('size')?.touched">
                 <option value="">Select Size</option>
+                <option value="XL">Free Size</option>
                 <option value="XS">XS</option>
                 <option value="S">S</option>
                 <option value="M">M</option>
@@ -409,3 +452,5 @@
   <div class="footer-top-divider"></div>
 
 </div>
+
+

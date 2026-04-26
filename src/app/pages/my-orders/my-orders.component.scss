@@ -118,6 +118,11 @@
   color: #f87171;
 }
 
+.badge.cancelled {
+  background: rgba(220, 53, 69, 0.16);
+  color: #ef4444;
+}
+
 /* ITEMS */
 .order-items {
   display: flex;
@@ -183,4 +188,36 @@
   background: rgba(255,255,255,0.08);
   color: rgba(255,255,255,0.5);
   cursor: not-allowed;
+}
+
+/* CANCELLATION DETAILS */
+.cancellation-details {
+  margin: 16px 0;
+  padding: 12px;
+  background: rgba(220, 53, 69, 0.1);
+  border: 1px solid rgba(220, 53, 69, 0.3);
+  border-radius: 8px;
+}
+
+.cancel-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.cancel-info:last-child {
+  margin-bottom: 0;
+}
+
+.cancel-label {
+  font-weight: 600;
+  color: rgba(239, 238, 241, 0.8);
+  font-size: 14px;
+}
+
+.cancel-value {
+  font-weight: 500;
+  color: #fff;
+  font-size: 14px;
 }

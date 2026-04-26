@@ -16,6 +16,9 @@
   <button class="tab" [class.active]="tab === 'rejected'" (click)="setTab('rejected')">
     Rejected ({{ rejectedCount }})
   </button>
+  <button class="tab" [class.active]="tab === 'cancelled'" (click)="setTab('cancelled')">
+    Cancelled ({{ cancelledCount }})
+  </button>
 </nav>
 
 <!-- STATES -->
@@ -97,6 +100,26 @@
           (click)="reject(order.id)"
           [disabled]="isActionLoading(order.id)">
           {{ isActionLoading(order.id) ? 'Rejecting…' : 'Reject' }}
+        </button>
+      </div>
+
+      <div class="cancel-block" *ngIf="canCancel(order)">
+        <select
+          class="reason-select"
+          [value]="getCancelReason(order.id)"
+          (change)="updateCancelReason(order.id, $any($event.target).value)">
+          <option *ngFor="let reason of orderCancelReasons" [value]="reason">
+            {{ reason }}
+          </option>
+        </select>
+
+        <button 
+          class="btn cancel"
+          type="button"
+          [disabled]="isActionLoading(order.id)
+            || cancelLoadingIds.has(order.id)"
+          (click)="cancelOrder(order.id)">
+          {{ cancelLoadingIds.has(order.id) ? 'Cancelling…' : 'Cancel Order' }}
         </button>
       </div>
 

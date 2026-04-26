@@ -14,6 +14,9 @@ export interface WishlistItem {
   productSalePrice: number;
   productRentPrice: number;
   productImages: string[];
+  productType?: 'RENT' | 'BUY' | 'BOTH';
+  isForSale: boolean;
+  isForRent: boolean;
   addedAt: string; // ISO date string
 }
 

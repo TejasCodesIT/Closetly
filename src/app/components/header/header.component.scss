@@ -56,7 +56,7 @@
   grid-template-columns: auto 1fr auto;
   align-items: center;
   gap: 16px;
-  height: 60px;
+  height: 55px;
   max-width: 1420px;
   margin: 0 auto;
   padding: 0 10px;
@@ -515,16 +515,26 @@
   to   { opacity: 1; }
 }
 
+// ── Violet Design Tokens ──────────────────────────────────────────
+// Background:   #120d24  (deepest surface)
+// Surface:      #1a1035  (card bg)
+// Border:       #3b1f6e  (default border)
+// Border hi:    #5b35a0  (hover/focus border)
+// Accent:       #a855f7  (primary violet)
+// Accent dark:  #7c3aed  (gradient end)
+// Text primary: #e8d8ff
+// Text secondary:#b78de8
+// Text muted:   #6b4d9a
+// Error:        rgba(248, 113, 113, …) — unchanged
+
 .modal-box {
-  // background: var(--surface);
-  // background: #9333ea;
-  background-color: #13131f;
-  border: 1px solid var(--border);
+  background-color: #1a1035;
+  border: 1px solid #3b1f6e;
   border-radius: 20px;
   padding: 28px;
   width: 100%;
   max-width: 420px;
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
   animation: dropDown 0.22s ease;
 }
 
@@ -538,7 +548,7 @@
     font-family: var(--font-display);
     font-size: 20px;
     font-weight: 700;
-    color: var(--text-primary);
+    color: #e8d8ff;
     margin: 0;
   }
 }
@@ -549,15 +559,20 @@
   justify-content: center;
   width: 32px;
   height: 32px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid var(--border);
+  background: rgba(168, 85, 247, 0.08);
+  border: 1px solid #3b1f6e;
   border-radius: 8px;
   cursor: pointer;
-  color: var(--text-secondary);
+  color: #9b72d4;
   transition: all var(--transition);
 
   svg { width: 14px; height: 14px; }
-  &:hover { background: rgba(255, 255, 255, 0.1); color: var(--text-primary); }
+
+  &:hover {
+    background: rgba(168, 85, 247, 0.15);
+    color: #e8d8ff;
+    border-color: #5b35a0;
+  }
 }
 
 .btn-current-loc {
@@ -567,27 +582,35 @@
   gap: 10px;
   width: 100%;
   padding: 13px;
-  background: linear-gradient(135deg, var(--gold) 0%, #a0732a 100%);
+  background: linear-gradient(135deg, #a855f7 0%, #7c3aed 100%);
   border: none;
   border-radius: 10px;
   font-family: var(--font-body);
   font-size: 14px;
   font-weight: 600;
-  color: #080810;
+  color: #f3e8ff;
   cursor: pointer;
   transition: all var(--transition);
   margin-bottom: 20px;
 
   svg { width: 18px; height: 18px; }
-  &:hover { box-shadow: 0 8px 24px rgba(201, 168, 76, 0.35); transform: translateY(-1px); }
+
+  &:hover {
+    box-shadow: 0 8px 24px rgba(168, 85, 247, 0.35);
+    transform: translateY(-1px);
+  }
 }
+.span{}
+
 
 .modal-divider {
   display: flex;
   align-items: center;
   gap: 12px;
   margin-bottom: 20px;
-  color: var(--text-muted);
+  // color: #6b4d9a;
+      color: #e8e5eb;
+
   font-size: 11px;
   font-weight: 600;
   text-transform: uppercase;
@@ -597,7 +620,7 @@
     content: '';
     flex: 1;
     height: 1px;
-    background: var(--border);
+    background: #3b1f6e;
   }
 }
 
@@ -605,40 +628,44 @@
   display: flex;
   gap: 10px;
   margin-bottom: 20px;
+  
 }
 
 .modal-input {
   flex: 1;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid var(--border);
+  background: rgba(168, 85, 247, 0.05);
+  border: 1px solid #3b1f6e;
   border-radius: 10px;
   padding: 11px 14px;
   font-family: var(--font-body);
   font-size: 14px;
-  color: var(--text-primary);
+    color: #e8e5eb;
   outline: none;
   transition: border-color var(--transition);
   min-width: 0;
 
-  &::placeholder { color: var(--text-muted); }
-  &:focus { border-color: rgba(201, 168, 76, 0.4); }
+  &::placeholder { color: #6b4d9a; }
+  &:focus { border-color: #7c3aed; }
 }
 
 .btn-search-loc {
   padding: 11px 18px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid var(--border);
+  background: rgba(168, 85, 247, 0.08);
+  border: 1px solid #3b1f6e;
   border-radius: 10px;
   font-family: var(--font-body);
   font-size: 13px;
   font-weight: 600;
-  color: var(--text-secondary);
+    color: #e8e5eb;
   cursor: pointer;
   white-space: nowrap;
   transition: all var(--transition);
   flex-shrink: 0;
 
-  &:hover { border-color: rgba(201, 168, 76, 0.3); color: var(--gold); }
+  &:hover {
+    border-color: #5b35a0;
+    color: #e8d8ff;
+  }
 }
 
 .history-label {
@@ -646,7 +673,7 @@
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--text-muted);
+    color: #e8e5eb;
   margin: 0 0 10px;
 }
 
@@ -661,7 +688,10 @@
     overflow-y: auto;
 
     &::-webkit-scrollbar { width: 4px; }
-    &::-webkit-scrollbar-thumb { background: var(--border-hi); border-radius: 4px; }
+    &::-webkit-scrollbar-thumb {
+      background: #5b35a0;
+      border-radius: 4px;
+    }
   }
 
   li { margin-bottom: 6px; }
@@ -672,18 +702,22 @@
     gap: 10px;
     width: 100%;
     padding: 10px 12px;
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid var(--border);
+    background: rgba(168, 85, 247, 0.04);
+    border: 1px solid #3b1f6e;
     border-radius: 10px;
     font-family: var(--font-body);
     font-size: 13px;
-    color: var(--text-secondary);
+    color: #e8e5eb;
     cursor: pointer;
     text-align: left;
     transition: all var(--transition);
 
-    svg { width: 12px; height: 15px; flex-shrink: 0; color: var(--gold); }
-    &:hover { border-color: var(--border-hi); color: var(--text-primary); }
+    svg { width: 12px; height: 15px; flex-shrink: 0; color: #a855f7; }
+
+    &:hover {
+      border-color: #5b35a0;
+      color: #e8d8ff;
+    }
   }
 }
 
@@ -701,7 +735,7 @@
   display: flex;
   justify-content: flex-end;
   padding-top: 8px;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid #3b1f6e;
   margin-top: 4px;
 }
 
@@ -710,14 +744,13 @@
   border: none;
   font-family: var(--font-body);
   font-size: 13px;
-  color: var(--text-muted);
+  color: #d0d0d1;
   cursor: pointer;
   padding: 4px 0;
   transition: color var(--transition);
 
-  &:hover { color: var(--text-secondary); }
+  &:hover { color: #473067; }
 }
-
 // ── MOBILE DRAWER ─────────────────────────────────────────────
 .drawer-backdrop {
   position: fixed;

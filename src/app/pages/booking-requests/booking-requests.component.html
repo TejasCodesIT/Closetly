@@ -9,6 +9,7 @@
   <button class="tab" [class.active]="tab === 'pending'" (click)="setTab('pending')" type="button">Pending</button>
   <button class="tab" [class.active]="tab === 'approved'" (click)="setTab('approved')" type="button">Approved</button>
   <button class="tab" [class.active]="tab === 'rejected'" (click)="setTab('rejected')" type="button">Rejected</button>
+  <button class="tab" [class.active]="tab === 'cancelled'" (click)="setTab('cancelled')" type="button">Cancelled</button>
 </nav>
 
 <div class="state" *ngIf="loading">Loading…</div>
@@ -34,6 +35,20 @@
       </button>
       <button class="btn reject" type="button" (click)="reject(b.id)" [disabled]="isActionLoading(b.id)">
         {{ isActionLoading(b.id) ? 'Rejecting…' : 'Reject' }}
+      </button>
+    </div>
+
+    <div class="cancel-area" *ngIf="canCancel(b)">
+      <select
+        class="reason-select"
+        [value]="getCancelReason(b.id)"
+        (change)="updateCancelReason(b.id, $any($event.target).value)">
+        <option *ngFor="let reason of bookingCancelReasons" [value]="reason">
+          {{ reason }}
+        </option>
+      </select>
+      <button class="btn cancel" type="button" [disabled]="isCancelLoading(b.id)" (click)="cancelBooking(b.id)">
+        {{ isCancelLoading(b.id) ? 'Cancelling…' : 'Cancel Booking' }}
       </button>
     </div>
 

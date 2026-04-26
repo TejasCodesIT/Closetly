@@ -16,30 +16,67 @@ html, body {
   display: flex;
   height: 100%;
 }
-
 /* LEFT */
 .auth-left {
   flex: 1;
   position: relative;
+  overflow: hidden;
 
   img {
     width: 100%;
     height: 100%;
     object-fit: cover;
+
+    /* Smooth zoom effect */
+    transform: scale(1);
+    transition: transform 6s ease;
+
+    /* Slight brightness + contrast */
+    filter: brightness(0.8) contrast(1.1);
   }
 
+  &:hover img {
+    transform: scale(1.08);
+  }
+
+  /* Gradient overlay for better text readability */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to top,
+      rgba(0, 0, 0, 0.7),
+      rgba(0, 0, 0, 0.2),
+      transparent
+    );
+    z-index: 1;
+  }
+
+  /* Glassmorphism overlay content */
   .overlay {
     position: absolute;
     bottom: 40px;
     left: 40px;
+    z-index: 2;
     color: white;
 
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(10px);
+    padding: 20px 24px;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+
     h2 {
-      font-size: 28px;
+      font-size: 30px;
+      font-weight: 600;
+      margin-bottom: 6px;
     }
 
     p {
-      color: #ccc;
+      color: #ddd;
+      font-size: 14px;
+      line-height: 1.5;
     }
   }
 }

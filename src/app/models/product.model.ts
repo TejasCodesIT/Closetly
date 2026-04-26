@@ -17,15 +17,16 @@ export interface Product {
   category?: string;
   size?: string;
   condition?: string;
+  material?: string;
   /**
    * Preferred field for UI logic.
-   * If backend doesn't send it yet, UI may infer it from `isForRent` / `isForSale`.
+   * Enum values: RENT, BUY, BOTH
    */
   productType?: 'RENT' | 'BUY' | 'BOTH';
   rentPrice?: number;
   buyPrice?: number;
 
-  // Backwards-compatible fields used in existing UI/API payloads
+  // Legacy fields - use productType instead for new logic
   salePrice?: number;
   isForSale: boolean;
   isForRent: boolean;

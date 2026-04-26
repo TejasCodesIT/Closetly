@@ -5,7 +5,7 @@ import { Router } from '@angular/router';
 import { OrderService } from '../../services/order.service';
 import { ChatService } from '../../services/chat.service';
 
-type RequestTab = 'pending' | 'approved' | 'rejected';
+type RequestTab = 'pending' | 'approved' | 'rejected' | 'cancelled';
 
 @Component({
   selector: 'app-order-requests',
@@ -70,8 +70,14 @@ export class OrderRequestsComponent implements OnInit {
     }
 
     if (this.tab === 'rejected') {
+      return this.orders.filter(o => o.status === 'REJECTED');
+    }
+
+    if (this.tab === 'cancelled') {
       return this.orders.filter(o =>
-        o.status === 'REJECTED' || o.status === 'CANCELLED'
+        o.status === 'CANCELLED_BY_CUSTOMER' ||
+        o.status === 'CANCELLED_BY_SELLER' ||
+        o.status === 'CANCELLED'
       );
     }
 
@@ -88,8 +94,14 @@ export class OrderRequestsComponent implements OnInit {
   }
 
   get rejectedCount(): number {
+    return this.orders.filter(o => o.status === 'REJECTED').length;
+  }
+
+  get cancelledCount(): number {
     return this.orders.filter(o =>
-      o.status === 'REJECTED' || o.status === 'CANCELLED'
+      o.status === 'CANCELLED_BY_CUSTOMER' ||
+      o.status === 'CANCELLED_BY_SELLER' ||
+      o.status === 'CANCELLED'
     ).length;
   }
 
@@ -150,8 +162,57 @@ export class OrderRequestsComponent implements OnInit {
   }
 
   // ✅ CHECK IF ACTION LOADING
+  cancelLoadingIds = new Set<number>();
+  cancelReasonMap = new Map<number, string>();
+  orderCancelReasons = [
+    'Change of mind',
+    'Buyer requested cancellation',
+    'Item unavailable',
+    'Pricing error',
+    'Other'
+  ];
+
   isActionLoading(orderId: number): boolean {
-    return this.actionLoadingIds.has(orderId);
+    return this.actionLoadingIds.has(orderId) || this.cancelLoadingIds.has(orderId);
+  }
+
+  canCancel(order: any): boolean {
+    return ['PLACED', 'APPROVED'].includes(order.status);
+  }
+
+  getCancelReason(orderId: number): string {
+    return this.cancelReasonMap.get(orderId) ?? this.orderCancelReasons[0];
+  }
+
+  updateCancelReason(orderId: number, reason: string): void {
+    this.cancelReasonMap.set(orderId, reason);
+  }
+
+  cancelOrder(orderId: number): void {
+    if (this.cancelLoadingIds.has(orderId)) {
+      return;
+    }
+
+    const reason = this.getCancelReason(orderId);
+    if (!reason) {
+      alert('Please choose a cancellation reason.');
+      return;
+    }
+
+    this.cancelLoadingIds.add(orderId);
+
+    this.orderService.cancelOrder(orderId, reason).subscribe({
+      next: () => {
+        alert('Order cancelled successfully');
+        this.load();
+      },
+      error: (err) => {
+        alert(err?.error?.message || 'Failed to cancel order');
+      },
+      complete: () => {
+        this.cancelLoadingIds.delete(orderId);
+      }
+    });
   }
 
   // ✅ STATUS UI

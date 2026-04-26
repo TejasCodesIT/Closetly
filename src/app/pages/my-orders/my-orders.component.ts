@@ -6,7 +6,7 @@ import { OrderService } from '../../services/order.service';
 import { ChatService } from '../../services/chat.service';
 import { Order } from '../../models/order.model';
 
-type OrderTab = 'all' | 'placed' | 'approved' | 'rejected' | 'delivered';
+type OrderTab = 'all' | 'placed' | 'approved' | 'delivered' | 'rejected' | 'cancelled';
 
 @Component({
   selector: 'app-my-orders',
@@ -42,13 +42,23 @@ export class MyOrdersComponent implements OnInit {
   setTab(tab: OrderTab): void {
     this.tab = tab;
     localStorage.setItem(this.tabKey, tab);
+    this.load(0, this.pageSize); // Reload data when tab changes
   }
 
   // ✅ FIXED PAGINATION HANDLING
   load(page = 0, size = 20): void {
     this.loading = true;
 
-    this.orderService.getMyOrders(page, size).subscribe({
+    // Determine status filter based on tab
+    let status: string | undefined;
+    if (this.tab === 'cancelled') {
+      status = 'CANCELLED';
+    } else if (this.tab !== 'all') {
+      // For specific tabs, we still filter locally but could use API filtering in future
+      status = undefined;
+    }
+
+    this.orderService.getMyOrders(page, size, status).subscribe({
       next: (res: any) => {
         this.orders = res.content || [];
         this.totalPages = res.totalPages || 0;
@@ -76,14 +86,17 @@ export class MyOrdersComponent implements OnInit {
       return this.orders.filter(o => o.status === 'APPROVED');
     }
 
-    if (this.tab === 'rejected') {
-      return this.orders.filter(o =>
-        o.status === 'REJECTED' || o.status === 'CANCELLED'
-      );
-    }
-
     if (this.tab === 'delivered') {
       return this.orders.filter(o => o.status === 'DELIVERED');
+    }
+
+    if (this.tab === 'rejected') {
+      return this.orders.filter(o => o.status === 'REJECTED');
+    }
+
+    if (this.tab === 'cancelled') {
+      // Data is already filtered by API for cancelled status
+      return this.orders;
     }
 
     return this.orders;
@@ -95,27 +108,94 @@ export class MyOrdersComponent implements OnInit {
       case 'PLACED': return 'badge pending';
       case 'APPROVED': return 'badge approved';
       case 'DELIVERED': return 'badge delivered';
-      case 'REJECTED':
-      case 'CANCELLED': return 'badge rejected';
+      case 'REJECTED': return 'badge rejected';
+      case 'CANCELLED':
+      case 'CANCELLED_BY_CUSTOMER':
+      case 'CANCELLED_BY_SELLER': return 'badge cancelled';
       default: return 'badge';
     }
   }
 
   getStatusText(status: string): string {
     switch (status) {
-      case 'PLACED': return '🟡 Pending';
-      case 'APPROVED': return '🟢 Approved';
-      case 'DELIVERED': return '📦 Delivered';
-      case 'REJECTED': return '🔴 Rejected';
-      case 'CANCELLED': return '🔴 Cancelled';
+      case 'PLACED': return 'Pending';
+      case 'APPROVED': return 'Approved';
+      case 'DELIVERED': return 'Delivered';
+      case 'REJECTED': return 'Rejected';
+      case 'CANCELLED': return 'Cancelled';
+      case 'CANCELLED_BY_CUSTOMER': return 'Cancelled by Customer';
+      case 'CANCELLED_BY_SELLER': return 'Cancelled by Seller';
       default: return status;
     }
   }
+
+  cancelLoadingIds = new Set<number>();
+  cancelReasonMap = new Map<number, string>();
+  orderCancelReasons = [
+    'Change of mind',
+    'Incorrect order placed',
+    'Found a better option',
+    'Need a different size',
+    'Other'
+  ];
 
   // ✅ SAFE CHAT LOGIC
   canChat(order: Order): boolean {
     return (order.status === 'APPROVED' || order.status === 'DELIVERED')
       && order.orderItems?.length > 0;
+  }
+
+  isCancelled(order: Order): boolean {
+    return ['CANCELLED', 'CANCELLED_BY_CUSTOMER', 'CANCELLED_BY_SELLER'].includes(order.status);
+  }
+
+  getCancelledByText(order: Order): string {
+    if (order.cancelledBy === 'CUSTOMER') return 'You (Customer)';
+    if (order.cancelledBy === 'SELLER') return order.sellerName || 'Seller';
+    return 'Unknown';
+  }
+
+  canCancel(order: Order): boolean {
+    return ['PLACED', 'APPROVED'].includes(order.status);
+  }
+
+  updateCancelReason(orderId: number, reason: string): void {
+    this.cancelReasonMap.set(orderId, reason);
+  }
+
+  getCancelReason(orderId: number): string {
+    return this.cancelReasonMap.get(orderId) ?? this.orderCancelReasons[0];
+  }
+
+  isCancelLoading(orderId: number): boolean {
+    return this.cancelLoadingIds.has(orderId);
+  }
+
+  cancelOrder(order: Order): void {
+    if (this.isCancelLoading(order.id)) {
+      return;
+    }
+
+    const reason = this.getCancelReason(order.id);
+    if (!reason) {
+      alert('Please select a cancellation reason.');
+      return;
+    }
+
+    this.cancelLoadingIds.add(order.id);
+
+    this.orderService.cancelOrder(order.id, reason).subscribe({
+      next: () => {
+        alert('Order cancelled successfully');
+        this.load(this.currentPage, this.pageSize);
+      },
+      error: (err) => {
+        alert(err?.error?.message || 'Failed to cancel order');
+      },
+      complete: () => {
+        this.cancelLoadingIds.delete(order.id);
+      }
+    });
   }
 
   openChat(order: Order): void {

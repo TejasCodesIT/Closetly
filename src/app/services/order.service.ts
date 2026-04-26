@@ -32,11 +32,13 @@ export class OrderService {
 
   // ✅ FIXED: return full page
 
-  getMyOrders(page: number = 0, size: number = 20): Observable<OrderPage> {
-  return this.http.get<OrderPage>(
-    `${this.apiUrl}/my-orders?page=${page}&size=${size}`
-  );
-}
+  getMyOrders(page: number = 0, size: number = 20, status?: string): Observable<OrderPage> {
+    let url = `${this.apiUrl}/my-orders?page=${page}&size=${size}`;
+    if (status) {
+      url += `&status=${status}`;
+    }
+    return this.http.get<OrderPage>(url);
+  }
 
 
   getOrderHistory(
@@ -102,5 +104,9 @@ export class OrderService {
 
   rejectOrder(orderId: number): Observable<Order> {
     return this.http.post<Order>(`${this.apiUrl}/${orderId}/reject`, {});
+  }
+
+  cancelOrder(orderId: number, reason: string): Observable<Order> {
+    return this.http.put<Order>(`${this.apiUrl}/${orderId}/cancel?reason=${encodeURIComponent(reason)}`, {});
   }
 }

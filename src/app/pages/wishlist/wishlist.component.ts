@@ -10,6 +10,7 @@ import { ProductService } from '../../services/product.service';
 import { CartService } from '../../services/cart.service';
 import { BookingService } from '../../services/booking.service';
 import { mapWishlistToProduct } from '../../utils/product-mapper';
+import { getProductAvailability } from '../../utils/product-availability';
 import { CartItemType } from '../../models/cart.model';
 
 
@@ -78,8 +79,7 @@ private bookingService: BookingService
       queryParamsHandling: 'preserve'
     });
   }
-addToBag(item: WishlistItem): void {
-
+addToBag(item: WishlistItem, action: { product: any; type: 'BUY' | 'RENT' } | null = null): void {
   this.productService.getProduct(item.productId).subscribe({
     next: (product) => {
 
@@ -87,7 +87,10 @@ addToBag(item: WishlistItem): void {
         width: '420px',
         maxWidth: '95vw',
         panelClass: 'custom-dialog-container',
-        data: { product } // ✅ FULL PRODUCT
+        data: {
+          product,
+          defaultType: action?.type
+        }
       });
 
       dialogRef.afterClosed().subscribe(result => {
@@ -111,7 +114,8 @@ handleCartAction(result: any, product: any) {
       return;
     }
 
-    if (!resolvedProduct.isForSale) {
+    const availability = getProductAvailability(resolvedProduct);
+    if (!availability.canBuy) {
       console.error('Product is not for sale, cannot BUY', resolvedProduct);
       return;
     }
@@ -128,7 +132,8 @@ handleCartAction(result: any, product: any) {
   }
 
   if (result.type === 'RENT') {
-    if (resolvedProduct && !resolvedProduct.isForRent) {
+    const availability = getProductAvailability(resolvedProduct);
+    if (!availability.canRent) {
       console.error('Product is not for rent, cannot RENT', resolvedProduct);
       return;
     }
@@ -190,13 +195,5 @@ handleCartAction(result: any, product: any) {
 
   getProductBadge(item: WishlistItem): { text: string; class: string } {
     return this.itemBadges.get(item.productId) || { text: 'AVAILABLE', class: 'available' };
-  }
-
-  getRentPrice(item: WishlistItem): string {
-    return item.productRentPrice ? `$${item.productRentPrice}` : 'N/A';
-  }
-
-  getBuyPrice(item: WishlistItem): string {
-    return item.productSalePrice ? `$${item.productSalePrice}` : 'N/A';
   }
 }

@@ -1,105 +1,197 @@
 
+
 <!-- PRODUCT DETAIL -->
 <div class="product-detail" *ngIf="!loading && product">
 
   <!-- LEFT: IMAGES -->
   <div class="image-section">
 
-    <div class="main-image">
-      <img [src]="getImages()[currentImageIndex]" alt="product" />
+    <!-- MAIN IMAGE WITH ZOOM -->
+    <div
+      class="main-image-wrap"
+      #mainWrap
+      (mousemove)="onMouseMove($event)"
+      (mouseleave)="onMouseLeave()"
+    >
+      <!-- Badge -->
+      <div class="img-badge">Premium Collection</div>
+
+      <!-- Main Image -->
+      <img
+        [src]="getImages()[currentImageIndex]"
+        alt="product"
+        class="main-img"
+        [class.zoomed]="isZooming"
+      />
+
+      <!-- Zoom Lens Circle -->
+      <div
+        class="zoom-lens"
+        [class.visible]="isZooming"
+        [style.left.px]="lensX"
+        [style.top.px]="lensY"
+      ></div>
+
+      <!-- Zoom Preview Box -->
+      <div class="zoom-box" [class.visible]="isZooming">
+        <img
+          [src]="getImages()[currentImageIndex]"
+          class="zoom-img"
+          [style.width.px]="zoomImgWidth"
+          [style.height.px]="zoomImgHeight"
+          [style.left.px]="zoomImgLeft"
+          [style.top.px]="zoomImgTop"
+          alt="zoom"
+        />
+        <div class="zoom-label">Zoomed View</div>
+      </div>
     </div>
 
-    <div class="thumbnail-list">
-  <ng-container *ngFor="let img of getImages(); let i = index">
-    
-    <img *ngIf="i < 4"
-         [src]="img"
-         (click)="setCurrentImage(i)" />
+    <!-- THUMBNAILS (up to 10 images) -->
+    <div class="thumbnail-row">
+      <ng-container *ngFor="let img of getImages(); let i = index">
 
-    <div *ngIf="i === 4" class="more-images">
-      +{{ getImages().length - 4 }}
+        <div
+          *ngIf="i < maxThumbsVisible"
+          class="thumb"
+          [class.active]="i === currentImageIndex"
+          (click)="setCurrentImage(i)"
+        >
+          <img [src]="img" [alt]="'Image ' + (i + 1)" loading="lazy" />
+          <div class="thumb-overlay"></div>
+        </div>
+
+        <div
+          *ngIf="i === maxThumbsVisible - 1 && getImages().length > maxThumbsVisible"
+          class="thumb-more"
+          (click)="showAllThumbs = true"
+        >
+          <span>+{{ getImages().length - maxThumbsVisible }}</span>
+          <small>more</small>
+        </div>
+
+      </ng-container>
+
+      <!-- When "show all" is triggered, show rest -->
+      <ng-container *ngIf="showAllThumbs">
+        <div
+          *ngFor="let img of getImages().slice(maxThumbsVisible + 1); let j = index"
+          class="thumb"
+          [class.active]="(j + maxThumbsVisible + 1) === currentImageIndex"
+          (click)="setCurrentImage(j + maxThumbsVisible + 1)"
+        >
+          <img [src]="img" [alt]="'Image ' + (j + maxThumbsVisible + 2)" loading="lazy" />
+          <div class="thumb-overlay"></div>
+        </div>
+      </ng-container>
     </div>
-
-  </ng-container>
-</div>
 
   </div>
 
   <!-- RIGHT: INFO -->
   <div class="info-section">
 
-    <h2 class="brand">{{ product.brand }} • Premium Selection</h2>
+    <!-- BRAND -->
+    <div class="brand-tag">
+      <span class="brand-line"></span>
+      {{ product.brand }} &bull; Premium Selection
+    </div>
 
-    <h1 class="title">{{ product.title }}</h1>
+    <!-- TITLE -->
+    <h1 class="product-title">{{ product.title }}</h1>
 
-    <!-- SIZE + CONDITION -->
-    <!-- <div class="meta">
-      <span>Size {{ product.size }}</span>
-      <span class="dot">•</span>
-      <span>{{ product.condition }}</span>
-    </div> -->
+    <!-- CONDITION + SIZE CHIPS -->
+    <div class="chips-row">
+      <span class="chip chip-condition">
+        <span class="chip-dot"></span>
+        {{ product.condition }}
+      </span>
+      <span class="chip chip-size" *ngIf="product.size">
+        Size {{ product.size }}
+      </span>
+    </div>
 
     <!-- PRICE CARDS -->
     <div class="price-cards">
-
       <div class="price-card rent-card" *ngIf="canRent()">
-        <p>Rent per day</p>
-        <h2>₹{{ getRentPricePerDay() }}</h2>
+        <p class="price-label">Rent per day</p>
+        <h2 class="price-amount">₹{{ getRentPricePerDay() }}</h2>
+        <p class="price-sub">Min. 2 days</p>
       </div>
-
       <div class="price-card buy-card" *ngIf="canBuy()">
-        <p>Buy Now</p>
-        <h2>₹{{ getBuyPrice() }}</h2>
+        <p class="price-label">Buy now</p>
+        <h2 class="price-amount">₹{{ getBuyPrice() }}</h2>
+        <p class="price-sub">Free delivery</p>
       </div>
-
     </div>
 
     <!-- DESCRIPTION -->
-    <div class="section">
-      <h3 (click)="toggleSection('desc')">Description</h3>
-      <p *ngIf="expandedSections['desc']">
+    <div class="section-item">
+      <div class="section-header" (click)="toggleSection('desc')">
+        <h4>Description</h4>
+        <span class="section-arrow" [class.open]="expandedSections['desc']">▶</span>
+      </div>
+      <p class="section-body" *ngIf="expandedSections['desc']">
         {{ product.description }}
       </p>
     </div>
 
-    <!-- DETAILS -->
-    <div class="section">
-      <h3 (click)="toggleSection('details')">Product Details</h3>
-      <div *ngIf="expandedSections['details']">
-        <p><strong>Category:</strong> {{ product.brand }}</p>
-        <p><strong>Size:</strong> {{ product.size }}</p>
-        <p><strong>Condition:</strong> {{ product.condition }}</p>
-        <!-- <p><strong>Stock:</strong> {{ product.quantity }}</p> -->
+    <!-- PRODUCT DETAILS -->
+    <div class="section-item">
+      <div class="section-header" (click)="toggleSection('details')">
+        <h4>Product Details</h4>
+        <span class="section-arrow" [class.open]="expandedSections['details']">▶</span>
+      </div>
+      <div class="section-body detail-grid" *ngIf="expandedSections['details']">
+        <div class="detail-row">
+          <span class="detail-key">Brand</span>
+          <span class="detail-val">{{ product.brand }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-key">Category</span>
+          <span class="detail-val">{{ product.category || '—' }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-key">Size</span>
+          <span class="detail-val">{{ product.size }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-key">Condition</span>
+          <span class="detail-val">{{ product.condition }}</span>
+        </div>
+        <div class="detail-row" *ngIf="product.material">
+          <span class="detail-key">Material</span>
+          <span class="detail-val">{{ product.material }}</span>
+        </div>
       </div>
     </div>
 
     <!-- ACTION BUTTONS -->
     <div class="action-buttons">
 
-      <button 
+      <button
         *ngIf="canRent()"
-        class="primary-btn"
+        class="btn-primary"
         (click)="handleRentClick()"
-        [disabled]="!canRent()"
       >
         Rent Now
       </button>
 
-      <button 
-        *ngIf="canBuy()"
-  class="primary-btn"
-  (click)="handleBuyClick()"
-  [disabled]="isBuyLoading">
-
-  <span *ngIf="!isBuyLoading" >Buy Now</span>
-  <span *ngIf="isBuyLoading">Processing...</span>
-
-</button>
-
       <button
+        *ngIf="canBuy()"
+        class="btn-buy"
+        (click)="handleBuyClick()"
+        [disabled]="isBuyLoading"
+      >
+        <span *ngIf="!isBuyLoading">Buy Now</span>
+        <span *ngIf="isBuyLoading" class="btn-loading">
+          <span class="spinner"></span> Processing...
+        </span>
+      </button>
+
+      <!-- <button
         *ngIf="approvedRentBookingId != null"
-        class="secondary-btn"
-        type="button"
+        class="btn-secondary"
         (click)="openChatWithOwner()"
         [disabled]="chatLoading"
       >
@@ -108,76 +200,82 @@
 
       <button
         *ngIf="purchasedOrderId != null"
-        class="secondary-btn"
-        type="button"
+        class="btn-secondary"
         (click)="openChatWithSeller()"
         [disabled]="chatLoading"
       >
         {{ chatLoading ? 'Opening...' : 'Chat with Seller' }}
-      </button>
+      </button> -->
 
-      <button 
-  class="wishlist-btn"
-  (click)="handleAddToWishlist()"
-  [disabled]="isWishlistLoading"
->
-  {{ isWishlistLoading 
-      ? 'Updating...' 
-      : (isWishlisted ? '♥ Wishlisted' : '♡ Add to Wishlist') 
-  }}
-</button>
+      <button
+        class="btn-wishlist"
+        [class.wishlisted]="isWishlisted"
+        (click)="handleAddToWishlist()"
+        [disabled]="isWishlistLoading"
+      >
+        <span *ngIf="!isWishlistLoading">
+          {{ isWishlisted ? '♥ Wishlisted' : '♡ Add to Wishlist' }}
+        </span>
+        <span *ngIf="isWishlistLoading">Updating...</span>
+      </button>
 
     </div>
 
-    <!-- RENT FORM (only for RENT/BOTH) -->
-    <div class="rent-form" *ngIf="showBookingForm && canRent()">
-      <h3>Rental details</h3>
+    <!-- RENT FORM -->
+    <div class="rent-form" [class.open]="showBookingForm && canRent()">
+      <h4>Rental Details</h4>
       <form [formGroup]="bookingForm" (ngSubmit)="submitBooking()">
-        <div class="field">
-          <label>Start Date</label>
-          <input type="date" formControlName="startDate" [min]="minDate" />
-          <div class="field-error" *ngIf="bookingForm.get('startDate')?.invalid && (bookingForm.get('startDate')?.touched || bookingForm.get('startDate')?.dirty)">
-            Start date is required
-          </div>
-        </div>
 
-        <div class="field">
-          <label>End Date</label>
-          <input type="date" formControlName="endDate" [min]="bookingForm.get('startDate')?.value || minDate" />
-          <div class="field-error" *ngIf="bookingForm.get('endDate')?.invalid && (bookingForm.get('endDate')?.touched || bookingForm.get('endDate')?.dirty)">
-            <span *ngIf="bookingForm.get('endDate')?.errors?.['required']">End date is required</span>
-            <span *ngIf="bookingForm.get('endDate')?.errors?.['invalid']">End date must be after start date</span>
+        <div class="form-grid">
+          <div class="field">
+            <label>Start Date</label>
+            <input type="date" formControlName="startDate" [min]="minDate" />
+            <div class="field-error"
+              *ngIf="bookingForm.get('startDate')?.invalid &&
+                     (bookingForm.get('startDate')?.touched || bookingForm.get('startDate')?.dirty)">
+              Start date is required
+            </div>
+          </div>
+
+          <div class="field">
+            <label>End Date</label>
+            <input type="date" formControlName="endDate"
+              [min]="bookingForm.get('startDate')?.value || minDate" />
+            <div class="field-error"
+              *ngIf="bookingForm.get('endDate')?.invalid &&
+                     (bookingForm.get('endDate')?.touched || bookingForm.get('endDate')?.dirty)">
+              <span *ngIf="bookingForm.get('endDate')?.errors?.['required']">End date is required</span>
+              <span *ngIf="bookingForm.get('endDate')?.errors?.['invalid']">End date must be after start date</span>
+            </div>
           </div>
         </div>
 
         <div class="field">
           <label>Message (optional)</label>
-          <textarea rows="3" formControlName="message" placeholder="Any notes for the seller?"></textarea>
+          <textarea rows="3" formControlName="message"
+            placeholder="Any notes for the owner?"></textarea>
         </div>
 
-        <button 
-  class="primary-btn" 
-  type="submit" 
-  [disabled]="!bookingForm.valid || isBookingLoading">
+        <button
+          class="btn-primary"
+          type="submit"
+          [disabled]="!bookingForm.valid || isBookingLoading"
+          style="width: 100%; margin-top: 8px;"
+        >
+          <ng-container *ngIf="!isBookingLoading">Submit Rental Request</ng-container>
+          <ng-container *ngIf="isBookingLoading">
+            <span class="spinner"></span> Submitting...
+          </ng-container>
+        </button>
 
-  <ng-container *ngIf="!isBookingLoading">
-    Submit Rental Request
-  </ng-container>
-
-  <ng-container *ngIf="isBookingLoading">
-    <span class="spinner"></span>
-    <span class="loading-text">Submitting...</span>
-  </ng-container>
-
-</button>
       </form>
     </div>
 
   </div>
-
 </div>
 
-<!-- LOADING -->
-<div *ngIf="loading" class="loading">
-  Loading product...
+<!-- LOADING STATE -->
+<div *ngIf="loading" class="loading-state">
+  <div class="loading-spinner"></div>
+  <p>Loading product...</p>
 </div>

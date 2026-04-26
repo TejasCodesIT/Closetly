@@ -15,12 +15,19 @@ export class ProductService {
 
 
   mapProduct(apiProduct: any): Product {
-  return {
-    ...apiProduct,
-    isForSale: apiProduct.isForSale ?? false,
-    isForRent: apiProduct.isForRent ?? false
-  };
-}
+    return {
+      ...apiProduct,
+      buyPrice: apiProduct.productSalePrice || apiProduct.buyPrice,
+      rentPrice: apiProduct.productRentPricePerDay || apiProduct.rentPrice,
+      isForSale: apiProduct.forSale ?? apiProduct.isForSale ?? false,
+      isForRent: apiProduct.forRent ?? apiProduct.isForRent ?? false,
+      images: apiProduct.productImages || apiProduct.images,
+      title: apiProduct.productTitle || apiProduct.title,
+      description: apiProduct.productDescription || apiProduct.description,
+      brand: apiProduct.productBrand || apiProduct.brand,
+      productType: apiProduct.productType || apiProduct.productType
+    };
+  }
 
 
 

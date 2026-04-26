@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
+import { getProductAvailability } from '../../utils/product-availability';
 
 @Component({
   selector: 'app-add-to-cart-dialog',
@@ -40,8 +41,9 @@ export class AddToCartDialogComponent implements OnInit {
       this.product = this.data?.product || null;
       this.selectedSize = this.data?.selectedSize || null;
 
-      this.isBuyAvailable = !!this.product?.isForSale;
-      this.isRentAvailable = !!this.product?.isForRent;
+      const availability = getProductAvailability(this.product);
+      this.isBuyAvailable = availability.canBuy;
+      this.isRentAvailable = availability.canRent;
 
       this.selectedType = this.data?.defaultType || (this.isBuyAvailable ? 'BUY' : 'RENT');
       if (this.isRentAvailable && !this.isBuyAvailable) {
@@ -74,11 +76,12 @@ export class AddToCartDialogComponent implements OnInit {
   }
 
   selectType(type: 'BUY' | 'RENT'): void {
-    if (type === 'BUY' && !this.isBuyAvailable) {
+    const availability = getProductAvailability(this.product);
+    if (type === 'BUY' && !availability.canBuy) {
       this.actionError = 'This product is not available for purchase.';
       return;
     }
-    if (type === 'RENT' && !this.isRentAvailable) {
+    if (type === 'RENT' && !availability.canRent) {
       this.actionError = 'This product is not available for rent.';
       return;
     }
@@ -145,12 +148,13 @@ export class AddToCartDialogComponent implements OnInit {
   }
 
   isAddToBagDisabled(): boolean {
+    const availability = getProductAvailability(this.product);
     if (this.selectedType === 'BUY') {
-      return !this.isBuyAvailable;
+      return !availability.canBuy;
     }
 
     if (this.selectedType === 'RENT') {
-      return !this.isRentAvailable || !this.startDate || !this.endDate || !!this.dateError;
+      return !availability.canRent || !this.startDate || !this.endDate || !!this.dateError;
     }
 
     return true;
@@ -257,7 +261,8 @@ export class AddToCartDialogComponent implements OnInit {
     }
 
     if (this.selectedType === 'BUY') {
-      if (!this.isBuyAvailable) {
+      const availability = getProductAvailability(this.product);
+      if (!availability.canBuy) {
         this.actionError = 'This product is not available for purchase.';
         console.error(this.actionError);
         return;
@@ -280,7 +285,8 @@ export class AddToCartDialogComponent implements OnInit {
     }
 
     if (this.selectedType === 'RENT') {
-      if (!this.isRentAvailable) {
+      const availability = getProductAvailability(this.product);
+      if (!availability.canRent) {
         this.actionError = 'This product is not available for rent.';
         console.error(this.actionError);
         return;
@@ -321,8 +327,9 @@ export class AddToCartDialogComponent implements OnInit {
   getActionButtonText(): string {
   if (!this.product) return 'Add';
 
-  const canBuy = this.product.isForSale && this.getBuyPrice() > 0;
-  const canRent = this.product.isForRent && this.getRentPrice() > 0;
+  const availability = getProductAvailability(this.product);
+  const canBuy = availability.canBuy && this.getBuyPrice() > 0;
+  const canRent = availability.canRent && this.getRentPrice() > 0;
 
   // Only RENT product
   if (canRent && !canBuy) {

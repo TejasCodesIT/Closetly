@@ -13,7 +13,12 @@ $danger: #ff4d4f;
   margin: auto;
   padding: 20px;
   color: $text;
-  // background: $bg;
+  box-sizing: border-box;
+
+  @media (max-width: 768px) {
+    padding: 16px;
+    max-width: 100%;
+  }
 }
 
 /* HEADER */
@@ -48,11 +53,18 @@ $danger: #ff4d4f;
   grid-template-columns: 1fr 320px;
   gap: 24px;
 
+  @media (max-width: 768px) {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+
   @media (max-width: 900px) {
     grid-template-columns: 1fr;
   }
-}
 
+}
 /* ITEM LIST */
 .cart-items {
   display: flex;

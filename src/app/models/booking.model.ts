@@ -12,7 +12,7 @@ export interface Booking {
   sellerId?: number;
   startDate: string;
   endDate: string;
-  status: 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED';
+  status: 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED' | 'CANCELLED_BY_CUSTOMER' | 'CANCELLED_BY_SELLER' | 'DELIVERED' | 'COMPLETED';
   message?: string;
 
   // Product details for UI display
@@ -25,6 +25,12 @@ export interface Booking {
   productName?: string;
   productImage?: string;
   customerName?: string;
+  sellerName?: string;
+
+  // Cancellation fields
+  cancelledBy?: 'CUSTOMER' | 'SELLER';
+  cancelReason?: string;
+  cancelledAt?: string;
 
   deleted?: boolean;
   createdAt?: string;

@@ -28,6 +28,9 @@ export interface Order {
   totalItems: number;
   status: string;
   createdAt: string;
+  cancelledBy?: 'CUSTOMER' | 'SELLER';
+  cancelReason?: string;
+  cancelledAt?: string;
 }
 
 export interface CreateOrderRequest {

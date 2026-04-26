@@ -14,6 +14,8 @@
 }
 
 .filter-panel {
+    // padding-top: 50px;
+
   width: 80%;
   max-width: 400px;
   height: 100vh;
@@ -26,6 +28,7 @@
   animation: slideIn 0.3s ease-out;
   display: flex;
   flex-direction: column;
+  top: 40px;
 }
 
 // Desktop styles
@@ -35,7 +38,7 @@
     border-radius: 12px 0 0 12px;
     height: 100vh;
     position: fixed;
-    top: 0;
+    top: 0px;
     left: 0;
   }
 
@@ -114,11 +117,14 @@
   }
 
   .price-inputs {
-    display: flex;
+    display:contents;
     align-items: center;
     gap: $spacing-2;
+    gap: 20px;
+    
 
     .price-input {
+
       flex: 1;
       padding: $spacing-3 $spacing-4;
       background: #1a0a26;
@@ -132,6 +138,7 @@
         border-color: #a855f7;
         box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.25);
       }
+      
 
       &::placeholder {
         color: #6b7280;

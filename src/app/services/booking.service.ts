@@ -41,4 +41,8 @@ export class BookingService {
   rejectBooking(bookingId: number): Observable<Booking> {
     return this.http.post<Booking>(`${this.apiUrl}/${bookingId}/reject`, {});
   }
+
+  cancelBooking(bookingId: number, reason: string): Observable<Booking> {
+    return this.http.put<Booking>(`${this.apiUrl}/${bookingId}/cancel?reason=${encodeURIComponent(reason)}`, {});
+  }
 }

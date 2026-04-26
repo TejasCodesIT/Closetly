@@ -3,11 +3,15 @@
 ================================ */
 .checkout {
   max-width: 100%;
-  max-height: 100vh;
-  // margin: 0 auto;
+  min-height: 100vh;
   padding: 24px 30px 60px;
-  // background: #1C1022;
   color: #fff;
+  box-sizing: border-box;
+
+  @media (max-width: 768px) {
+    padding: 16px 20px 40px;
+    min-height: auto;
+  }
 }
 
 /* ===============================
@@ -48,8 +52,10 @@
   grid-template-columns: 1fr 320px;
   gap: 24px;
 
-  @media (max-width: 900px) {
-    grid-template-columns: 1fr;
+  @media (max-width: 768px) {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
   }
 }
 
@@ -68,7 +74,7 @@
 .item {
   position: relative;
   display: grid;
-  grid-template-columns: 90px 1fr; /* ❗ FIXED */
+  grid-template-columns: 90px 1fr; /* 
   gap: 14px;
   padding: 14px;
   border-radius: 12px;
@@ -76,7 +82,7 @@
   align-items: center;
 
   @media (max-width: 768px) {
-    grid-template-columns: 80px 1fr; /* ❗ KEEP IMAGE SMALL */
+    grid-template-columns: 80px 1fr; /* 
   }
 }
 
@@ -268,4 +274,4 @@
     flex-direction: column;
     text-align: center;
   }
-}
+}}

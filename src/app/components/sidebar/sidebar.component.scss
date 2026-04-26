@@ -48,6 +48,7 @@
   z-index: 2;
   transition: width var(--transition), min-width var(--transition);
   overflow: hidden;
+  box-sizing: border-box;
 
   &.collapsed {
     width: var(--sidebar-collapsed);
@@ -413,19 +414,57 @@
 
 // ── Responsive ────────────────────────────────────────────────
 @media (max-width: 768px) {
-  .sidebar {
+  .sidebar-wrapper {
     position: fixed;
     top: 64px;
     left: 0;
+    width: 100%;
+    max-width: min(260px, 85vw);
     height: calc(100vh - 64px);
     transform: translateX(-100%);
     transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     z-index: 999;
     overflow-y: auto;
-
+    overflow-x: hidden;
+    box-sizing: border-box;
+    padding: 0;
+    margin: 0;
   }
 
-  .sidebar.open {
+  .sidebar-wrapper.open {
     transform: translateX(0);
+  }
+
+  .sidebar-top {
+    padding: 20px 10px 16px;
+  }
+
+  .sidebar-divider {
+    margin: 8px 0;
+  }
+
+  .nav-section-label {
+    padding: 10px 10px 4px;
+  }
+
+  .nav-link,
+  .logout-btn {
+    padding: 10px 10px;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .nav-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .sidebar-help {
+    margin: 0 10px 12px;
+    padding: 14px 10px;
+  }
+
+  .help-btn {
+    width: calc(100% - 4px);
   }
 }

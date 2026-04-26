@@ -20,6 +20,15 @@ export class MyBookingsComponent implements OnInit {
   loading = false;
   tab: BookingTab = 'active';
   bookings: Booking[] = [];
+  cancelLoadingIds = new Set<number>();
+  cancelReasonMap = new Map<number, string>();
+  bookingCancelReasons = [
+    'Change of plans',
+    'Product unavailable',
+    'Found a better option',
+    'Need a different date',
+    'Other'
+  ];
 
   constructor(
     private bookingService: BookingService,
@@ -76,6 +85,69 @@ export class MyBookingsComponent implements OnInit {
     if (status === 'APPROVED') return 'badge approved';
     if (status === 'REJECTED' || status === 'CANCELLED') return 'badge rejected';
     return 'badge pending';
+  }
+
+  canCancel(booking: Booking): boolean {
+    // Cannot cancel if already cancelled, rejected, delivered, or completed
+    if (['CANCELLED', 'REJECTED', 'DELIVERED', 'COMPLETED', 'CANCELLED_BY_CUSTOMER', 'CANCELLED_BY_SELLER'].includes(booking.status)) {
+      return false;
+    }
+
+    // Cannot cancel if booking start date has already passed
+    const today = new Date();
+    today.setHours(0, 0, 0, 0); // Reset time to start of day
+    const startDate = new Date(booking.startDate);
+    startDate.setHours(0, 0, 0, 0);
+
+    return startDate >= today;
+  }
+
+  updateCancelReason(bookingId: number, reason: string): void {
+    this.cancelReasonMap.set(bookingId, reason);
+  }
+
+  getCancelReason(bookingId: number): string {
+    return this.cancelReasonMap.get(bookingId) ?? this.bookingCancelReasons[0];
+  }
+
+  isCancelLoading(bookingId: number): boolean {
+    return this.cancelLoadingIds.has(bookingId);
+  }
+
+  cancelBooking(booking: Booking): void {
+    if (this.isCancelLoading(booking.id)) {
+      return;
+    }
+
+    const reason = this.getCancelReason(booking.id);
+    if (!reason) {
+      alert('Please select a cancellation reason.');
+      return;
+    }
+
+    this.cancelLoadingIds.add(booking.id);
+    this.bookingService.cancelBooking(booking.id, reason).subscribe({
+      next: () => {
+        alert('Booking cancelled successfully');
+        this.load();
+      },
+      error: (err) => {
+        alert(err?.error?.message || 'Failed to cancel booking');
+      },
+      complete: () => {
+        this.cancelLoadingIds.delete(booking.id);
+      }
+    });
+  }
+
+  isCancelled(booking: Booking): boolean {
+    return ['CANCELLED', 'CANCELLED_BY_CUSTOMER', 'CANCELLED_BY_SELLER'].includes(booking.status);
+  }
+
+  getCancelledByText(booking: Booking): string {
+    if (booking.cancelledBy === 'CUSTOMER') return 'You (Customer)';
+    if (booking.cancelledBy === 'SELLER') return booking.sellerName || 'Seller';
+    return 'Unknown';
   }
 
   onImageError(event: any): void {

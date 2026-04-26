@@ -223,21 +223,23 @@
       }
     }
     .bag-btn {
-  margin-top: 8px;
-  width: 100%;
-  padding: 10px;
-  border: none;
-  border-radius: 8px;
-  background: #ff4d6d;
-  color: #fff;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: 0.3s;
+ margin-top: 12px;
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      background: #a312eb;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.3s;
 
-  &:hover {
-    background: #e63e5c;
-  }
+      &:hover {
+        background: #3a1f47;
+      }
+
+  
 }
   }
 }

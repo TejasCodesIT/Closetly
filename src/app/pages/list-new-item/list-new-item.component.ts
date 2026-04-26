@@ -1,6 +1,7 @@
 import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule, FormBuilder, FormGroup, Validators, FormArray } from '@angular/forms';
+import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { ProductService } from '../../services/product.service';
@@ -8,7 +9,7 @@ import { LocationService } from '../../services/location.service';
 import { LocationModel } from '../../models/location.model';
 import { ProductRequest } from '../../models/product.model';
 import { ToastService } from '../../services/toast.service';
-import { BreadcrumbComponent, BreadcrumbItem } from '../../components/breadcrumb/breadcrumb.component';
+import { BreadcrumbItem } from '../../components/breadcrumb/breadcrumb.component';
 import { getErrorMessage } from '../../utils/error.utils';
 
 interface ProductImage {
@@ -29,7 +30,7 @@ interface Step {
 
 @Component({
   selector: 'app-list-new-item',
-  imports: [CommonModule, ReactiveFormsModule, BreadcrumbComponent],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule],
   templateUrl: './list-new-item.component.html',
   styleUrl: './list-new-item.component.scss'
 })
@@ -63,6 +64,10 @@ export class ListNewItemComponent implements OnInit {
   selectedLocation: LocationModel | null = null;
   locationError = '';
   isSubmitting = false;
+  showCustomCategory = false;
+  customCategory = '';
+
+  selectedCategory: string = '';
 
   constructor(
     private formBuilder: FormBuilder,
@@ -144,6 +149,14 @@ export class ListNewItemComponent implements OnInit {
     // Listen to listing type changes specifically
     this.pricingForm.get('listingType')?.valueChanges.subscribe((type: 'RENT' | 'BUY' | 'BOTH') => {
       this.onListingTypeChange(type);
+    });
+
+    // Listen to category changes for custom category
+    this.detailsForm.get('category')?.valueChanges.subscribe((value: string) => {
+      this.showCustomCategory = value === 'other';
+      if (!this.showCustomCategory) {
+        this.customCategory = '';
+      }
     });
   }
 
@@ -280,6 +293,7 @@ export class ListNewItemComponent implements OnInit {
 
   onListingTypeChange(type: 'RENT' | 'BUY' | 'BOTH'): void {
     this.listingType = type;
+    this.pricingForm.get('listingType')?.setValue(type);
 
     const rentControl = this.pricingForm.get('rentPrice');
     const saleControl = this.pricingForm.get('salePrice');
@@ -343,6 +357,11 @@ export class ListNewItemComponent implements OnInit {
       return;
     }
 
+    if (this.detailsForm.get('category')?.value === 'other' && !this.customCategory.trim()) {
+      this.toast.error('Please enter a custom category');
+      return;
+    }
+
     if (!this.images.length) {
       this.toast.error('Please upload at least one image');
       return;
@@ -394,7 +413,7 @@ export class ListNewItemComponent implements OnInit {
         title: this.detailsForm.get('title')?.value,
         description: this.detailsForm.get('description')?.value || '',
         brand: this.detailsForm.get('brand')?.value,
-        category: this.detailsForm.get('category')?.value,
+        category: this.detailsForm.get('category')?.value === 'other' ? this.customCategory : this.detailsForm.get('category')?.value,
         size: this.detailsForm.get('size')?.value,
         condition: this.mapConditionToBackend(this.detailsForm.get('condition')?.value),
         productType: this.pricingForm.get('listingType')?.value,
@@ -458,4 +477,20 @@ export class ListNewItemComponent implements OnInit {
   ngOnDestroy(): void {
     this.images.forEach(img => URL.revokeObjectURL(img.preview));
   }
+
+  onCategoryChange() {
+  if (this.selectedCategory === 'other') {
+    this.showCustomCategory = true;
+  } else {
+    this.showCustomCategory = false;
+    this.customCategory = '';
+  }
 }
+
+getFinalCategory() {
+  return this.selectedCategory === 'other'
+    ? this.customCategory
+    : this.selectedCategory;
+}
+}
+

@@ -136,8 +136,8 @@
   }
 
   &-gold {
-    background: linear-gradient(135deg, var(--gold) 0%, #a0732a 100%);
-    color: #080810;
+    // background: linear-gradient(135deg, var(--gold) 0%, #a0732a 100%);
+    // color: #080810;
 
     &:hover {
       transform: translateY(-2px);
@@ -242,7 +242,7 @@
   @media (min-width: 768px) {
     top: 50%;
     bottom: auto;
-    transform: translateY(-50%);
+    // transform: translateY(-50%);
     max-width: 600px;
     padding: 0 64px;
   }

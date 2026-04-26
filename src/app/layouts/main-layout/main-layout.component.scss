@@ -1,17 +1,22 @@
 .main-layout {
   min-height: 100vh;
   display: flex;
-
   flex-direction: column;
   background: linear-gradient(180deg, #0f0a18 0%, #120b16 100%);
+  overflow: hidden;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .layout-body {
   flex: 1;
   display: flex;
   min-height: calc(100vh - 56px - var(--footer-height, 80px));
+  margin-top: -25px;
   position: relative;
   overflow: hidden;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .sidebar-backdrop {
@@ -35,6 +40,12 @@
   transition: transform 0.3s ease;
   z-index: 150;
   pointer-events: none;
+  box-sizing: border-box;
+
+  @media (max-width: 768px) {
+    width: min(260px, 85vw);
+    max-width: 85vw;
+  }
 }
 
 .sidebar-wrapper.open {
@@ -44,12 +55,15 @@
 
 .sidebar-wrapper .sidebar-inner {
   height: 100%;
+  width: 100%;
   background: #1B1021;
   box-shadow: 4px 0 24px rgba(0, 0, 0, 0.28);
   overflow-y: auto;
+  overflow-x: hidden;
   overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+  box-sizing: border-box;
 }
 
 .sidebar-wrapper .sidebar-inner::-webkit-scrollbar {
@@ -84,6 +98,8 @@
   overflow-x: hidden;
   position: relative;
   padding: 0;
+  width: 100%;
+  box-sizing: border-box;
 
   @media (min-width: 768px) {
     padding: 0;

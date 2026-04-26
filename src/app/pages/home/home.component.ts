@@ -39,7 +39,7 @@ export class HomeComponent implements OnInit, OnDestroy {
       label: 'FESTIVE COLLECTION',
       title: 'Tradition Meets<br/>Modern Grace.',
       sub: 'Exquisite ethnic and fusion wear for every festive occasion.',
-      image: 'assets/images/homepage/hero-festival.png'
+      image: 'assets/images/homepage/hero-modern.jpeg'
     },
     {
       label: 'EVERYDAY STYLE',

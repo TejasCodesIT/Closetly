@@ -110,6 +110,8 @@ export class WishlistService {
       productSalePrice: 0,
       productRentPrice: 0,
       productImages: [],
+      isForSale: false,
+      isForRent: false,
       addedAt: new Date().toISOString()
     };
   }

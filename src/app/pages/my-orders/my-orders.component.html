@@ -12,6 +12,7 @@
   <button class="tab" [class.active]="tab === 'approved'" (click)="setTab('approved')">Approved</button>
   <button class="tab" [class.active]="tab === 'delivered'" (click)="setTab('delivered')">Delivered</button>
   <button class="tab" [class.active]="tab === 'rejected'" (click)="setTab('rejected')">Rejected</button>
+  <button class="tab" [class.active]="tab === 'cancelled'" (click)="setTab('cancelled')">Cancelled</button>
 </nav>
 
 <!-- STATES -->
@@ -72,9 +73,44 @@
       </div>
     </div>
 
+    <!-- CANCELLATION DETAILS -->
+    <div class="cancellation-details" *ngIf="isCancelled(order)">
+      <div class="cancel-info">
+        <span class="cancel-label">Cancelled by:</span>
+        <span class="cancel-value">{{ getCancelledByText(order) }}</span>
+      </div>
+      <div class="cancel-info" *ngIf="order.cancelReason">
+        <span class="cancel-label">Reason:</span>
+        <span class="cancel-value">{{ order.cancelReason }}</span>
+      </div>
+      <div class="cancel-info" *ngIf="order.cancelledAt">
+        <span class="cancel-label">Cancelled on:</span>
+        <span class="cancel-value">{{ order.cancelledAt | date:'MMM dd, yyyy' }}</span>
+      </div>
+    </div>
+
     <!-- TOTAL + ACTION -->
     <div class="order-footer">
       <div class="total">Total: ₹{{ order.totalAmount }}</div>
+
+      <div class="cancel-area" *ngIf="canCancel(order)">
+        <select
+          class="reason-select"
+          [value]="getCancelReason(order.id)"
+          (change)="updateCancelReason(order.id, $any($event.target).value)">
+          <option *ngFor="let reason of orderCancelReasons" [value]="reason">
+            {{ reason }}
+          </option>
+        </select>
+
+        <button
+          class="btn cancel"
+          type="button"
+          [disabled]="isCancelLoading(order.id)"
+          (click)="cancelOrder(order)">
+          {{ isCancelLoading(order.id) ? 'Cancelling…' : 'Cancel Order' }}
+        </button>
+      </div>
 
       <button 
         *ngIf="canChat(order)" 

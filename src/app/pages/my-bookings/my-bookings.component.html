@@ -25,6 +25,42 @@
       <div class="meta">{{ b.startDate | date:'MMM dd, yyyy' }} → {{ b.endDate | date:'MMM dd, yyyy' }}</div>
       <div class="price" *ngIf="b.totalPrice">₹{{ b.totalPrice }}</div>
     </div>
+
+    <!-- CANCELLATION DETAILS -->
+    <div class="cancellation-details" *ngIf="isCancelled(b)">
+      <div class="cancel-info">
+        <span class="cancel-label">Cancelled by:</span>
+        <span class="cancel-value">{{ getCancelledByText(b) }}</span>
+      </div>
+      <div class="cancel-info" *ngIf="b.cancelReason">
+        <span class="cancel-label">Reason:</span>
+        <span class="cancel-value">{{ b.cancelReason }}</span>
+      </div>
+      <div class="cancel-info" *ngIf="b.cancelledAt">
+        <span class="cancel-label">Cancelled on:</span>
+        <span class="cancel-value">{{ b.cancelledAt | date:'MMM dd, yyyy' }}</span>
+      </div>
+    </div>
+
+    <div class="cancel-area" *ngIf="canCancel(b)">
+      <select
+        class="reason-select"
+        [value]="getCancelReason(b.id)"
+        (change)="updateCancelReason(b.id, $any($event.target).value)">
+        <option *ngFor="let reason of bookingCancelReasons" [value]="reason">
+          {{ reason }}
+        </option>
+      </select>
+
+      <button
+        class="btn cancel"
+        type="button"
+        [disabled]="isCancelLoading(b.id)"
+        (click)="cancelBooking(b)">
+        {{ isCancelLoading(b.id) ? 'Cancelling…' : 'Cancel Booking' }}
+      </button>
+    </div>
+
     <div class="actions" *ngIf="b.status === 'APPROVED'">
       <button class="btn chat" type="button" (click)="openChatForBooking(b)">
         Chat with Seller

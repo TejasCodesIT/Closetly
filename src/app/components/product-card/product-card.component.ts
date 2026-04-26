@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { Product } from '../../models/product.model';
 import { WishlistService } from '../../services/wishlist.service';
+import { getProductAvailability } from '../../utils/product-availability';
 import { mapTo } from 'rxjs/internal/operators/mapTo';
 
 @Component({
@@ -51,22 +52,36 @@ export class ProductCardComponent {
     this.remove.emit(this.product.id); // 👈 send ID to parent
   }
 }
-handleAddToBag() {
-  this.addToBag.emit(this.product);
+handleAddToBag(type: 'BUY' | 'RENT' | null = null) {
+    const payload = {
+      product: this.product,
+      type: type ?? (this.canBuy ? 'BUY' : 'RENT')
+    };
+    this.addToBag.emit(payload);
 }
 
+  get canBuy(): boolean {
+    return getProductAvailability(this.product).canBuy;
+  }
+
+  get canRent(): boolean {
+    return getProductAvailability(this.product).canRent;
+  }
+
   get hasAnyAction(): boolean {
-    return !!this.product && (this.product.isForSale || this.product.isForRent);
+    const availability = getProductAvailability(this.product);
+    return availability.canBuy || availability.canRent;
   }
 
   get addToBagLabel(): string {
-    if (this.product?.isForSale && this.product?.isForRent) {
+    const availability = getProductAvailability(this.product);
+    if (availability.canBuy && availability.canRent) {
       return 'Add to Bag';
     }
-    if (this.product?.isForSale) {
+    if (availability.canBuy) {
       return 'Buy';
     }
-    if (this.product?.isForRent) {
+    if (availability.canRent) {
       return 'Rent';
     }
     return 'Unavailable';
