@@ -1,7 +1,6 @@
 // ============================================================
 // CLOSETLY — HEADER / NAV STYLES
-// Matching home page: DM Sans + Playfair Display
-// Tokens aligned with home.component.scss
+// Fully Responsive — all breakpoints covered
 // ============================================================
 @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500;600;700&display=swap');
 
@@ -52,28 +51,31 @@
 
 .nav-inner {
   display: grid;
-  // Left | Center | Right — each a flex container
   grid-template-columns: auto 1fr auto;
   align-items: center;
-  gap: 16px;
+  gap: 12px;
   height: 55px;
   max-width: 1420px;
   margin: 0 auto;
-  padding: 0 10px;
+  padding: 0 12px;
 
-  // @media (min-width: 1024px) { padding: 0 40px; }
+  @media (min-width: 480px)  { padding: 0 16px; gap: 14px; }
+  @media (min-width: 768px)  { padding: 0 24px; gap: 16px; }
+  @media (min-width: 1024px) { padding: 0 40px; gap: 20px; }
 }
 
 // ── LEFT ─────────────────────────────────────────────────────
 .nav-left {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-shrink: 0;
+
+  @media (min-width: 768px) { gap: 10px; }
 }
 
 .hamburger {
-  display: none;
+  display: flex;           // always visible — controls drawer
   flex-direction: column;
   justify-content: center;
   gap: 5px;
@@ -82,7 +84,6 @@
   background: none;
   border: none;
   cursor: pointer;
-  
   border-radius: 8px;
   padding: 6px;
   transition: background var(--transition);
@@ -93,14 +94,11 @@
     background-color: #f0ece6;
     width: 100%;
     height: 1.5px;
-    // background: var(--text-primary);
     border-radius: 2px;
     transition: var(--transition);
   }
 
   &:hover { background: rgba(255, 255, 255, 0.06); }
-
-  @media (max-width: 2024px) { display: flex; }
 }
 
 .logo {
@@ -112,18 +110,22 @@
 }
 
 .logo-icon {
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   object-fit: contain;
+
+  @media (min-width: 480px) { width: 22px; height: 22px; }
 }
 
 .logo-text {
   font-family: var(--font-display);
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 700;
   color: var(--gold);
   letter-spacing: -0.01em;
   line-height: 1;
+
+  @media (min-width: 480px) { font-size: 20px; }
 }
 
 // ── CENTER: Search ────────────────────────────────────────────
@@ -145,7 +147,7 @@
     box-shadow: 0 0 0 3px rgba(201, 168, 76, 0.08);
   }
 
-  // Hide on mobile — we show .mobile-search-bar instead
+  // Hidden on mobile — use .mobile-search-bar instead
   @media (max-width: 767px) { display: none; }
 }
 
@@ -160,7 +162,7 @@
 
 .search-input {
   flex: 1;
-  background: transparent;
+  background: #14081a;
   border: none;
   outline: none;
   font-family: var(--font-body);
@@ -218,31 +220,28 @@
   margin: 0;
   border-bottom: 1px solid var(--border);
 }
+
 .dropdown-item {
   display: flex;
   align-items: center;
   gap: 10px;
   width: 100%;
   padding: 11px 14px;
-
-  /* FIXED BACKGROUND */
   background: rgba(15, 1, 23, 0.85);
-
   border: none;
   cursor: pointer;
   font-family: var(--font-body);
   font-size: 13px;
   color: var(--text-secondary);
   text-align: left;
-
   transition: background var(--transition), color var(--transition);
 }
 
-/* Hover */
 .dropdown-item:hover {
   background: rgba(42, 3, 61, 0.15);
   color: var(--text-primary);
 }
+
 .item-clock { width: 14px; height: 14px; flex-shrink: 0; color: var(--text-muted); }
 
 .dropdown-empty {
@@ -256,10 +255,11 @@
 .nav-right {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   flex-shrink: 0;
-  // padding-right: -300px;
+  z-index: 100;
 
+  @media (min-width: 480px) { gap: 6px; }
   @media (min-width: 768px) { gap: 8px; }
 }
 
@@ -268,8 +268,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
   background: none;
   border: none;
   cursor: pointer;
@@ -284,14 +284,16 @@
     background: rgba(255, 255, 255, 0.06);
     color: var(--text-primary);
   }
+
+  @media (min-width: 768px) { width: 36px; height: 36px; }
 }
 
-// Hide mobile search btn on desktop
+// Mobile search icon — hidden on desktop
 .mobile-search-btn {
   @media (min-width: 768px) { display: none; }
 }
 
-// Location button — desktop only
+// Location button — visible from 900px+
 .location-btn {
   display: none;
   align-items: center;
@@ -337,8 +339,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   border: 1.5px solid var(--border);
   background: var(--surface-2);
@@ -346,8 +348,11 @@
   transition: border-color var(--transition), box-shadow var(--transition);
   overflow: hidden;
   padding: 0;
+  flex-shrink: 0;
 
   img { width: 100%; height: 100%; object-fit: cover; }
+
+  @media (min-width: 768px) { width: 34px; height: 34px; }
 
   &:hover {
     border-color: var(--gold);
@@ -394,26 +399,42 @@
   &:hover { background: rgba(163, 25, 187, 0.1); }
 }
 
-// Auth buttons
+// ── Auth Buttons ──────────────────────────────────────────────
+// Login is ALWAYS visible at every breakpoint.
+// Register shrinks gracefully and hides only below 360px.
 .auth-btns {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
   flex-shrink: 0;
+  z-index: 100;
+  pointer-events: auto;
+
+  @media (min-width: 480px) { gap: 6px; }
+  @media (min-width: 768px) { gap: 8px; }
 }
 
 .btn-login {
   font-family: var(--font-body);
-  font-size: 13px;
+  font-size: 11px;
   font-weight: 600;
   color: var(--text-secondary);
   text-decoration: none;
-  padding: 7px 14px;
+  padding: 6px 8px;
   border-radius: 8px;
   border: 1px solid var(--border);
   background: transparent;
   transition: all var(--transition);
   white-space: nowrap;
+  cursor: pointer;
+  display: inline-block;
+  position: relative;
+  pointer-events: auto;
+  flex-shrink: 0; // never shrink or hide
+
+  @media (min-width: 360px) { font-size: 12px; padding: 6px 10px; }
+  @media (min-width: 480px) { font-size: 13px; padding: 7px 12px; }
+  @media (min-width: 768px) { padding: 7px 14px; }
 
   &:hover {
     color: var(--text-primary);
@@ -426,16 +447,28 @@
 
 .btn-register {
   font-family: var(--font-body);
-  font-size: 13px;
+  font-size: 11px;
   font-weight: 700;
   color: #c2c2d3;
   text-decoration: none;
-  padding: 7px 16px;
+  padding: 6px 10px;
   border-radius: 8px;
   background: linear-gradient(135deg, var(--gold) 0%, #a0732a 100%);
   border: none;
   transition: all var(--transition);
   white-space: nowrap;
+  cursor: pointer;
+  display: inline-block;
+  position: relative;
+  pointer-events: auto;
+  flex-shrink: 0;
+
+  @media (min-width: 360px) { font-size: 12px; padding: 6px 12px; }
+  @media (min-width: 480px) { font-size: 13px; padding: 7px 14px; }
+  @media (min-width: 768px) { padding: 7px 16px; }
+
+  // Hide only at very tiny screens (< 360px) — Login takes priority
+  @media (max-width: 359px) { display: none; }
 
   &:hover {
     transform: translateY(-1px);
@@ -443,37 +476,53 @@
   }
 }
 
-// Hide text on small phones, keep icon context
-@media (max-width: 380px) {
-  .btn-login    { display: none; }
-  .btn-register { font-size: 12px; padding: 6px 12px; }
-}
-
-// ── MOBILE SEARCH BAR (slides below nav) ─────────────────────
+// ── MOBILE SEARCH BAR (OVERLAY) ─────────────────────
 .mobile-search-bar {
-  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  z-index: 250;
+
+  display: flex;
   align-items: center;
   gap: 10px;
-  padding: 0 16px 12px;
+
   background: var(--nav-bg);
 
-  @media (max-width: 767px) { display: flex; }
-
   max-height: 0;
+  opacity: 0;
   overflow: hidden;
-  padding-bottom: 0;
-  transition: max-height 0.3s ease, padding 0.3s ease;
+  padding: 0 16px;
+
+  pointer-events: none;
+  transition: all 0.3s ease;
+
+  @media (min-width: 768px) { display: none; }
 
   &.visible {
     max-height: 60px;
+    opacity: 1;
     padding: 0 16px 12px;
+    pointer-events: auto;
+    box-shadow: 0 12px 30px rgba(78, 4, 135, 0.4);
   }
 
-  .search-icon-static { color: var(--text-muted); svg { width: 16px; height: 16px; } }
+  .search-icon-static {
+    position: absolute;
+    left: 28px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    color: var(--text-muted);
+
+    svg { width: 16px; height: 16px; }
+  }
 
   input {
     flex: 1;
-    background: rgba(255, 255, 255, 0.05);
+    // background: rgba(255, 255, 255, 0.05);
+    background: #14081a;
     border: 1px solid var(--border);
     border-radius: 8px;
     padding: 9px 12px 9px 38px;
@@ -485,16 +534,6 @@
 
     &::placeholder { color: var(--text-muted); }
     &:focus { border-color: rgba(201, 168, 76, 0.4); }
-  }
-
-  // Overlay search icon inside input
-  position: relative;
-  .search-icon-static {
-    position: absolute;
-    left: 28px;
-    top: 50%;
-    transform: translateY(-50%);
-    pointer-events: none;
   }
 
   .search-clear { flex-shrink: 0; }
@@ -519,41 +558,35 @@
   to   { opacity: 1; }
 }
 
-// ── Violet Design Tokens ──────────────────────────────────────────
-// Background:   #120d24  (deepest surface)
-// Surface:      #1a1035  (card bg)
-// Border:       #3b1f6e  (default border)
-// Border hi:    #5b35a0  (hover/focus border)
-// Accent:       #a855f7  (primary violet)
-// Accent dark:  #7c3aed  (gradient end)
-// Text primary: #e8d8ff
-// Text secondary:#b78de8
-// Text muted:   #6b4d9a
-// Error:        rgba(248, 113, 113, …) — unchanged
-
 .modal-box {
   background-color: #1a1035;
   border: 1px solid #3b1f6e;
   border-radius: 20px;
-  padding: 28px;
+  padding: 20px 16px;
   width: 100%;
   max-width: 420px;
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
   animation: dropDown 0.22s ease;
+
+  @media (min-width: 480px) { padding: 28px; }
 }
 
 .modal-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 24px;
+  margin-bottom: 20px;
+
+  @media (min-width: 480px) { margin-bottom: 24px; }
 
   h3 {
     font-family: var(--font-display);
-    font-size: 20px;
+    font-size: 18px;
     font-weight: 700;
     color: #e8d8ff;
     margin: 0;
+
+    @media (min-width: 480px) { font-size: 20px; }
   }
 }
 
@@ -604,17 +637,15 @@
     transform: translateY(-1px);
   }
 }
-.span{}
 
+.span {}
 
 .modal-divider {
   display: flex;
   align-items: center;
   gap: 12px;
   margin-bottom: 20px;
-  // color: #6b4d9a;
-      color: #e8e5eb;
-
+  color: #e8e5eb;
   font-size: 11px;
   font-weight: 600;
   text-transform: uppercase;
@@ -632,7 +663,6 @@
   display: flex;
   gap: 10px;
   margin-bottom: 20px;
-  
 }
 
 .modal-input {
@@ -643,7 +673,7 @@
   padding: 11px 14px;
   font-family: var(--font-body);
   font-size: 14px;
-    color: #e8e5eb;
+  color: #e8e5eb;
   outline: none;
   transition: border-color var(--transition);
   min-width: 0;
@@ -660,7 +690,7 @@
   font-family: var(--font-body);
   font-size: 13px;
   font-weight: 600;
-    color: #e8e5eb;
+  color: #e8e5eb;
   cursor: pointer;
   white-space: nowrap;
   transition: all var(--transition);
@@ -677,7 +707,7 @@
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-    color: #e8e5eb;
+  color: #e8e5eb;
   margin: 0 0 10px;
 }
 
@@ -755,6 +785,7 @@
 
   &:hover { color: #473067; }
 }
+
 // ── MOBILE DRAWER ─────────────────────────────────────────────
 .drawer-backdrop {
   position: fixed;
@@ -856,11 +887,14 @@
     display: block;
     text-align: center;
     padding: 11px;
+    font-size: 13px; // override responsive shrink inside drawer
   }
+
   .btn-register {
     display: block;
     text-align: center;
     padding: 11px;
+    font-size: 13px;
   }
 }
 

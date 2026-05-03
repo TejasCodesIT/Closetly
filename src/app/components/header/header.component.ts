@@ -19,7 +19,7 @@ import { UserService } from '../../services/user.service';
   templateUrl: './header.component.html',
   styleUrls: ['./header.component.scss'],
   standalone: true,
-  imports: [CommonModule, RouterLink, RouterLinkActive, ReactiveFormsModule]
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, RouterLinkActive]
 })
 export class HeaderComponent implements OnDestroy {
   isAuthenticated = false;
@@ -177,6 +177,17 @@ isScrolled = false;
 toggleSidebar(): void {
   this.layout.toggleSidebar();
 }
+
+  isAuthPage(): boolean {
+    return [
+      '/login',
+      '/register',
+      '/register-success',
+      '/email-verification',
+      '/forgot-password',
+      '/reset-password'
+    ].some(path => this.currentRoute.startsWith(path));
+  }
 
   toggleSearch(): void {
     this.isSearchOpen = !this.isSearchOpen;
@@ -349,6 +360,7 @@ toggleSidebar(): void {
   clickOutside(event: Event) {
     if (!this.eRef.nativeElement.contains(event.target)) {
       this.showMenu = false;
+       this.isSearchOpen = false;
     }
     
   

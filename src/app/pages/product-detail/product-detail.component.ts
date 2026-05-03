@@ -38,7 +38,7 @@ import { BookingRequest } from '../../models/booking.model';
   templateUrl: './product-detail.component.html',
   styleUrls: ['./product-detail.component.scss'],
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, BreadcrumbComponent]
+  imports: [CommonModule, FormsModule, ReactiveFormsModule]
 })
 export class ProductDetailComponent implements OnInit {
 

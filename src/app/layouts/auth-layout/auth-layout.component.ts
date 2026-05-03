@@ -6,7 +6,7 @@ import { HeaderComponent } from "../../components/header/header.component";
 @Component({
   selector: 'app-auth-layout',
   standalone: true,
-  imports: [CommonModule, RouterOutlet, RouterLink, HeaderComponent],
+  imports: [CommonModule, RouterOutlet, HeaderComponent],
   template: `
     <div class="auth-layout">
        

@@ -145,7 +145,6 @@ export class MyProductsComponent implements OnInit {
         
         // Handle null category: force user to select one
         if (!product.category) {
-          console.warn('[Product Edit] Category is null, marking as touched to show validation');
           this.editForm.get('category')?.markAsTouched();
           this.editForm.get('category')?.setErrors({ required: true });
         }
@@ -248,7 +247,7 @@ export class MyProductsComponent implements OnInit {
           publicId.substring(publicId.indexOf('/') + 1) : publicId;
       }
     } catch (e) {
-      console.warn('Could not extract public_id from URL:', url);
+      // Could not extract public_id from URL
     }
     return null;
   }
@@ -446,7 +445,6 @@ export class MyProductsComponent implements OnInit {
     }
     
     // If no mapping found, use as-is
-    console.warn(`[Category Mapping] No mapping found for "${category}", using as-is`);
     return normalized;
   }
 

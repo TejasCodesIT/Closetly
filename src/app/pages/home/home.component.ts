@@ -11,7 +11,7 @@ import { HeaderComponent } from '../../components/header/header.component';
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.scss'],
   standalone: true,
-  imports: [CommonModule, RouterLink, ProductCardComponent, HeaderComponent]
+  imports: [CommonModule, RouterLink, ProductCardComponent]
 })
 export class HomeComponent implements OnInit, OnDestroy {
   featuredProducts: Product[] = [];

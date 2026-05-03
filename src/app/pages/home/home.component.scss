@@ -752,6 +752,12 @@
   grid-template-columns: repeat(2, 1fr);
   gap: 20px;
 }
+@media (max-width: 480px) {
+  .why-right { 
+    grid-template-columns: repeat(1, 2fr); 
+  
+  }
+}
 
 .feature-tile {
   display: flex;

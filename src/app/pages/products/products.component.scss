@@ -391,15 +391,15 @@ p {
   }
 
   .top-controls {
-    padding: $spacing-3 $spacing-4;
+    // padding: $spacing-3 $spacing-4;
     flex-direction: column;
     align-items: stretch;
     gap: $spacing-4;
 
     .filter-button {
       justify-content: center;
-      padding: $spacing-4 $spacing-6;
-      font-size: $font-size-lg;
+      // padding: $spacing-4 $spacing-6;
+      font-size: 14px
     }
 
     .sort-section {

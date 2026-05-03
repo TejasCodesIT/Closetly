@@ -32,8 +32,8 @@
         <!-- IMAGE -->
         <div class="item-image">
           <img
-            [src]="item.product?.images?.[0] || 'https://via.placeholder.com/150x200'"
-            [alt]="item.product?.title"
+            [src]="item.product.images?.[0] || 'https://via.placeholder.com/150x200'"
+            [alt]="item.product.title"
           />
         </div>
 
@@ -43,11 +43,11 @@
           <!-- LEFT -->
           <div class="item-info">
             <div class="item-brand">
-              {{ item.product?.brand || 'BRAND' }}
+              {{ item.product.brand }}
             </div>
 
             <div class="item-title">
-              {{ item.product?.title }}
+              {{ item.product.title }}
             </div>
 
             <!-- TYPE -->

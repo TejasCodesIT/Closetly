@@ -354,7 +354,7 @@
         <!-- Product Preview Card -->
         <div class="preview-card">
           <div class="preview-image">
-            <img [src]="images[0]?.preview" alt="Cover image" *ngIf="images.length > 0" />
+            <img [src]="images[0].preview" alt="Cover image" *ngIf="images.length > 0" />
             <div class="no-image" *ngIf="images.length === 0">No image</div>
           </div>
           <div class="preview-details">

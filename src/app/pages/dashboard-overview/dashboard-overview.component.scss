@@ -122,10 +122,11 @@ h1 {
 
 .item {
   display: grid;
-  grid-template-columns: 64px 1fr;
-  gap: 12px;
+  grid-template-columns: 60px 1fr;
+  gap: 10px;
   padding: 10px 6px;
   border-top: 1px solid rgba(255, 255, 255, 0.06);
+   padding: 12px 6px;
 }
 
 .img {
@@ -137,10 +138,11 @@ h1 {
 }
 
 .top {
-  display: flex;
+   display: flex;
   justify-content: space-between;
-  align-items: center;
-  gap: 12px;
+  align-items: flex-start; // ✅ important
+  gap: 8px;
+  flex-wrap: wrap; // ✅ allows badge to go down
 }
 
 .what {
@@ -150,9 +152,11 @@ h1 {
 }
 
 .name {
-  margin-top: 4px;
+   margin-top: 4px;
   color: #efeef1;
   font-weight: 900;
+
+  word-break: break-word;   // ✅ prevents overflow
 }
 
 .meta {
@@ -165,11 +169,13 @@ h1 {
 .badge {
   display: inline-flex;
   align-items: center;
-  padding: 6px 10px;
   border-radius: 999px;
   font-weight: 900;
-  font-size: 11px;
   border: 1px solid transparent;
+   flex-shrink: 0;   // prevents shrinking weirdly
+  white-space: nowrap;
+   font-size: 10px;  // slightly smaller for mobile
+  padding: 5px 8px;
 }
 
 .badge.approved {
@@ -194,5 +200,39 @@ h1 {
   .grid {
     grid-template-columns: 1fr;
   }
+}
+@media (max-width: 600px) {
+
+  .item {
+    grid-template-columns: 50px 1fr;
+    gap: 8px;
+  }
+
+  .img {
+    width: 50px;
+    height: 65px;
+  }
+
+  .name {
+    font-size: 14px;
+  }
+
+  .meta {
+    font-size: 11px;
+  }
+
+  .what {
+    font-size: 11px;
+  }
+
+  .badge {
+    font-size: 9px;
+    padding: 4px 7px;
+  }
+
+  .card-head h2 {
+    font-size: 14px;
+  }
+
 }
 

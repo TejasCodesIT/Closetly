@@ -90,5 +90,10 @@ export class DashboardOverviewComponent implements OnInit {
   onImageError(event: any): void {
     event.target.src = 'https://via.placeholder.com/80x100?text=No+Image';
   }
+
+  getStatusClass(status: string): string {
+  if (status.includes('CANCELLED_BY_SELLER')|| status.includes('CANCELLED_BY_CUSTOMER')) return 'rejected';
+  return status.toLowerCase();
+}
 }
 

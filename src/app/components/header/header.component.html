@@ -9,7 +9,7 @@
 
     <!-- ── LEFT: Hamburger + Logo ─────────────── -->
     <div class="nav-left">
-      <button type="button" class="hamburger" (click)="toggleSidebar(); $event.stopPropagation()" aria-label="Open menu">
+      <button *ngIf="!isAuthPage()" type="button" class="hamburger" (click)="toggleSidebar(); $event.stopPropagation()" aria-label="Open menu">
         <span></span><span></span><span></span>
       </button>
 

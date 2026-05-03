@@ -24,7 +24,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
 
   // Sidebar state
   isPinned = true;          // Sidebar stays open permanently
-  isSidebarOpen = true;     // Sidebar visible
+  isSidebarOpen = false;    // Sidebar visible only when toggled
   isCollapsed = false;      // Mini sidebar (icons only)
   isAdmin = false;
   currentUser: any = null;
@@ -53,13 +53,9 @@ export class SidebarComponent implements OnInit, OnDestroy {
     this.isPinned = savedPinState !== 'false';
     this.layout.setPinned(this.isPinned);
 
-    // Remember pin state on refresh: pinned sidebar stays open.
-    if (this.isPinned) {
-      this.isSidebarOpen = true;
-      this.layout.openSidebar();
-    } else if (window.innerWidth < this.BREAKPOINT) {
-      this.isSidebarOpen = false;
-    }
+    // Do not auto-open sidebar on refresh.
+    // Sidebar should open only when the user clicks the toggle.
+    this.isSidebarOpen = false;
   }
 
   ngOnInit(): void {

@@ -51,7 +51,7 @@
     ←
   </button>
 
-  <h3>{{ selectedChat?.name || 'Conversation' }}</h3>
+  <h3>{{ selectedChat.name || 'Conversation' }}</h3>
 
   <span class="status">
     {{ connectionState === 'connected' ? 'Connected' : (connectionState === 'connecting' ? 'Connecting...' : 'Disconnected') }}

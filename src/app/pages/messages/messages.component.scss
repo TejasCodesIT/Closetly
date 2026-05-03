@@ -6,7 +6,7 @@
 
 .main {
   flex: 1;
-  padding: 28px 28px 40px;
+  padding: 28px 28px 60px;
   overflow: auto;
 }
 .back-btn {
@@ -256,7 +256,7 @@
 @media (max-width: 768px) {
 
   .main {
-    padding: 0; // 🔥 important for full screen
+    // padding: 0; // 🔥 important for full screen
   }
 
   .messages-container {

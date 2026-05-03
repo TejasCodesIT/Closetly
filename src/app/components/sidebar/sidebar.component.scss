@@ -523,14 +523,16 @@
 @media (max-width: 768px) {
   .sidebar {
     position: fixed;
-    top: 0;
+    // top: 10px;
     left: 0;
-    height: 100vh;
-    width: var(--sidebar-width);
+    // height: calc(100vh - 64px);
+    // width: 100%;
+    // width: var(--sidebar-width);
     z-index: 999;
     border-right: 1px solid var(--border);
     overflow-y: auto;
     overflow-x: hidden;
+    background: var(--sidebar-bg);
 
     // Mobile: sidebar closed by default (unpinned)
     &:not(.pinned) {
@@ -542,15 +544,25 @@
       transform: translateX(0);
     }
 
+    &.open {
+      transform: translateX(0);
+    }
+
     // Collapsed on mobile
     &.collapsed {
       width: var(--sidebar-collapsed);
     }
   }
 
-  // Hide overlay on pinned sidebar
+  // Mobile overlay for unpinned sidebar
   .sidebar-overlay {
     display: none;
+    position: fixed;
+    top: 64px;
+    left: 0;
+    width: 100%;
+    height: calc(100vh - 64px);
+    z-index: 998;
 
     &.open {
       display: block;
@@ -606,9 +618,8 @@
 
 // ── Extra Small Screens ────────────────────────────────────────
 @media (max-width: 480px) {
-  .sidebar {
-    width: min(280px, 90vw);
-  }
+ 
+
 
   .sidebar-header {
     padding: 10px 8px;

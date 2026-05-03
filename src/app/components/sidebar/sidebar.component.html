@@ -10,33 +10,7 @@
 
 <nav class="sidebar" [class.collapsed]="isCollapsed" [class.pinned]="isPinned" [class.open]="isSidebarOpen" aria-label="Main navigation">
 
-  <!-- ── SIDEBAR HEADER ──────────────────────── -->
-  <div class="sidebar-header">
-    <h3 *ngIf="!isCollapsed" class="sidebar-title">Closetly</h3>
-    
-    <!-- Pin/Unpin Button -->
-    <button class="sidebar-icon-btn pin-btn" 
-            (click)="togglePin()" 
-            [title]="isPinned ? 'Unpin sidebar' : 'Pin sidebar'"
-            aria-label="Toggle sidebar pin">
-      <svg *ngIf="isPinned" viewBox="0 0 24 24" fill="none" class="icon">
-        <path d="M12 2L4 7v7c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-8-5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
-      </svg>
-      <svg *ngIf="!isPinned" viewBox="0 0 24 24" fill="none" class="icon">
-        <path d="M5 3L3 5m0 0l2 2m-2-2h14M5 5v13a2 2 0 002 2h10a2 2 0 002-2V5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-    </button>
-
-    <!-- Close Button -->
-    <button class="sidebar-icon-btn close-btn" 
-            (click)="closeSidebar()" 
-            title="Close sidebar"
-            aria-label="Close sidebar">
-      <svg viewBox="0 0 24 24" fill="none" class="icon">
-        <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-    </button>
-  </div>
+ 
 
 
   <!-- ── DIVIDER ────────────────────────────── -->
