@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable, of, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { AuthResponse, LoginRequest, RegisterRequest, ResetPasswordRequest, ForgotPasswordRequest, User } from '../models/auth.model';
+import { UserService } from './user.service';
 
 @Injectable({
   providedIn: 'root'
@@ -12,7 +13,7 @@ export class AuthService {
   private currentUserSubject = new BehaviorSubject<User | null>(this.getUserFromStorage());
   public currentUser$ = this.currentUserSubject.asObservable();
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient, private userService: UserService) {}
 
   register(request: RegisterRequest): Observable<AuthResponse> {
     return this.http.post<AuthResponse>(`${this.apiUrl}/register`, request)
@@ -42,17 +43,28 @@ export class AuthService {
     return this.http.post<any>(`${this.apiUrl}/verify-email`, { token });
   }
 
-  loadCurrentUser() {
-  this.http.get<User>(`${this.apiUrl}/me`)
-    .subscribe(user => {
-      localStorage.setItem('currentUser', JSON.stringify(user));
-      this.currentUserSubject.next(user);
+  loadCurrentUser(): void {
+    this.http.get<User>(`${this.apiUrl}/me`).subscribe({
+      next: (user) => {
+        localStorage.setItem('currentUser', JSON.stringify(user));
+        this.currentUserSubject.next(user);
+        this.userService.setUser(user);
+      },
+      error: (error) => {
+        console.error('Failed to load current user:', error);
+      }
     });
-}
+  }
 
-  // ✅ NEW: Validate current token on app load
+  // ✅ NEW: Validate current token on app load and refresh user state
   validateToken(): Observable<User> {
-    return this.http.get<User>(`${this.apiUrl}/me`);
+    return this.http.get<User>(`${this.apiUrl}/me`).pipe(
+      tap((user) => {
+        localStorage.setItem('currentUser', JSON.stringify(user));
+        this.currentUserSubject.next(user);
+        this.userService.setUser(user);
+      })
+    );
   }
 
   logout(): void {
@@ -60,6 +72,7 @@ export class AuthService {
     localStorage.removeItem('accessToken');
     localStorage.removeItem('currentUser');
     this.currentUserSubject.next(null);
+    this.userService.setUser(null);
   }
 
   private storeToken(token: string): void {

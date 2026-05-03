@@ -23,6 +23,7 @@ import { CartComponent } from './pages/cart/cart.component';
 import { WishlistComponent } from './pages/wishlist/wishlist.component';
 import { CheckoutComponent } from './pages/checkout/checkout.component';
 import { MessagesComponent } from './pages/messages/messages.component';
+import { HelpComponent } from './pages/help/help.component';
 import { MainLayoutComponent } from './layouts/main-layout/main-layout.component';
 import { AuthLayoutComponent } from './layouts/auth-layout/auth-layout.component';
 import { AuthGuard } from './guards/auth.guard';
@@ -66,6 +67,7 @@ export const routes: Routes = [
       { path: 'checkout', component: CheckoutComponent, canActivate: [AuthGuard] },
       { path: 'list-new-item', component: ListNewItemComponent, canActivate: [AuthGuard] },
       { path: 'messages', component: MessagesComponent, canActivate: [AuthGuard] },
+      { path: 'help', component: HelpComponent },
       { path: 'admin', component: AdminDashboardComponent, canActivate: [AuthGuard, AdminGuard] }
     ]
   },

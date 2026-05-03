@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 
 import { BookingService } from '../../services/booking.service';
+import { CustomToastService } from '../../components/toast-container.component';
 import { Booking } from '../../models/booking.model';
 
 type BookingTab = 'active' | 'completed' | 'cancelled';
@@ -32,6 +33,7 @@ export class MyBookingsComponent implements OnInit {
 
   constructor(
     private bookingService: BookingService,
+    private toastService: CustomToastService,
     private router: Router
   ) {}
 
@@ -121,18 +123,18 @@ export class MyBookingsComponent implements OnInit {
 
     const reason = this.getCancelReason(booking.id);
     if (!reason) {
-      alert('Please select a cancellation reason.');
+      this.toastService.warning('Please select a cancellation reason.');
       return;
     }
 
     this.cancelLoadingIds.add(booking.id);
     this.bookingService.cancelBooking(booking.id, reason).subscribe({
       next: () => {
-        alert('Booking cancelled successfully');
+        this.toastService.success('Booking cancelled successfully');
         this.load();
       },
       error: (err) => {
-        alert(err?.error?.message || 'Failed to cancel booking');
+        this.toastService.error(err?.error?.message || 'Failed to cancel booking');
       },
       complete: () => {
         this.cancelLoadingIds.delete(booking.id);

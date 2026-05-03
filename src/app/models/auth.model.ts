@@ -9,6 +9,7 @@ export interface User {
   phoneNumber?: string;
   latitude?: number;
   longitude?: number;
+  profileImageUrl?: string;
   roles: Role[];
   enabled: boolean;
   deleted: boolean;

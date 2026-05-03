@@ -2,7 +2,7 @@
 
   <!-- HEADER -->
   <div class="cart-header">
-    <h1>Your Bag</h1>
+    <!-- <h1>Your Bag</h1> -->
     <p *ngIf="cartItems.length > 0">
       {{ totalItems }} item{{ totalItems !== 1 ? 's' : '' }} in your bag
     </p>
@@ -14,10 +14,36 @@
   </div>
 
   <!-- EMPTY -->
-  <div *ngIf="!loading && cartItems.length === 0" class="state empty">
-    <p>Your bag is empty</p>
-    <a routerLink="/products" class="primary-btn">Browse Products</a>
+  <div *ngIf="!loading && cartItems.length === 0" class="empty-state">
+
+  <div class="empty-card">
+
+    <!-- Illustration -->
+    <div class="empty-icon">🛍️</div>
+
+    <!-- Title -->
+    <h2>Your bag feels light...</h2>
+
+    <!-- Subtitle -->
+    <p>
+      Looks like you haven’t added anything yet.<br />
+      Start exploring and find something you love ✨
+    </p>
+
+    <!-- Actions -->
+    <div class="empty-actions">
+      <a routerLink="/products" class="primary-btn">
+        Browse Products
+      </a>
+
+      <button class="secondary-btn" (click)="goToWishlist()">
+        View Wishlist
+      </button>
+    </div>
+
   </div>
+
+</div>
 
   <!-- CONTENT -->
   <div *ngIf="!loading && cartItems.length > 0" class="cart-layout">

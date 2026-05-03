@@ -9,7 +9,7 @@
 
     <!-- ── LEFT: Hamburger + Logo ─────────────── -->
     <div class="nav-left">
-      <button type="button" class="hamburger" (click)="toggleSidebar()" aria-label="Open menu">
+      <button type="button" class="hamburger" (click)="toggleSidebar(); $event.stopPropagation()" aria-label="Open menu">
         <span></span><span></span><span></span>
       </button>
 
@@ -76,7 +76,7 @@
       <!-- Authenticated user -->
       <div class="user-menu" *ngIf="isAuthenticated">
         <button type="button" class="avatar-btn" (click)="toggleMenu()" aria-label="Account">
-          <img src="https://static.codia.ai/s/image_488a2251-0411-48dc-be39-48f8df575557.png" alt="Profile" />
+          <img [src]="profileImageUrl" alt="Profile" />
         </button>
         <div class="user-dropdown" *ngIf="showMenu">
           <button class="menu-item logout-item" (click)="logout()">

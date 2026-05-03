@@ -3,16 +3,16 @@ import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angula
 import { Router, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { AuthService } from '../../services/auth.service';
+import { CustomToastService } from '../../components/toast-container.component';
 import { LoginRequest } from '../../models/auth.model';
 import { getErrorMessage } from '../../utils/error.utils';
-import { HeaderComponent } from "../../components/header/header.component";
 
 @Component({
   selector: 'app-login',
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.scss'],
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, HeaderComponent]
+  imports: [CommonModule, ReactiveFormsModule, RouterLink]
 })
 export class LoginComponent {
   loginForm: FormGroup;
@@ -27,7 +27,8 @@ export class LoginComponent {
   constructor(
     private formBuilder: FormBuilder,
     private router: Router,
-    private authService: AuthService
+    private authService: AuthService,
+    private toastService: CustomToastService
   ) {
     this.loginForm = this.formBuilder.group({
       email: ['', [Validators.required, Validators.email]],
@@ -78,14 +79,14 @@ export class LoginComponent {
   loginWithGoogle(): void {
     // TODO: Implement Google OAuth login
     console.log('Google login clicked');
-    // For now, just show an alert
-    alert('Google login functionality will be implemented soon');
+    // For now, just show an info toast
+    this.toastService.info('Google login functionality will be implemented soon');
   }
 
   loginWithFacebook(): void {
     // TODO: Implement Facebook OAuth login
     console.log('Facebook login clicked');
-    // For now, just show an alert
-    alert('Facebook login functionality will be implemented soon');
+    // For now, just show an info toast
+    this.toastService.info('Facebook login functionality will be implemented soon');
   }
 }

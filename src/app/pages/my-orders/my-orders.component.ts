@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 
 import { OrderService } from '../../services/order.service';
 import { ChatService } from '../../services/chat.service';
+import { CustomToastService } from '../../components/toast-container.component';
 import { Order } from '../../models/order.model';
 
 type OrderTab = 'all' | 'placed' | 'approved' | 'delivered' | 'rejected' | 'cancelled';
@@ -30,6 +31,7 @@ export class MyOrdersComponent implements OnInit {
   constructor(
     private orderService: OrderService,
     private chatService: ChatService,
+    private toastService: CustomToastService,
     private router: Router
   ) {}
 
@@ -67,7 +69,7 @@ export class MyOrdersComponent implements OnInit {
       },
       error: (err) => {
         const message = err?.error?.message || 'Failed to load orders';
-        alert(message);
+        this.toastService.error(message);
         this.orders = [];
         this.loading = false;
       }
@@ -178,7 +180,7 @@ export class MyOrdersComponent implements OnInit {
 
     const reason = this.getCancelReason(order.id);
     if (!reason) {
-      alert('Please select a cancellation reason.');
+      this.toastService.warning('Please select a cancellation reason.');
       return;
     }
 
@@ -186,11 +188,11 @@ export class MyOrdersComponent implements OnInit {
 
     this.orderService.cancelOrder(order.id, reason).subscribe({
       next: () => {
-        alert('Order cancelled successfully');
+        this.toastService.success('Order cancelled successfully');
         this.load(this.currentPage, this.pageSize);
       },
       error: (err) => {
-        alert(err?.error?.message || 'Failed to cancel order');
+        this.toastService.error(err?.error?.message || 'Failed to cancel order');
       },
       complete: () => {
         this.cancelLoadingIds.delete(order.id);
@@ -204,7 +206,7 @@ export class MyOrdersComponent implements OnInit {
     const firstItem = order.orderItems?.[0];
 
     if (!firstItem) {
-      alert('No product found for this order');
+      this.toastService.error('No product found for this order');
       return;
     }
 
@@ -220,7 +222,7 @@ export class MyOrdersComponent implements OnInit {
         });
       },
       error: (err) => {
-        alert(err?.error?.message || 'Chat failed');
+        this.toastService.error(err?.error?.message || 'Chat failed');
       }
     });
   }

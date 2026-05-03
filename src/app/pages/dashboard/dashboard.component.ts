@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 import { BookingService } from '../../services/booking.service';
+import { CustomToastService } from '../../components/toast-container.component';
 import { Booking } from '../../models/booking.model';
 
 type DashboardTab = 'requests' | 'productBookings';
@@ -22,7 +23,10 @@ export class DashboardComponent implements OnInit {
   loadingRequests = false;
   loadingProductBookings = false;
 
-  constructor(private bookingService: BookingService) {}
+  constructor(
+    private bookingService: BookingService,
+    private toastService: CustomToastService
+  ) {}
 
   ngOnInit(): void {
     this.loadMyRequests();
@@ -82,7 +86,7 @@ export class DashboardComponent implements OnInit {
       },
       error: (err) => {
         console.error('Error approving booking:', err);
-        alert('Could not approve booking. Please try again.');
+        this.toastService.error('Could not approve booking. Please try again.');
       }
     });
   }
@@ -94,7 +98,7 @@ export class DashboardComponent implements OnInit {
       },
       error: (err) => {
         console.error('Error rejecting booking:', err);
-        alert('Could not reject booking. Please try again.');
+        this.toastService.error('Could not reject booking. Please try again.');
       }
     });
   }

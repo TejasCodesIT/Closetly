@@ -112,4 +112,7 @@ export class CartComponent implements OnInit {
     }
     return 'BUY';
   }
+  goToWishlist() {
+  this.router.navigate(['/wishlist']);
+}
 }

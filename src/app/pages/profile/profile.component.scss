@@ -88,6 +88,19 @@
   opacity: 0.8;
 }
 
+.error-msg {
+  color: #ff4d4f;
+  margin-top: 8px;
+  font-size: 13px;
+}
+
+.field-value {
+  padding: 12px 0;
+  color: #efeef1;
+  font-size: 14px;
+  min-height: 20px;
+}
+
 .actions {
   display: flex;
   gap: 10px;

@@ -11,6 +11,7 @@ import { ActivatedRoute } from '@angular/router';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { debounceTime, distinctUntilChanged, Subscription } from 'rxjs';
 import { SearchStateService } from '../../services/search-state.service';
+import { UserService } from '../../services/user.service';
 
 
 @Component({
@@ -29,6 +30,9 @@ export class HeaderComponent implements OnDestroy {
   isMobileNavOpen = false;   // for TOP NAV
 isSidebarOpen = true;      // for SIDEBAR
 isScrolled = false;
+
+  // Profile image with cache-busting timestamp
+  profileImageUrl: string = 'https://static.codia.ai/s/image_488a2251-0411-48dc-be39-48f8df575557.png';
 
 
   // Responsive UI state
@@ -53,7 +57,8 @@ isScrolled = false;
     private router: Router,
     private route: ActivatedRoute,
     private searchState: SearchStateService,
-    private eRef: ElementRef
+    private eRef: ElementRef,
+    private userService: UserService
   )  {
     
 
@@ -120,7 +125,18 @@ isScrolled = false;
       this.isAdmin = user?.roles?.some(role =>
   role.name?.toUpperCase().includes('ADMIN')
 ) || false;
+      // Update profile image URL with cache-busting timestamp
+      this.updateProfileImageUrl();
     });
+
+    // Subscribe to user service for reactive updates
+    this.subs.add(
+      this.userService.user$.subscribe(user => {
+        this.currentUser = user;
+        // Update profile image URL with cache-busting timestamp
+        this.updateProfileImageUrl();
+      })
+    );
 
     // this.subs.add(
     //   this.layout.sidebarOpen$.subscribe(open => {
@@ -141,6 +157,14 @@ isScrolled = false;
 
   ngOnDestroy(): void {
     this.subs.unsubscribe();
+  }
+
+  private updateProfileImageUrl(): void {
+    if (this.currentUser?.profileImageUrl) {
+      this.profileImageUrl = this.currentUser.profileImageUrl + '?t=' + Date.now();
+    } else {
+      this.profileImageUrl = 'https://static.codia.ai/s/image_488a2251-0411-48dc-be39-48f8df575557.png';
+    }
   }
 
   toggleMenu(): void {

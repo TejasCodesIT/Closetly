@@ -28,7 +28,7 @@
 
   --font-display:   'Playfair Display', Georgia, serif;
   --font-body:      'DM Sans', system-ui, sans-serif;
-  --transition:     0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition:     0.3s cubic-bezier(0.34, 1.56, 0.64, 1); // Smooth with bounce
 }
 
 // ── Shell ─────────────────────────────────────────────────────
@@ -45,14 +45,44 @@
   font-family: var(--font-body);
   flex-shrink: 0;
   position: relative;
-  z-index: 2;
-  transition: width var(--transition), min-width var(--transition);
+  z-index: 1000;
+  transition: all var(--transition);
   overflow: hidden;
   box-sizing: border-box;
 
+  // Pinned state: stays visible
+  &.pinned {
+    position: relative;
+    left: 0;
+  }
+
+  // Unpinned state: can hide
+  &:not(.open) {
+    transform: translateX(-100%);
+  }
+
+  // Collapsed (icons only)
   &.collapsed {
     width: var(--sidebar-collapsed);
     min-width: var(--sidebar-collapsed);
+  }
+}
+
+// ── Overlay (for mobile and unpinned states) ──────────────────
+.sidebar-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 999;
+  opacity: 1;
+  transition: opacity var(--transition);
+
+  &.hidden {
+    opacity: 0;
+    pointer-events: none;
   }
 }
 
@@ -107,6 +137,81 @@
   color: var(--text-muted);
   white-space: nowrap;
   text-transform: uppercase;
+}
+
+// ── Sidebar Header with Controls ───────────────────────────────
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 16px 10px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.sidebar-title {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--gold);
+  margin: 0;
+  white-space: nowrap;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+// Icon buttons (Pin and Close)
+.sidebar-icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all var(--transition);
+  padding: 0;
+  flex-shrink: 0;
+
+  &:hover {
+    background: rgba(147, 51, 234, 0.12);
+    border-color: var(--purple);
+    color: var(--text-primary);
+    transform: scale(1.05);
+  }
+
+  &:active {
+    transform: scale(0.95);
+  }
+
+  .icon {
+    width: 16px;
+    height: 16px;
+  }
+
+  &.pin-btn {
+    &:hover {
+      color: var(--gold);
+      border-color: var(--gold);
+      background: rgba(201, 168, 76, 0.08);
+    }
+  }
+
+  &.close-btn {
+    &:hover {
+      color: #f87171;
+      border-color: #f87171;
+      background: rgba(248, 113, 113, 0.08);
+    }
+  }
 }
 
 // ── Divider ───────────────────────────────────────────────────
@@ -410,37 +515,73 @@
   .sidebar-top { padding: 16px 4px 12px; }
 
   .brand-avatar { margin: 0 auto; }
+
+  .sidebar-title { display: none; }
 }
 
 // ── Responsive ────────────────────────────────────────────────
 @media (max-width: 768px) {
-  .sidebar-wrapper {
+  .sidebar {
     position: fixed;
-    top: 64px;
+    top: 0;
     left: 0;
-    width: 100%;
-    max-width: min(260px, 85vw);
-    height: calc(100vh - 64px);
-    transform: translateX(-100%);
-    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    height: 100vh;
+    width: var(--sidebar-width);
     z-index: 999;
+    border-right: 1px solid var(--border);
     overflow-y: auto;
     overflow-x: hidden;
-    box-sizing: border-box;
-    padding: 0;
-    margin: 0;
+
+    // Mobile: sidebar closed by default (unpinned)
+    &:not(.pinned) {
+      transform: translateX(-100%);
+    }
+
+    // Mobile: pinned sidebar stays visible
+    &.pinned {
+      transform: translateX(0);
+    }
+
+    // Collapsed on mobile
+    &.collapsed {
+      width: var(--sidebar-collapsed);
+    }
   }
 
-  .sidebar-wrapper.open {
-    transform: translateX(0);
+  // Hide overlay on pinned sidebar
+  .sidebar-overlay {
+    display: none;
+
+    &.open {
+      display: block;
+    }
+  }
+
+  .sidebar-header {
+    padding: 12px 10px;
+    margin-bottom: 4px;
+  }
+
+  .sidebar-title {
+    font-size: 16px;
+  }
+
+  .sidebar-icon-btn {
+    width: 28px;
+    height: 28px;
+
+    .icon {
+      width: 14px;
+      height: 14px;
+    }
   }
 
   .sidebar-top {
-    padding: 20px 10px 16px;
+    padding: 16px 10px;
   }
 
   .sidebar-divider {
-    margin: 8px 0;
+    margin: 6px 0;
   }
 
   .nav-section-label {
@@ -450,21 +591,72 @@
   .nav-link,
   .logout-btn {
     padding: 10px 10px;
-    white-space: nowrap;
-    overflow: hidden;
-  }
-
-  .nav-label {
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
 
   .sidebar-help {
-    margin: 0 10px 12px;
-    padding: 14px 10px;
+    margin: 0 2px 12px;
+    padding: 12px;
   }
 
   .help-btn {
-    width: calc(100% - 4px);
+    font-size: 11px;
+    padding: 6px;
+  }
+}
+
+// ── Extra Small Screens ────────────────────────────────────────
+@media (max-width: 480px) {
+  .sidebar {
+    width: min(280px, 90vw);
+  }
+
+  .sidebar-header {
+    padding: 10px 8px;
+  }
+
+  .sidebar-title {
+    font-size: 14px;
+  }
+
+  .sidebar-icon-btn {
+    width: 26px;
+    height: 26px;
+  }
+}
+
+// ── Desktop Pinned State ───────────────────────────────────────
+@media (min-width: 769px) {
+  .sidebar {
+    position: relative;
+    left: 0;
+    height: auto;
+    width: var(--sidebar-width);
+
+    // Unpinned on desktop: can slide out
+    &:not(.pinned) {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 100vh;
+      z-index: 999;
+
+      &:not(.open) {
+        transform: translateX(-100%);
+      }
+    }
+
+    // Pinned: always visible
+    &.pinned {
+      position: relative;
+      z-index: 2;
+    }
+  }
+
+  .sidebar-overlay {
+    display: none;
+
+    &.open {
+      display: block;
+    }
   }
 }

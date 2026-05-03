@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 
 import { BookingService } from '../../services/booking.service';
 import { ChatService } from '../../services/chat.service';
+import { CustomToastService } from '../../components/toast-container.component';
 import { Booking } from '../../models/booking.model';
 import { Router } from '@angular/router';
 
@@ -25,6 +26,7 @@ export class BookingRequestsComponent implements OnInit {
 
   constructor(
     private bookingService: BookingService,
+    private toastService: CustomToastService,
     private chatService: ChatService,
     private router: Router
   ) {}
@@ -96,7 +98,7 @@ export class BookingRequestsComponent implements OnInit {
 
     const reason = this.getCancelReason(id);
     if (!reason) {
-      alert('Please select a cancellation reason.');
+      this.toastService.warning('Please select a cancellation reason.');
       return;
     }
 
@@ -105,7 +107,7 @@ export class BookingRequestsComponent implements OnInit {
       next: () => this.load(),
       error: (err) => {
         console.error('Failed to cancel booking request', err);
-        alert(err?.error?.message || 'Failed to cancel booking');
+        this.toastService.error(err?.error?.message || 'Failed to cancel booking');
       },
       complete: () => this.cancelLoadingIds.delete(id)
     });

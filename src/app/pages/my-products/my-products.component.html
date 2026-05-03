@@ -43,7 +43,7 @@
         </div>
         <div class="images-preview" *ngIf="images.length > 0">
           <div class="image-item" *ngFor="let img of images; let i = index">
-            <img [src]="getImageSrc(img)" alt="Preview" />
+            <img [src]="imageSrcs[i]" alt="Preview" />
             <button type="button" class="remove-img" (click)="removeImage(i)">×</button>
           </div>
         </div>
@@ -58,11 +58,46 @@
         <div class="field-col">
           <label class="field-label">Category</label>
           <select formControlName="category">
-            <option value="">Select</option>
+            <option value="">Select Category</option>
+            <!-- Ethnic Wear -->
+            <option value="sarees">Sarees</option>
+            <option value="kurtis">Kurtis</option>
+            <option value="salwar-suits">Salwar Suits</option>
+            <option value="lehengas">Lehenga (Ghagra)</option>
+            <option value="dupattas">Dupattas</option>
+
+            <!-- Western Wear -->
+            <option value="tops">Tops</option>
+            <option value="dresses">Dresses</option>
+            <option value="shirts">Shirts</option>
+            <option value="jeans">Jeans</option>
+            <option value="skirts">Skirts</option>
+
+            <!-- Outerwear -->
+            <option value="jackets">Jackets</option>
+            <option value="shrugs">Shrugs</option>
+            <option value="blazers">Blazers</option>
+
+            <!-- Everyday -->
+            <option value="casual-wear">Everyday Wear</option>
+            <option value="workwear">Workwear</option>
+            <option value="loungewear">Loungewear</option>
+
+            <!-- Occasion -->
+            <option value="party-wear">Party Wear</option>
+            <option value="wedding-wear">Wedding Collection</option>
+            <option value="festive-wear">Festive Collection</option>
+
+            <!-- Fusion -->
+            <option value="indo-western">Indo-Western</option>
+            <option value="jacket-saree">Jacket Saree</option>
+
+            <!-- Accessories -->
             <option value="bags">Bags</option>
-            <option value="shoes">Shoes</option>
-            <option value="clothing">Clothing</option>
-            <option value="accessories">Accessories</option>
+            <option value="jewellery">Jewellery</option>
+            <option value="belts">Belts</option>
+            <option value="scarves">Scarves</option>
+            <option value="other">Other</option>
           </select>
         </div>
         <div class="field-col">
@@ -81,6 +116,7 @@
             <option value="M">M</option>
             <option value="L">L</option>
             <option value="XL">XL</option>
+            <option value="FREE">Free Size</option>
           </select>
         </div>
         <div class="field-col">
@@ -114,8 +150,8 @@
       <p class="error-msg" *ngIf="editError">{{ editError }}</p>
 
       <div class="modal-actions">
-        <button type="button" class="btn-danger" (click)="onDelete()" [disabled]="isSubmitting">
-          Delete Product
+        <button type="button" class="btn-danger" (click)="onDeleteClick()" [disabled]="isDeleting">
+          {{ isDeleting ? 'Deleting…' : 'Delete Product' }}
         </button>
         <button type="submit" class="btn-primary" [disabled]="isSubmitting">
           {{ isSubmitting ? 'Saving…' : 'Save Changes' }}
@@ -123,5 +159,22 @@
         <button type="button" class="btn-secondary" (click)="closeEdit()">Cancel</button>
       </div>
     </form>
+  </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="confirm-modal" *ngIf="showDeleteConfirm" (click)="cancelDelete()">
+  <div class="confirm-content" (click)="$event.stopPropagation()">
+    <h3>Delete Product?</h3>
+    <p>This action cannot be undone.</p>
+    
+    <div class="confirm-actions">
+      <button type="button" class="btn-confirm-delete" (click)="confirmDelete()" [disabled]="isDeleting">
+        {{ isDeleting ? 'Deleting…' : 'Yes, Delete' }}
+      </button>
+      <button type="button" class="btn-confirm-cancel" (click)="cancelDelete()" [disabled]="isDeleting">
+        Cancel
+      </button>
+    </div>
   </div>
 </div>

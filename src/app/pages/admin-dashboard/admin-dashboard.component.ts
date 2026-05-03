@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Subject, Observable } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { AdminService } from '../../services/admin.service';
+import { CustomToastService } from '../../components/toast-container.component';
 import {
   AdminSummary,
   ReportedProduct,
@@ -60,7 +61,10 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
   // Component lifecycle
   private destroy$ = new Subject<void>();
 
-  constructor(private adminService: AdminService) {
+  constructor(
+    private adminService: AdminService,
+    private toastService: CustomToastService
+  ) {
     // Initialize observables after service is available
     this.summary$ = this.adminService.summary$;
     this.reportedProducts$ = this.adminService.reportedProducts$;
@@ -379,6 +383,25 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
   }
 
   /**
+   * Block a product
+   * FIXED: Added error handling and logging
+   */
+  blockProduct(productId: number): void {
+    console.log('[AdminDashboard] blockProduct() - Blocking product:', productId);
+    this.adminService.blockProduct(productId)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: () => {
+          console.log('[AdminDashboard] blockProduct() SUCCESS');
+          this.loadAllProducts();
+        },
+        error: (error) => {
+          console.error('[AdminDashboard] blockProduct() ERROR:', error);
+        }
+      });
+  }
+
+  /**
    * Delete a product
    * FIXED: Added error handling and logging
    */
@@ -408,7 +431,7 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
       .filter(key => this.exportSections[key as keyof typeof this.exportSections]) as ('summary' | 'products' | 'reviews' | 'logs')[];
 
     if (sections.length === 0) {
-      alert('Please select at least one section to export');
+      this.toastService.warning('Please select at least one section to export');
       return;
     }
 
@@ -422,40 +445,30 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
     this.adminService.exportReport(request)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
-        next: (response) => {
-          console.log('[AdminDashboard] exportReport() SUCCESS - Download URL:', response.downloadUrl);
-          this.downloadFile(response.downloadUrl, response.filename);
+        next: (blob) => {
+          console.log('[AdminDashboard] exportReport() SUCCESS - File size:', blob.size);
+          const filename = `admin-report-${new Date().toISOString().split('T')[0]}.${this.selectedExportType}`;
+          this.downloadBlob(blob, filename);
         },
         error: (error) => {
           console.error('[AdminDashboard] exportReport() ERROR:', error);
-          alert('Failed to export report. Check console for details.');
+          this.toastService.error('Failed to export report. Check console for details.');
         }
       });
   }
 
   /**
-   * Download file
-   * FIXED: Added error handling and logging
+   * Download blob as file
+   * FIXED: Direct blob download implementation
    */
-  private downloadFile(url: string, filename: string): void {
-    console.log('[AdminDashboard] downloadFile() - Starting download:', filename);
-    this.adminService.downloadReport(url)
-      .pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: (blob) => {
-          console.log('[AdminDashboard] downloadFile() SUCCESS - File size:', blob.size);
-          const blobUrl = window.URL.createObjectURL(blob);
-          const link = document.createElement('a');
-          link.href = blobUrl;
-          link.download = filename;
-          link.click();
-          window.URL.revokeObjectURL(blobUrl);
-        },
-        error: (error) => {
-          console.error('[AdminDashboard] downloadFile() ERROR:', error);
-          alert('Failed to download file. Check console for details.');
-        }
-      });
+  private downloadBlob(blob: Blob, filename: string): void {
+    console.log('[AdminDashboard] downloadBlob() - Starting download:', filename);
+    const blobUrl = window.URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = blobUrl;
+    link.download = filename;
+    link.click();
+    window.URL.revokeObjectURL(blobUrl);
   }
 
   /**

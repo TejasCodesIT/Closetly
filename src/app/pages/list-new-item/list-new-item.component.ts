@@ -17,7 +17,7 @@ interface ProductImage {
   preview: string;
   isUploading: boolean;
   uploadProgress: number;
-  uploadedUrl?: string;
+  uploadedUrl?: {url: string; publicId: string};
   error?: string;
 }
 
@@ -379,6 +379,7 @@ export class ListNewItemComponent implements OnInit {
     try {
       // Upload images with progress tracking
       const imageUrls: string[] = [];
+      const imagePublicIds: string[] = [];
 
       for (let i = 0; i < this.images.length; i++) {
         const image = this.images[i];
@@ -387,13 +388,14 @@ export class ListNewItemComponent implements OnInit {
 
         try {
           console.log(`[Image Upload] Uploading image ${i + 1}/${this.images.length}: ${image.file.name}`);
-          const url = await firstValueFrom(this.productService.uploadImage(image.file));
-          image.uploadedUrl = url;
+          const uploadResult = await firstValueFrom(this.productService.uploadImage(image.file));
+          image.uploadedUrl = uploadResult;
           image.isUploading = false;
           image.uploadProgress = 100;
-          imageUrls.push(url);
+          imageUrls.push(uploadResult.url);
+          imagePublicIds.push(uploadResult.publicId);
           this.uploadedImagesCount++;
-          console.log(`[Image Upload] Image ${i + 1} uploaded successfully: ${url}`);
+          console.log(`[Image Upload] Image ${i + 1} uploaded successfully: ${uploadResult.url}`);
         } catch (error) {
           image.isUploading = false;
           image.error = 'Upload failed';

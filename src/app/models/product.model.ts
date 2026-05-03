@@ -33,6 +33,7 @@ export interface Product {
   quantity: number;
   sellerId: number;
   images?: string[];
+  imagePublicIds?: string[]; // For editing - public IDs corresponding to images
   latitude?: number;
   longitude?: number;
   city?: string;
@@ -74,6 +75,10 @@ export interface ProductRequest {
   quantity: number;
   sellerId?: number;
   images?: string[];
+
+  // Image management fields for editing
+  newImageUrls?: string[];
+  removeImagePublicIds?: string[];
 }
 
 export interface ProductPage {

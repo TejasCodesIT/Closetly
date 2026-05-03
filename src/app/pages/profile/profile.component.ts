@@ -1,9 +1,12 @@
 import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators, FormControl } from '@angular/forms';
 import { AuthService } from '../../services/auth.service';
 import { UserService } from '../../services/user.service';
+import { CustomToastService } from '../../components/toast-container.component';
 import { User } from '../../models/auth.model';
+import imageCompression from 'browser-image-compression';
 
 @Component({
   selector: 'app-profile',
@@ -19,6 +22,11 @@ export class ProfileComponent implements OnInit {
   loading = true;
   isEditMode = false;
   selectedImageFile: File | null = null;
+  previewUrl: string | null = null;
+  isUploading = false;
+  uploadError = '';
+  isChangingPassword = false;
+  passwordError = '';
 
   // Form controls
   get fullNameControl() { return this.editForm.get('fullName') as FormControl; }
@@ -28,7 +36,9 @@ export class ProfileComponent implements OnInit {
   constructor(
     private authService: AuthService,
     private userService: UserService,
-    private formBuilder: FormBuilder
+    private toastService: CustomToastService,
+    private formBuilder: FormBuilder,
+    private router: Router
   ) {
     this.editForm = this.formBuilder.group({
       fullName: ['', Validators.required],
@@ -46,7 +56,7 @@ export class ProfileComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.authService.getCurrentUser().subscribe(user => {
+    this.userService.user$.subscribe(user => {
       this.currentUser = user;
       if (this.currentUser) {
         this.editForm.patchValue({
@@ -83,7 +93,7 @@ export class ProfileComponent implements OnInit {
     this.userService.updateProfile(formData).subscribe({
       next: (response: User) => {
         console.log('Profile updated successfully:', response);
-        this.currentUser = response;
+        this.currentUser = { ...this.currentUser, ...response } as User;
         this.editForm.patchValue({
           fullName: response.fullName,
           email: response.email,
@@ -92,11 +102,11 @@ export class ProfileComponent implements OnInit {
           longitude: response.longitude
         });
         this.isEditMode = false;
-        alert('Profile updated successfully!');
+        this.toastService.success('Profile updated successfully!');
       },
       error: (error) => {
         console.error('Error updating profile:', error);
-        alert('Failed to update profile. Please try again.');
+        this.toastService.error('Failed to update profile. Please try again.');
       }
     });
   }
@@ -105,22 +115,111 @@ export class ProfileComponent implements OnInit {
     this.isEditMode = true;
   }
 
-  onProfileImageSelected(event: Event): void {
+  async onProfileImageSelected(event: Event): Promise<void> {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0] ?? null;
-    this.selectedImageFile = file;
+    this.uploadError = '';
+    this.previewUrl = null;
+
+    if (!file) {
+      this.selectedImageFile = null;
+      return;
+    }
+
+    if (!file.type.startsWith('image/')) {
+      this.uploadError = 'Please select a valid image file.';
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      this.uploadError = 'Image must be smaller than 5MB.';
+      return;
+    }
+
+    try {
+      const compressedFile = await imageCompression(file, {
+        maxSizeMB: 0.8,
+        maxWidthOrHeight: 1200,
+        useWebWorker: true,
+      });
+      this.selectedImageFile = compressedFile;
+      const reader = new FileReader();
+      reader.onload = () => {
+        this.previewUrl = reader.result as string;
+      };
+      reader.readAsDataURL(compressedFile);
+    } catch (error) {
+      console.error('Image compression failed', error);
+      this.uploadError = 'Unable to compress selected image. Please try a different file.';
+      this.selectedImageFile = file;
+      const reader = new FileReader();
+      reader.onload = () => {
+        this.previewUrl = reader.result as string;
+      };
+      reader.readAsDataURL(file);
+    }
+  }
+
+  uploadProfileImage(): void {
+    if (!this.selectedImageFile || !this.currentUser) {
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append('file', this.selectedImageFile);
+    formData.append('customerName', this.currentUser.fullName || 'profile_image');
+
+    this.isUploading = true;
+    this.uploadError = '';
+
+    this.userService.uploadProfileImage(formData).subscribe({
+      next: (response: User) => {
+        const updatedUser = { ...this.currentUser, ...response } as User;
+        this.userService.setUser(updatedUser);
+        this.previewUrl = null;
+        this.selectedImageFile = null;
+        this.isUploading = false;
+        this.authService.loadCurrentUser();
+        this.toastService.success('Profile image updated successfully!');
+      },
+      error: (error) => {
+        console.error('Profile image upload error:', error);
+        this.uploadError = 'Failed to upload profile image. Please try again.';
+        this.toastService.error('Failed to upload profile image. Please try again.');
+        this.isUploading = false;
+      }
+    });
   }
 
   changePassword(): void {
     if (this.passwordForm.invalid) return;
-    const { newPassword, confirmPassword } = this.passwordForm.value;
+
+    const { currentPassword, newPassword, confirmPassword } = this.passwordForm.value;
+
     if (newPassword !== confirmPassword) {
-      alert('New password and confirm password do not match.');
+      this.passwordError = 'New password and confirm password do not match.';
       return;
     }
-    // Call API to change password
-    console.log('Changing password');
-    this.passwordForm.reset();
+
+    this.isChangingPassword = true;
+    this.passwordError = '';
+
+    this.userService.changePassword({ currentPassword, newPassword }).subscribe({
+      next: () => {
+        this.isChangingPassword = false;
+        this.passwordForm.reset();
+        this.toastService.success('Password updated successfully. Please login again.');
+        this.authService.logout();
+        this.userService.setUser(null);
+        this.router.navigate(['/login']);
+      },
+      error: (err) => {
+        this.isChangingPassword = false;
+        const message = err?.error?.message || err?.message || 'Failed to update password. Please try again.';
+        this.passwordError = message;
+        this.toastService.error(message);
+      }
+    });
   }
 
   updateLocation(): void {
@@ -136,7 +235,7 @@ export class ProfileComponent implements OnInit {
     }
   }
 
-  logout(): void {
-    this.authService.logout();
+  getTimestamp(): number {
+    return Date.now();
   }
 }

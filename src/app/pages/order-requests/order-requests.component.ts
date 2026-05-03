@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 
 import { OrderService } from '../../services/order.service';
 import { ChatService } from '../../services/chat.service';
+import { CustomToastService } from '../../components/toast-container.component';
 
 type RequestTab = 'pending' | 'approved' | 'rejected' | 'cancelled';
 
@@ -27,6 +28,7 @@ export class OrderRequestsComponent implements OnInit {
   constructor(
     private orderService: OrderService,
     private chatService: ChatService,
+    private toastService: CustomToastService,
     private router: Router
   ) {}
 
@@ -52,7 +54,7 @@ export class OrderRequestsComponent implements OnInit {
       },
       error: (err: any) => {
         const message = err?.error?.message || 'Failed to load orders';
-        alert(message);
+        this.toastService.error(message);
         this.orders = [];
         this.loading = false;
       }
@@ -113,12 +115,12 @@ export class OrderRequestsComponent implements OnInit {
 
     this.orderService.approveOrder(orderId).subscribe({
       next: () => {
-        alert('Approved successfully');
+        this.toastService.success('Approved successfully');
         this.load();
         this.actionLoadingIds.delete(orderId);
       },
       error: (err) => {
-        alert(err?.error?.message || 'Failed to approve');
+        this.toastService.error(err?.error?.message || 'Failed to approve');
         this.actionLoadingIds.delete(orderId);
       }
     });
@@ -132,12 +134,12 @@ export class OrderRequestsComponent implements OnInit {
 
     this.orderService.rejectOrder(orderId).subscribe({
       next: () => {
-        alert('Rejected successfully');
+        this.toastService.success('Rejected successfully');
         this.load();
         this.actionLoadingIds.delete(orderId);
       },
       error: (err) => {
-        alert(err?.error?.message || 'Failed to reject');
+        this.toastService.error(err?.error?.message || 'Failed to reject');
         this.actionLoadingIds.delete(orderId);
       }
     });
@@ -195,7 +197,7 @@ export class OrderRequestsComponent implements OnInit {
 
     const reason = this.getCancelReason(orderId);
     if (!reason) {
-      alert('Please choose a cancellation reason.');
+      this.toastService.warning('Please choose a cancellation reason.');
       return;
     }
 
@@ -203,11 +205,11 @@ export class OrderRequestsComponent implements OnInit {
 
     this.orderService.cancelOrder(orderId, reason).subscribe({
       next: () => {
-        alert('Order cancelled successfully');
+        this.toastService.success('Order cancelled successfully');
         this.load();
       },
       error: (err) => {
-        alert(err?.error?.message || 'Failed to cancel order');
+        this.toastService.error(err?.error?.message || 'Failed to cancel order');
       },
       complete: () => {
         this.cancelLoadingIds.delete(orderId);

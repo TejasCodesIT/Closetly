@@ -14,7 +14,6 @@ import {
   ReviewModerationResponse,
   SystemLogsResponse,
   ExportReportRequest,
-  ExportReportResponse,
   PaginationParams,
   PaginatedResponse,
   UserDTO,
@@ -253,12 +252,12 @@ export class AdminService {
   /**
    * Export report in different formats
    */
-  exportReport(request: ExportReportRequest): Observable<ExportReportResponse> {
+  exportReport(request: ExportReportRequest): Observable<Blob> {
     this.loadingSubject.next(true);
     this.errorSubject.next(null);
 
     // Backend: POST /api/admin/export
-    return this.http.post<ExportReportResponse>(`${this.apiUrl}/export`, request).pipe(
+    return this.http.post(`${this.apiUrl}/export`, request, { responseType: 'blob' }).pipe(
       tap(() => {
         this.loadingSubject.next(false);
       }),
@@ -419,6 +418,18 @@ export class AdminService {
    */
   rejectProduct(productId: number): Observable<{ success: boolean }> {
     return this.http.put<{ success: boolean }>(`${this.apiUrl}/products/${productId}/reject`, {}).pipe(
+      catchError(error => {
+        this.handleError(error);
+        return throwError(() => error);
+      })
+    );
+  }
+
+  /**
+   * Block a product
+   */
+  blockProduct(productId: number): Observable<{ success: boolean }> {
+    return this.http.put<{ success: boolean }>(`${this.apiUrl}/products/${productId}/block`, {}).pipe(
       catchError(error => {
         this.handleError(error);
         return throwError(() => error);

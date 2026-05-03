@@ -56,19 +56,19 @@ listProducts(page: number = 0, size: number = 20): Observable<ProductPage> {
     );
   }
 
-  uploadImage(file: File): Observable<string> {
+  uploadImage(file: File): Observable<{url: string; publicId: string}> {
     const formData = new FormData();
     formData.append('file', file);
-    return this.http.post<{url: string; message: string; success: boolean}>(`${environment.apiUrl}/api/images/upload`, formData)
+    return this.http.post<{url: string; publicId: string; message: string; success: boolean}>(`${environment.apiUrl}/api/images/upload`, formData)
       .pipe(
         map(response => {
           if (!response.success) {
             throw new Error(response.message || 'Image upload failed');
           }
-          if (!response.url) {
-            throw new Error('No image URL returned from server');
+          if (!response.url || !response.publicId) {
+            throw new Error('No image URL or publicId returned from server');
           }
-          return response.url;
+          return { url: response.url, publicId: response.publicId };
         })
       );
   }

@@ -9,13 +9,26 @@
 
   <section class="profile-card">
     <div class="avatar-block">
-      <img class="avatar" src="https://static.codia.ai/s/image_08635a5a-c9f1-4539-badd-2f71c76a0702.png" alt="Profile image" />
+      <img
+        class="avatar"
+        [src]="previewUrl || (currentUser?.profileImageUrl ? currentUser!.profileImageUrl + '?t=' + getTimestamp() : 'https://static.codia.ai/s/image_08635a5a-c9f1-4539-badd-2f71c76a0702.png')"
+        alt="Profile image"
+      />
       <div class="avatar-actions" *ngIf="isEditMode">
         <label class="btn-secondary">
           Upload photo
           <input type="file" accept="image/*" (change)="onProfileImageSelected($event)" hidden />
         </label>
         <div class="hint" *ngIf="selectedImageFile">{{ selectedImageFile.name }}</div>
+        <div class="hint" *ngIf="uploadError" style="color: #f76b6b;">{{ uploadError }}</div>
+        <button
+          class="btn-primary"
+          type="button"
+          (click)="uploadProfileImage()"
+          [disabled]="!selectedImageFile || isUploading"
+        >
+          {{ isUploading ? 'Saving...' : 'Save Image' }}
+        </button>
       </div>
     </div>
 
@@ -32,7 +45,8 @@
 
       <div class="field">
         <label>Phone</label>
-        <input type="tel" formControlName="phoneNumber" placeholder="Optional" [readonly]="!isEditMode" />
+        <div *ngIf="!isEditMode" class="field-value">{{ currentUser?.phoneNumber || 'Not provided' }}</div>
+        <input *ngIf="isEditMode" type="tel" formControlName="phoneNumber" />
       </div>
 
       <div class="actions" *ngIf="isEditMode">
@@ -44,7 +58,7 @@
 
   <section class="security-card">
     <h2>Change Password</h2>
-    <form class="security-form" [formGroup]="passwordForm">
+    <form class="security-form" [formGroup]="passwordForm" (ngSubmit)="changePassword()">
       <div class="field">
         <label>Current password</label>
         <input type="password" formControlName="currentPassword" />
@@ -57,8 +71,9 @@
         <label>Confirm new password</label>
         <input type="password" formControlName="confirmPassword" />
       </div>
-      <button class="btn-primary" type="button" (click)="changePassword()" [disabled]="passwordForm.invalid">
-        Update Password
+      <p class="error-msg" *ngIf="passwordError">{{ passwordError }}</p>
+      <button class="btn-primary" type="submit" [disabled]="passwordForm.invalid || isChangingPassword">
+        {{ isChangingPassword ? 'Updating...' : 'Update Password' }}
       </button>
     </form>
   </section>

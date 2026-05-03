@@ -93,24 +93,29 @@
     <div class="order-footer">
       <div class="total">Total: ₹{{ order.totalAmount }}</div>
 
-      <div class="cancel-area" *ngIf="canCancel(order)">
-        <select
-          class="reason-select"
-          [value]="getCancelReason(order.id)"
-          (change)="updateCancelReason(order.id, $any($event.target).value)">
-          <option *ngFor="let reason of orderCancelReasons" [value]="reason">
-            {{ reason }}
-          </option>
-        </select>
+      <div class="cancel-box" *ngIf="canCancel(order)">
 
-        <button
-          class="btn cancel"
-          type="button"
-          [disabled]="isCancelLoading(order.id)"
-          (click)="cancelOrder(order)">
-          {{ isCancelLoading(order.id) ? 'Cancelling…' : 'Cancel Order' }}
-        </button>
-      </div>
+  <div class="cancel-row">
+    <select
+      class="reason-select"
+      [value]="getCancelReason(order.id)"
+      (change)="updateCancelReason(order.id, $any($event.target).value)">
+      <option *ngFor="let reason of orderCancelReasons" [value]="reason">
+        {{ reason }}
+      </option>
+    </select>
+
+    <button
+      class="btn cancel"
+      type="button"
+      [disabled]="isCancelLoading(order.id)"
+      (click)="cancelOrder(order)">
+      {{ isCancelLoading(order.id) ? 'Cancelling…' : 'Cancel Order' }}
+    </button>
+
+  </div>
+
+</div>
 
       <button 
         *ngIf="canChat(order)" 

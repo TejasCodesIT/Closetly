@@ -62,9 +62,9 @@ export class ToastComponent implements OnInit, OnDestroy {
   getIcon(): string {
     switch (this.type) {
       case 'success':
-        return '✓';
+        return '✔';
       case 'error':
-        return '✕';
+        return '✖';
       case 'warning':
         return '⚠';
       case 'info':

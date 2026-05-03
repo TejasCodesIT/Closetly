@@ -21,19 +21,16 @@ export class AppComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    // ✅ TASK 3: Validate token on app load
     const token = this.authService.getToken();
 
     if (token) {
-      console.log('[App] Token found, validating...');
+      console.log('[App] Token found, refreshing current user...');
       this.authService.validateToken().subscribe({
         next: (user) => {
-          console.log('[App] Token valid, user:', user.email);
-          // Token is valid, user stays logged in
+          console.log('[App] Current user refreshed:', user.email);
         },
         error: (error) => {
-          console.log('[App] Token invalid, logging out:', error.message);
-          // Token is invalid, logout user
+          console.log('[App] Token invalid or user refresh failed, logging out:', error?.message || error);
           this.authService.logout();
           this.router.navigate(['/login']);
         }
