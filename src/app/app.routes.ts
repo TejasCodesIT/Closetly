@@ -24,20 +24,22 @@ import { WishlistComponent } from './pages/wishlist/wishlist.component';
 import { CheckoutComponent } from './pages/checkout/checkout.component';
 import { MessagesComponent } from './pages/messages/messages.component';
 import { HelpComponent } from './pages/help/help.component';
+import { TermsConditionsComponent } from './pages/terms-conditions/terms-conditions.component';
 import { MainLayoutComponent } from './layouts/main-layout/main-layout.component';
 import { AuthLayoutComponent } from './layouts/auth-layout/auth-layout.component';
 import { AuthGuard } from './guards/auth.guard';
 import { AdminGuard } from './guards/admin.guard';
+import { GuestGuard } from './guards/guest.guard';
 
 export const routes: Routes = [
   { path: '', redirectTo: '/home', pathMatch: 'full' },
 
-  { path: 'login', component: AuthLayoutComponent, children: [{ path: '', component: LoginComponent }] },
-  { path: 'register', component: AuthLayoutComponent, children: [{ path: '', component: RegisterComponent }] },
-  { path: 'register-success', component: AuthLayoutComponent, children: [{ path: '', component: RegisterSuccessComponent }] },
-  { path: 'email-verification', component: AuthLayoutComponent, children: [{ path: '', component: EmailVerificationComponent }] },
-  { path: 'forgot-password', component: AuthLayoutComponent, children: [{ path: '', component: ForgotPasswordComponent }] },
-  { path: 'reset-password', component: AuthLayoutComponent, children: [{ path: '', component: ResetPasswordComponent }] },
+  { path: 'login', component: AuthLayoutComponent, canActivate: [GuestGuard], children: [{ path: '', component: LoginComponent }] },
+  { path: 'register', component: AuthLayoutComponent, canActivate: [GuestGuard], children: [{ path: '', component: RegisterComponent }] },
+  { path: 'register-success', component: AuthLayoutComponent, canActivate: [GuestGuard], children: [{ path: '', component: RegisterSuccessComponent }] },
+  { path: 'email-verification', component: AuthLayoutComponent, canActivate: [GuestGuard], children: [{ path: '', component: EmailVerificationComponent }] },
+  { path: 'forgot-password', component: AuthLayoutComponent, canActivate: [GuestGuard], children: [{ path: '', component: ForgotPasswordComponent }] },
+  { path: 'reset-password', component: AuthLayoutComponent, canActivate: [GuestGuard], children: [{ path: '', component: ResetPasswordComponent }] },
 
   {
     path: '',
@@ -68,6 +70,7 @@ export const routes: Routes = [
       { path: 'list-new-item', component: ListNewItemComponent, canActivate: [AuthGuard] },
       { path: 'messages', component: MessagesComponent, canActivate: [AuthGuard] },
       { path: 'help', component: HelpComponent },
+      { path: 'terms-conditions', component: TermsConditionsComponent },
       { path: 'admin', component: AdminDashboardComponent, canActivate: [AuthGuard, AdminGuard] }
     ]
   },

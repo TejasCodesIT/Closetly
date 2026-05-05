@@ -39,7 +39,7 @@
       </div>
 
       <!-- Pagination -->
-      <div class="pagination" *ngIf="!loading && totalElements > 0">
+      <div class="pagination" *ngIf="!loading && totalElements > 0 && totalPages > 1">
         <button
           [disabled]="isFirstPage"
           (click)="previousPage()"

@@ -13,9 +13,7 @@
   <button class="tab" [class.active]="tab === 'approved'" (click)="setTab('approved')">
     Approved ({{ approvedCount }})
   </button>
-  <button class="tab" [class.active]="tab === 'rejected'" (click)="setTab('rejected')">
-    Rejected ({{ rejectedCount }})
-  </button>
+
   <button class="tab" [class.active]="tab === 'cancelled'" (click)="setTab('cancelled')">
     Cancelled ({{ cancelledCount }})
   </button>

@@ -12,7 +12,7 @@ export class CustomToastService {
     this.container = container;
   }
 
-  success(message: string, duration = 5000): void {
+  success(message: string, duration = 6000): void {
     this.addToast(message, 'success', duration);
   }
 
@@ -20,11 +20,11 @@ export class CustomToastService {
     this.addToast(message, 'error', duration);
   }
 
-  warning(message: string, duration = 5000): void {
+  warning(message: string, duration = 6000): void {
     this.addToast(message, 'warning', duration);
   }
 
-  info(message: string, duration = 5000): void {
+  info(message: string, duration = 6000): void {
     this.addToast(message, 'info', duration);
   }
 

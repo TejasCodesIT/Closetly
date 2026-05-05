@@ -67,7 +67,7 @@ export class LoginComponent {
         if (this.f['keepSignedIn'].value) {
           localStorage.setItem('keepSignedIn', 'true');
         }
-        this.router.navigate(['/products']);
+        this.router.navigate(['/home']);
       },
       error: (error) => {
         this.loading = false;

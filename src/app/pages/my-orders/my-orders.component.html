@@ -10,8 +10,8 @@
   <button class="tab" [class.active]="tab === 'all'" (click)="setTab('all')">All</button>
   <button class="tab" [class.active]="tab === 'placed'" (click)="setTab('placed')">Pending</button>
   <button class="tab" [class.active]="tab === 'approved'" (click)="setTab('approved')">Approved</button>
-  <button class="tab" [class.active]="tab === 'delivered'" (click)="setTab('delivered')">Delivered</button>
-  <button class="tab" [class.active]="tab === 'rejected'" (click)="setTab('rejected')">Rejected</button>
+  <!-- <button class="tab" [class.active]="tab === 'delivered'" (click)="setTab('delivered')">Delivered</button> -->
+  <!-- <button class="tab" [class.active]="tab === 'rejected'" (click)="setTab('rejected')">Rejected</button> -->
   <button class="tab" [class.active]="tab === 'cancelled'" (click)="setTab('cancelled')">Cancelled</button>
 </nav>
 
@@ -68,30 +68,16 @@
             ({{ item.rentalDays }} days)
           </div>
 
-          <div class="price">₹{{ item.totalPrice }}</div>
+          <div class="total">₹{{ item.totalPrice }}</div>
         </div>
       </div>
     </div>
 
-    <!-- CANCELLATION DETAILS -->
-    <div class="cancellation-details" *ngIf="isCancelled(order)">
-      <div class="cancel-info">
-        <span class="cancel-label">Cancelled by:</span>
-        <span class="cancel-value">{{ getCancelledByText(order) }}</span>
-      </div>
-      <div class="cancel-info" *ngIf="order.cancelReason">
-        <span class="cancel-label">Reason:</span>
-        <span class="cancel-value">{{ order.cancelReason }}</span>
-      </div>
-      <div class="cancel-info" *ngIf="order.cancelledAt">
-        <span class="cancel-label">Cancelled on:</span>
-        <span class="cancel-value">{{ order.cancelledAt | date:'MMM dd, yyyy' }}</span>
-      </div>
-    </div>
+   
 
     <!-- TOTAL + ACTION -->
     <div class="order-footer">
-      <div class="total">Total: ₹{{ order.totalAmount }}</div>
+      <!-- <div class="total">Total: ₹{{ order.totalAmount }}</div> -->
 
       <div class="cancel-box" *ngIf="canCancel(order)">
 
