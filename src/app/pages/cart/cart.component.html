@@ -1,103 +1,120 @@
-<div class="cart-page">
+<div class="checkout-page">
 
   <!-- HEADER -->
-  <div class="cart-header">
-    <!-- <h1>Your Bag</h1> -->
-    <p *ngIf="cartItems.length > 0">
-      {{ totalItems }} item{{ totalItems !== 1 ? 's' : '' }} in your bag
-    </p>
-  </div>
+  <section class="page-header">
+
+    <div>
+      <h1>Your Bag</h1>
+
+      <p class="subtitle" *ngIf="cartItems.length > 0">
+        {{ totalItems }} item{{ totalItems !== 1 ? 's' : '' }} in your bag
+      </p>
+    </div>
+
+  </section>
 
   <!-- LOADING -->
-  <div *ngIf="loading" class="state loading">
-    Loading your bag...
+  <div *ngIf="loading" class="loading-state">
+
+    <div class="skeleton-card" *ngFor="let i of [1,2,3]"></div>
+
   </div>
 
   <!-- EMPTY -->
-  <div *ngIf="!loading && cartItems.length === 0" class="empty-state">
+  <section *ngIf="!loading && cartItems.length === 0" class="empty-state">
 
-  <div class="empty-card">
+    <div class="empty-card">
 
-    <!-- Illustration -->
-    <div class="empty-icon">🛍️</div>
+      <div class="empty-icon">🛍️</div>
 
-    <!-- Title -->
-    <h2>Your bag feels light...</h2>
+      <h2>Your bag feels empty</h2>
 
-    <!-- Subtitle -->
-    <p>
-      Looks like you haven’t added anything yet.<br />
-      Start exploring and find something you love ✨
-    </p>
+      <p>
+        Add products to continue shopping.
+      </p>
 
-    <!-- Actions -->
-    <div class="empty-actions">
       <a routerLink="/products" class="primary-btn">
         Browse Products
       </a>
 
-      <button class="secondary-btn" (click)="goToWishlist()">
-        View Wishlist
-      </button>
     </div>
 
-  </div>
-
-</div>
+  </section>
 
   <!-- CONTENT -->
-  <div *ngIf="!loading && cartItems.length > 0" class="cart-layout">
+  <section *ngIf="!loading && cartItems.length > 0" class="checkout-layout">
 
     <!-- ITEMS -->
-    <div class="cart-items">
+    <div class="checkout-items">
 
-      <div class="cart-item" *ngFor="let item of cartItems">
+      <article class="checkout-item" *ngFor="let item of cartItems">
 
-        <!-- IMAGE -->
-        <div class="image">
-          <img [src]="item.product.images?.[0] || 'https://via.placeholder.com/150x200'" />
-        </div>
-
-        <!-- INFO -->
-        <div class="info">
-          <h3>{{ item.product.title }}</h3>
-          <p class="brand">{{ item.product.brand }}</p>
-
-          <div class="meta">
-            <span *ngIf="item.type === 'RENT'" class="rent-badge">
-              Rent • {{ getRentalDays(item) }} days
-            </span>
-            <span>Qty: {{ item.quantity || 1 }}</span>
-          </div>
-        </div>
-
-        <!-- PRICE -->
-        <div class="price">
-          ₹{{ getItemPrice(item) }}
-        </div>
-
-        <!-- REMOVE -->
         <button class="remove-btn" (click)="removeFromCart(item.id)">
           ✕
         </button>
 
-      </div>
+        <div class="item-image">
+          <img
+            [src]="item.product.images?.[0] || 'https://via.placeholder.com/150x200'"
+          />
+        </div>
+
+        <div class="item-content">
+
+          <div class="item-info">
+
+            <div class="brand">
+              {{ item.product.brand }}
+            </div>
+
+            <h3>
+              {{ item.product.title }}
+            </h3>
+
+            <div class="meta">
+
+              <span
+                class="badge"
+                *ngIf="item.type === 'RENT'"
+              >
+                Rent
+              </span>
+
+              <span *ngIf="item.type === 'RENT'">
+                {{ getRentalDays(item) }} days
+              </span>
+
+              <span>
+                Qty: {{ item.quantity || 1 }}
+              </span>
+
+            </div>
+
+          </div>
+
+          <div class="item-price">
+            ₹{{ getItemPrice(item) }}
+          </div>
+
+        </div>
+
+      </article>
 
     </div>
 
     <!-- SUMMARY -->
-    <div class="summary">
+    <aside class="summary">
 
       <div class="summary-card">
 
         <h3>Order Summary</h3>
 
-        <div class="row">
+        <div class="summary-row">
           <span>Items</span>
           <span>{{ totalItems }}</span>
         </div>
 
-        <div class="row total">
+        <div class="summary-row total">
           <span>Total</span>
           <span>₹{{ totalValue }}</span>
         </div>
@@ -112,8 +129,8 @@
 
       </div>
 
-    </div>
+    </aside>
 
-  </div>
+  </section>
 
 </div>

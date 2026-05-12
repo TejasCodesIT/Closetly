@@ -6,7 +6,7 @@
       <div class="hero-slide" *ngFor="let slide of heroSlides; let i = index"
            [class.active]="i === currentSlide"
            [class.prev]="i === prevSlide">
-        <div class="slide-bg" [style.backgroundImage]="'url(' + slide.image + ')'"></div>
+        <div class="slide-bg" [style.backgroundImage]="'url(' + slide.image + ')'" loading="lazy"></div>
         <div class="slide-overlay"></div>
         <div class="slide-content">
           <span class="slide-label">{{ slide.label }}</span>

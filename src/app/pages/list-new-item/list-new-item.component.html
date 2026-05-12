@@ -451,6 +451,12 @@
   <!-- ══ FOOTER DIVIDER ══════════════════════════════════ -->
   <div class="footer-top-divider"></div>
 
+  <app-location-modal
+    [open]="locationModalOpen"
+    (close)="handleLocationModalClose()"
+    (locationChange)="handleLocationChange($event)"
+  ></app-location-modal>
+
 </div>
 
 

@@ -258,3 +258,302 @@
     transform: rotate(360deg);
   }
 }
+/* ============================================================
+   RESPONSIVE — PRODUCT CARD
+============================================================ */
+
+/* ──────────────────────────────────────────────────────────
+   LARGE TABLETS / SMALL LAPTOPS
+────────────────────────────────────────────────────────── */
+@media (max-width: 1024px) {
+
+  .product-card {
+
+    .product-image {
+      height: 240px;
+    }
+
+    .product-content {
+      padding: 13px;
+
+      .brand {
+        font-size: 11px;
+      }
+
+      .location-info {
+        font-size: 12px;
+      }
+
+      .price-box {
+
+        .price.buy {
+          font-size: 14px;
+        }
+
+        .price.rent {
+          font-size: 12px;
+        }
+      }
+    }
+  }
+}
+
+/* ──────────────────────────────────────────────────────────
+   TABLETS
+────────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+
+  .product-card {
+    border-radius: 12px;
+
+    &:hover {
+      transform: translateY(-3px);
+    }
+
+    .product-image {
+      height: 220px;
+
+      .wishlist-btn {
+        width: 28px;
+        height: 28px;
+
+        svg {
+          width: 18px;
+          height: 18px;
+        }
+      }
+
+      .badges {
+
+        .badge {
+          font-size: 10px;
+          padding: 4px 8px;
+        }
+      }
+    }
+
+    .image-dots {
+      bottom: 8px;
+      gap: 5px;
+
+      span {
+        width: 5px;
+        height: 5px;
+      }
+    }
+
+    .product-content {
+      padding: 12px;
+
+      .brand {
+        font-size: 11px;
+        margin-bottom: 5px;
+      }
+
+      .location-info {
+        font-size: 12px;
+        gap: 4px;
+        margin-bottom: 8px;
+
+        .city::before {
+          font-size: 12px;
+        }
+      }
+
+      .price-box {
+        gap: 6px;
+
+        .price.buy {
+          font-size: 14px;
+        }
+
+        .price.rent {
+          font-size: 12px;
+        }
+      }
+
+      .view-btn,
+      .edit-btn,
+      .bag-btn {
+        margin-top: 10px;
+        padding: 9px;
+        font-size: 12px;
+      }
+    }
+  }
+}
+
+/* ──────────────────────────────────────────────────────────
+   MOBILE
+────────────────────────────────────────────────────────── */
+@media (max-width: 480px) {
+
+  .product-card {
+    border-radius: 10px;
+
+    .product-image {
+      height: 190px;
+
+      img {
+        object-fit: cover;
+      }
+
+      .wishlist-btn {
+        top: 8px;
+        left: 8px;
+        width: 26px;
+        height: 26px;
+
+        svg {
+          width: 16px;
+          height: 16px;
+        }
+      }
+
+      .badges {
+        top: 8px;
+        right: 8px;
+        gap: 4px;
+
+        .badge {
+          font-size: 9px;
+          padding: 3px 7px;
+          border-radius: 14px;
+        }
+      }
+    }
+
+    .image-dots {
+      bottom: 6px;
+
+      span {
+        width: 5px;
+        height: 5px;
+      }
+    }
+
+    .product-content {
+      padding: 10px;
+
+      .brand {
+        font-size: 10px;
+        letter-spacing: 0.4px;
+      }
+
+      .location-info {
+        flex-wrap: wrap;
+        font-size: 11px;
+        gap: 3px;
+        margin-bottom: 6px;
+
+        .city {
+          font-size: 11px;
+        }
+
+        .distance {
+          font-size: 10px;
+
+          &::before {
+            margin-right: 4px;
+          }
+        }
+      }
+
+      .price-box {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+        min-height: auto;
+
+        .price.buy {
+          font-size: 13px;
+        }
+
+        .price.rent {
+          font-size: 11px;
+        }
+      }
+
+      .view-btn,
+      .edit-btn,
+      .bag-btn {
+        margin-top: 9px;
+        padding: 8px;
+        font-size: 11px;
+        border-radius: 7px;
+      }
+    }
+  }
+
+  .spinner {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+/* ──────────────────────────────────────────────────────────
+   EXTRA SMALL DEVICES
+────────────────────────────────────────────────────────── */
+@media (max-width: 360px) {
+
+  .product-card {
+
+    .product-image {
+      height: 170px;
+
+      .wishlist-btn {
+        width: 24px;
+        height: 24px;
+
+        svg {
+          width: 14px;
+          height: 14px;
+        }
+      }
+
+      .badges {
+
+        .badge {
+          font-size: 8px;
+          padding: 2px 6px;
+        }
+      }
+    }
+
+    .product-content {
+      padding: 8px;
+
+      .brand {
+        font-size: 9px;
+      }
+
+      .location-info {
+        font-size: 10px;
+      }
+
+      .price-box {
+
+        .price.buy {
+          font-size: 12px;
+        }
+
+        .price.rent {
+          font-size: 10px;
+        }
+      }
+
+      .view-btn,
+      .edit-btn,
+      .bag-btn {
+        padding: 7px;
+        font-size: 10px;
+      }
+    }
+  }
+
+  .spinner {
+    width: 12px;
+    height: 12px;
+    border-width: 1.5px;
+  }
+}

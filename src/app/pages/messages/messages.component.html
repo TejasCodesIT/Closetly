@@ -61,28 +61,53 @@
         <!-- 🔥 MESSAGES (DYNAMIC) -->
         <div class="messages">
 
-          <div
-            *ngFor="let msg of messages"
-            class="message"
-            [ngClass]="msg.senderId === currentUserId ? 'sent' : 'received'"
-          >
-            <div class="message-meta">
-              <span class="sender">
-  {{ msg.senderId === currentUserId ? 'You' : msg.senderName }}
-</span>
-              <span class="timestamp">
-                {{ msg.sentAt ? (msg.sentAt | date:'shortTime') : '' }}
-              </span>
-            </div>
-            <div class="message-content">{{ msg.content }}</div>
+          <!-- LOADING -->
+          <div *ngIf="messagesLoading" class="messages-loading">
+
+            <div class="msg-skeleton left shimmer"></div>
+            <div class="msg-skeleton right shimmer"></div>
+            <div class="msg-skeleton left shimmer"></div>
+            <div class="msg-skeleton right shimmer"></div>
+            <div class="msg-skeleton left shimmer"></div>
+
           </div>
 
-          <!-- Empty state -->
-          <div *ngIf="messages.length === 0" class="chat-empty">
-            No messages yet. Start conversation
-          </div>
+          <!-- REAL MESSAGES -->
+          <ng-container *ngIf="!messagesLoading">
+
+            <div
+              *ngFor="let msg of messages"
+              class="message"
+              [ngClass]="msg.senderId === currentUserId ? 'sent' : 'received'"
+            >
+
+              <div class="message-meta">
+
+                <span class="sender">
+                  {{ msg.senderId === currentUserId ? 'You' : msg.senderName }}
+                </span>
+
+                <span class="timestamp">
+                  {{ msg.sentAt ? (msg.sentAt | date:'shortTime') : '' }}
+                </span>
+
+              </div>
+
+              <div class="message-content">
+                {{ msg.content }}
+              </div>
+
+            </div>
+
+            <!-- EMPTY -->
+            <div *ngIf="messages.length === 0" class="chat-empty">
+              No messages yet. Start conversation
+            </div>
+
+          </ng-container>
 
           <div #scrollAnchor></div>
+
         </div>
 
         <!-- 🔹 COMPOSER -->

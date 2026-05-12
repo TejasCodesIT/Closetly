@@ -37,6 +37,9 @@ export class MessagesComponent implements OnInit, OnDestroy {
 
   sending = false;
 
+  loading = true;
+  messagesLoading = false;
+
   private destroy$ = new Subject<void>();
   private loadedRoomId: number | null = null;
   private messageFingerprints = new Set<string>();
@@ -103,7 +106,8 @@ export class MessagesComponent implements OnInit, OnDestroy {
 
           this.chatService.getMyRooms()
             .pipe(takeUntil(this.destroy$))
-            .subscribe(rooms => {
+            .subscribe({
+              next: (rooms) => {
 
               this.chats = (rooms ?? []).map((room: any) => ({
                 ...room,
@@ -129,7 +133,14 @@ export class MessagesComponent implements OnInit, OnDestroy {
                 this.messageFingerprints.clear();
                 this.loadedRoomId = null;
               }
-            });
+
+              this.loading = false;
+
+            },
+            error: () => {
+              this.loading = false;
+            }
+          });
         };
 
         if (bookingId != null) {
@@ -179,6 +190,8 @@ export class MessagesComponent implements OnInit, OnDestroy {
 
     if (this.loadedRoomId === roomId && this.messages.length > 0) return;
 
+    this.messagesLoading = true;
+
     this.loadedRoomId = roomId;
     this.messages = [];
     this.messageFingerprints.clear();
@@ -201,17 +214,27 @@ export class MessagesComponent implements OnInit, OnDestroy {
         (msgs ?? []).forEach(add);
 
         merged.sort((a, b) =>
-          new Date(a.sentAt || 0).getTime() - new Date(b.sentAt || 0).getTime()
+          new Date(a.sentAt || 0).getTime() -
+          new Date(b.sentAt || 0).getTime()
         );
 
         this.messages = merged;
-
         this.messageFingerprints = seen;
+
+        this.messagesLoading = false;
+
         this.scrollToBottom();
       },
+
       error: (err) => {
+
+        this.messagesLoading = false;
+
         this.messages = [];
-        this.toast.error(getErrorMessage(err, 'Unable to load messages.'));
+
+        this.toast.error(
+          getErrorMessage(err, 'Unable to load messages.')
+        );
       }
     });
   }

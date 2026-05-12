@@ -1,62 +1,242 @@
-<header class="page-header">
+<!-- PAGE HEADER -->
+<div class="page-header">
   <div>
     <h1>Booking Requests</h1>
     <p class="subtitle">Bookings made on your listed products.</p>
   </div>
-</header>
+</div>
 
-<nav class="tabs" aria-label="Request tabs">
-  <button class="tab" [class.active]="tab === 'pending'" (click)="setTab('pending')" type="button">Pending</button>
-  <button class="tab" [class.active]="tab === 'approved'" (click)="setTab('approved')" type="button">Approved</button>
-  <button class="tab" [class.active]="tab === 'rejected'" (click)="setTab('rejected')" type="button">Rejected</button>
-  <button class="tab" [class.active]="tab === 'cancelled'" (click)="setTab('cancelled')" type="button">Cancelled</button>
+<!-- TABS -->
+<nav class="tabs">
+  <button
+    class="tab"
+    [class.active]="tab === 'pending'"
+    (click)="setTab('pending')">
+    Pending
+  </button>
+
+  <button
+    class="tab"
+    [class.active]="tab === 'approved'"
+    (click)="setTab('approved')">
+    Approved
+  </button>
+
+  <button
+    class="tab"
+    [class.active]="tab === 'rejected'"
+    (click)="setTab('rejected')">
+    Rejected
+  </button>
+
+  <button
+    class="tab"
+    [class.active]="tab === 'cancelled'"
+    (click)="setTab('cancelled')">
+    Cancelled
+  </button>
 </nav>
 
-<div class="state" *ngIf="loading">Loading…</div>
-<div class="state" *ngIf="!loading && filtered().length === 0">No requests found.</div>
+<!-- LOADING -->
+<section class="loading-list" *ngIf="loading">
 
-<section class="list" *ngIf="!loading && filtered().length > 0">
-  <article class="card booking" *ngFor="let b of filtered()">
-    <div class="info">
-      <div class="top">
-        <div class="name">{{ titleFor(b) }}</div>
-        <span [class]="badgeClass(b.status)">{{ b.status }}</span>
+  <article class="loading-card" *ngFor="let item of [1,2,3,4]">
+
+    <!-- HEADER -->
+    <div class="loading-header">
+      <div class="loading-title shimmer"></div>
+      <div class="loading-badge shimmer"></div>
+    </div>
+
+    <!-- META -->
+    <div class="loading-meta shimmer"></div>
+
+    <!-- BODY -->
+    <div class="loading-body">
+
+      <div class="loading-row">
+        <div class="loading-label shimmer"></div>
+        <div class="loading-value shimmer"></div>
       </div>
-      <div class="meta">
-        <span class="customer">{{ customerFor(b) }}</span>
-        <span class="dot">•</span>
-        <span>{{ b.startDate | date:'MMM dd, yyyy' }} → {{ b.endDate | date:'MMM dd, yyyy' }}</span>
+
+      <div class="loading-row">
+        <div class="loading-label shimmer"></div>
+        <div class="loading-value long shimmer"></div>
       </div>
+
     </div>
 
-    <div class="actions" *ngIf="b.status === 'PENDING'">
-      <button class="btn approve" type="button" (click)="approve(b.id)" [disabled]="isActionLoading(b.id)">
-        {{ isActionLoading(b.id) ? 'Approving…' : 'Approve' }}
-      </button>
-      <button class="btn reject" type="button" (click)="reject(b.id)" [disabled]="isActionLoading(b.id)">
-        {{ isActionLoading(b.id) ? 'Rejecting…' : 'Reject' }}
-      </button>
+    <!-- ACTIONS -->
+    <div class="loading-actions">
+      <div class="loading-btn shimmer"></div>
+      <div class="loading-btn shimmer"></div>
     </div>
 
-    <div class="cancel-area" *ngIf="canCancel(b)">
-      <select
-        class="reason-select"
-        [value]="getCancelReason(b.id)"
-        (change)="updateCancelReason(b.id, $any($event.target).value)">
-        <option *ngFor="let reason of bookingCancelReasons" [value]="reason">
-          {{ reason }}
-        </option>
-      </select>
-      <button class="btn cancel" type="button" [disabled]="isCancelLoading(b.id)" (click)="cancelBooking(b.id)">
-        {{ isCancelLoading(b.id) ? 'Cancelling…' : 'Cancel Booking' }}
-      </button>
-    </div>
-
-    <div class="actions" *ngIf="b.status === 'APPROVED'">
-      <button class="btn chat" type="button" (click)="openChatForBooking(b)" [disabled]="isActionLoading(b.id)">
-        {{ isActionLoading(b.id) ? 'Opening…' : 'Chat with Customer' }}
-      </button>
-    </div>
   </article>
-</section>
 
+</section>
+<div class="state" *ngIf="!loading && filtered().length === 0">
+  No requests found.
+</div>
+
+<!-- LIST -->
+<section class="list" *ngIf="!loading && filtered().length > 0">
+
+  <article class="card booking" *ngFor="let b of filtered()">
+
+    <!-- HEADER -->
+    <div class="booking-header">
+
+      <div>
+
+        <div class="name">
+          {{ titleFor(b) }}
+        </div>
+
+        <div class="meta">
+
+          <span class="customer">
+            {{ customerFor(b) }}
+          </span>
+
+          <span class="dot">•</span>
+
+          <span>
+            {{ b.startDate | date:'MMM dd, yyyy' }}
+            →
+            {{ b.endDate | date:'MMM dd, yyyy' }}
+          </span>
+
+        </div>
+
+      </div>
+
+      <span [class]="badgeClass(b.status)">
+        {{ b.status }}
+      </span>
+
+    </div>
+
+    <!-- BOOKING BODY -->
+    <div class="booking-body">
+
+      <div class="booking-info">
+
+        <div class="info-row">
+          <span class="label">Customer</span>
+          <span class="value">{{ customerFor(b) }}</span>
+        </div>
+
+        <div class="info-row">
+          <span class="label">Booking Dates</span>
+
+          <span class="value">
+            {{ b.startDate | date:'MMM dd, yyyy' }}
+            →
+            {{ b.endDate | date:'MMM dd, yyyy' }}
+          </span>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- FOOTER -->
+    <div class="booking-footer">
+
+      <!-- PENDING ACTIONS -->
+      <div
+        class="actions"
+        *ngIf="b.status === 'PENDING'">
+
+        <button
+          class="btn approve"
+          type="button"
+          (click)="approve(b.id)"
+          [disabled]="isActionLoading(b.id)">
+
+          {{
+            isActionLoading(b.id)
+              ? 'Approving…'
+              : 'Approve'
+          }}
+
+        </button>
+
+        <button
+          class="btn reject"
+          type="button"
+          (click)="reject(b.id)"
+          [disabled]="isActionLoading(b.id)">
+
+          {{
+            isActionLoading(b.id)
+              ? 'Rejecting…'
+              : 'Reject'
+          }}
+
+        </button>
+
+      </div>
+
+      <!-- CANCEL -->
+      <div
+        class="cancel-box"
+        *ngIf="canCancel(b)">
+
+        <div class="cancel-row">
+
+          <select
+            class="reason-select"
+            [value]="getCancelReason(b.id)"
+            (change)="updateCancelReason(b.id, $any($event.target).value)">
+
+            <option
+              *ngFor="let reason of bookingCancelReasons"
+              [value]="reason">
+
+              {{ reason }}
+
+            </option>
+
+          </select>
+
+          <button
+            class="btn cancel"
+            type="button"
+            [disabled]="isCancelLoading(b.id)"
+            (click)="cancelBooking(b.id)">
+
+            {{
+              isCancelLoading(b.id)
+                ? 'Cancelling…'
+                : 'Cancel Booking'
+            }}
+
+          </button>
+
+        </div>
+
+      </div>
+
+      <!-- CHAT -->
+      <button
+        *ngIf="b.status === 'APPROVED'"
+        class="btn chat"
+        type="button"
+        (click)="openChatForBooking(b)"
+        [disabled]="isActionLoading(b.id)">
+
+        {{
+          isActionLoading(b.id)
+            ? 'Opening…'
+            : 'Chat with Customer'
+        }}
+
+      </button>
+
+    </div>
+
+  </article>
+
+</section>

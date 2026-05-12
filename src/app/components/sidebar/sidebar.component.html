@@ -16,6 +16,15 @@
   <!-- ── DIVIDER ────────────────────────────── -->
   <div class="sidebar-divider"></div>
 
+  <!-- ══ HOME LINK (Always Visible) ════════════ -->
+  <a class="nav-link" routerLink="/" routerLinkActive="active"
+     [routerLinkActiveOptions]="{ exact: true }" (click)="onLinkClick()" title="Home">
+    <span class="nav-icon">
+      <svg viewBox="0 0 22 22" fill="none"><path d="M2 11l9-8 9 8v8a2 2 0 0 1-2 2h-4v-6h-6v6H4a2 2 0 0 1-2-2v-8Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+    </span>
+    <span class="nav-label" *ngIf="!isCollapsed">Home</span>
+  </a>
+
   <!-- ══ AUTHENTICATED LINKS ══════════════════ -->
   <ng-container *ngIf="authService.isAuthenticated()">
 

@@ -10,6 +10,7 @@ import { LocationModel } from '../../models/location.model';
 import { ProductRequest } from '../../models/product.model';
 import { ToastService } from '../../services/toast.service';
 import { BreadcrumbItem } from '../../components/breadcrumb/breadcrumb.component';
+import { LocationModalComponent } from '../../components/location-modal/location-modal.component';
 import { getErrorMessage } from '../../utils/error.utils';
 
 interface ProductImage {
@@ -30,7 +31,7 @@ interface Step {
 
 @Component({
   selector: 'app-list-new-item',
-  imports: [CommonModule, ReactiveFormsModule, FormsModule],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, LocationModalComponent],
   templateUrl: './list-new-item.component.html',
   styleUrl: './list-new-item.component.scss'
 })
@@ -63,6 +64,7 @@ export class ListNewItemComponent implements OnInit {
   listingType: 'RENT' | 'BUY' | 'BOTH' = 'RENT';
   selectedLocation: LocationModel | null = null;
   locationError = '';
+  locationModalOpen = false;
   isSubmitting = false;
   showCustomCategory = false;
   customCategory = '';
@@ -329,20 +331,18 @@ export class ListNewItemComponent implements OnInit {
   }
 
   askChangeLocation(): void {
-    const query = prompt('Enter city to change location', this.selectedLocation?.city || '');
-    if (!query?.trim()) {
-      return;
-    }
-    this.locationService.searchCity(query.trim()).subscribe({
-      next: location => {
-        this.locationService.setLocation(location);
-        this.selectedLocation = location;
-      },
-      error: err => {
-        console.error('Failed to set location', err);
-        this.toast.error('Could not resolve location. Please try again.');
-      }
-    });
+    this.locationModalOpen = true;
+  }
+
+  handleLocationChange(location: LocationModel): void {
+    this.selectedLocation = location;
+    this.locationError = '';
+    this.locationModalOpen = false;
+    this.toast.success('Location updated successfully');
+  }
+
+  handleLocationModalClose(): void {
+    this.locationModalOpen = false;
   }
 
   async onSubmit(): Promise<void> {

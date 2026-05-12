@@ -1,3 +1,4 @@
+
 <div class="page-header">
   <div>
     <h1>My Orders</h1>
@@ -15,9 +16,41 @@
   <button class="tab" [class.active]="tab === 'cancelled'" (click)="setTab('cancelled')">Cancelled</button>
 </nav>
 
-<!-- STATES -->
-<div class="state" *ngIf="loading">Loading your orders…</div>
-<div class="state" *ngIf="!loading && filteredOrders.length === 0">
+
+<!-- LOADING STATE -->
+<section class="list" *ngIf="loading">
+
+  <article class="card order skeleton-card" *ngFor="let item of [1,2,3]">
+
+    <!-- HEADER -->
+    <div class="order-header">
+      <div class="skeleton skeleton-title"></div>
+      <div class="skeleton skeleton-badge"></div>
+    </div>
+
+    <!-- ITEM -->
+    <div class="item skeleton-item">
+
+      <div class="skeleton skeleton-img"></div>
+
+      <div class="item-details">
+        <div class="skeleton skeleton-line large"></div>
+        <div class="skeleton skeleton-line"></div>
+        <div class="skeleton skeleton-line small"></div>
+      </div>
+
+    </div>
+
+    <!-- FOOTER -->
+    <div class="order-footer">
+      <div class="skeleton skeleton-btn"></div>
+      <div class="skeleton skeleton-btn"></div>
+    </div>
+
+  </article>
+
+</section>
+ <div class="state" *ngIf="!loading && filteredOrders.length === 0">
   No orders found.
 </div>
 
@@ -79,7 +112,24 @@
     <div class="order-footer">
       <!-- <div class="total">Total: ₹{{ order.totalAmount }}</div> -->
 
-      <div class="cancel-box" *ngIf="canCancel(order)">
+  
+
+      <button 
+        *ngIf="canChat(order)" 
+        class="btn chat"
+        (click)="openChat(order)">
+        Chat with Seller
+      </button>
+
+      <button 
+        *ngIf="!canChat(order)" 
+        class="btn disabled"
+        disabled>
+        Chat after approval
+      </button>
+
+
+          <div class="cancel-box" *ngIf="canCancel(order)">
 
   <div class="cancel-row">
     <select
@@ -102,20 +152,6 @@
   </div>
 
 </div>
-
-      <button 
-        *ngIf="canChat(order)" 
-        class="btn chat"
-        (click)="openChat(order)">
-        Chat with Seller
-      </button>
-
-      <button 
-        *ngIf="!canChat(order)" 
-        class="btn disabled"
-        disabled>
-        Chat after approval
-      </button>
     </div>
 
   </article>

@@ -1,3 +1,58 @@
+<!-- LOADING SKELETON -->
+<div *ngIf="loading" class="product-loading">
+
+  <!-- LEFT -->
+  <div class="loading-gallery">
+
+    <div class="skeleton skeleton-main-img shimmer"></div>
+
+    <div class="loading-thumbs">
+      <div class="skeleton skeleton-thumb shimmer" *ngFor="let t of [1,2,3,4,5]"></div>
+    </div>
+
+  </div>
+
+  <!-- RIGHT -->
+  <div class="loading-info">
+
+    <div class="skeleton skeleton-brand shimmer"></div>
+
+    <div class="skeleton skeleton-title shimmer"></div>
+    <div class="skeleton skeleton-title short shimmer"></div>
+
+    <div class="loading-chips">
+      <div class="skeleton skeleton-chip shimmer"></div>
+      <div class="skeleton skeleton-chip shimmer"></div>
+    </div>
+
+    <!-- PRICE -->
+    <div class="loading-price-cards">
+
+      <div class="skeleton skeleton-price-card shimmer"></div>
+
+      <div class="skeleton skeleton-price-card shimmer"></div>
+
+    </div>
+
+    <!-- DESCRIPTION -->
+    <div class="loading-section">
+      <div class="skeleton skeleton-section-title shimmer"></div>
+
+      <div class="skeleton skeleton-line shimmer"></div>
+      <div class="skeleton skeleton-line shimmer"></div>
+      <div class="skeleton skeleton-line short shimmer"></div>
+    </div>
+
+    <!-- BUTTONS -->
+    <div class="loading-buttons">
+      <div class="skeleton skeleton-btn shimmer"></div>
+      <div class="skeleton skeleton-btn shimmer"></div>
+      <div class="skeleton skeleton-btn shimmer"></div>
+    </div>
+
+  </div>
+
+</div>
 
 
 <!-- PRODUCT DETAIL -->

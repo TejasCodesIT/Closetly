@@ -2,8 +2,7 @@ import {
   Component,
   OnInit,
   ViewChild,
-  ElementRef,
-  HostListener
+  ElementRef
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
@@ -14,20 +13,16 @@ import {
   FormGroup,
   Validators
 } from '@angular/forms';
-import { MatDialog } from '@angular/material/dialog';
+
 import { finalize } from 'rxjs';
 
 import { ProductService } from '../../services/product.service';
-import { BreadcrumbComponent, BreadcrumbItem } from '../../components/breadcrumb/breadcrumb.component';
-import { ReviewService } from '../../services/review.service';
 import { BookingService } from '../../services/booking.service';
 import { CartService } from '../../services/cart.service';
-import { ChatService } from '../../services/chat.service';
 import { ToastService } from '../../services/toast.service';
 import { Product } from '../../models/product.model';
 import { getErrorMessage } from '../../utils/error.utils';
 import { getProductAvailability } from '../../utils/product-availability';
-import { Review } from '../../models/review.model';
 import { AuthService } from '../../services/auth.service';
 import { WishlistService } from '../../services/wishlist.service';
 import { CartItemType } from '../../models/cart.model';
@@ -47,7 +42,6 @@ export class ProductDetailComponent implements OnInit {
 
   // ── Product state ──────────────────────────────────────────
   product: Product | null = null;
-  reviews: Review[] = [];
   loading = true;
   currentImageIndex = 0;
 
@@ -55,16 +49,13 @@ export class ProductDetailComponent implements OnInit {
   isBookingLoading = false;
   isBuyLoading     = false;
   isWishlistLoading = false;
-  chatLoading      = false;
 
   // ── Forms ──────────────────────────────────────────────────
   bookingForm: FormGroup;
-  reviewForm:  FormGroup;
 
   // ── UI state ───────────────────────────────────────────────
   isWishlisted     = false;
   showBookingForm  = false;
-  showReviewForm   = false;
   isAuthenticated  = false;
   currentUserId    = 0;
 
@@ -75,19 +66,11 @@ export class ProductDetailComponent implements OnInit {
   // Collapsible sections
   expandedSections: { [key: string]: boolean } = {};
 
-  // Breadcrumb
-  breadcrumbItems: BreadcrumbItem[] = [];
-
   // Date floor
   minDate: string;
 
-  // ── Chat access ────────────────────────────────────────────
-  approvedRentBookingId: number | null = null;
-  purchasedOrderId:      number | null = null;
-
   // ── Zoom state ────────────────────────────────────────────
   isZooming    = false;
-  showZoom     = false;
   lensX        = 0;
   lensY        = 0;
   zoomImgWidth  = 0;
@@ -104,15 +87,12 @@ export class ProductDetailComponent implements OnInit {
   constructor(
     private route:          ActivatedRoute,
     private productService: ProductService,
-    private reviewService:  ReviewService,
     private bookingService: BookingService,
     private cartService:    CartService,
     private authService:    AuthService,
     private formBuilder:    FormBuilder,
     private router:         Router,
-    private dialog:         MatDialog,
     private wishlistService: WishlistService,
-    private chatService:    ChatService,
     private toast:          ToastService
   ) {
     const today  = new Date();
@@ -122,11 +102,6 @@ export class ProductDetailComponent implements OnInit {
       startDate: [this.minDate, Validators.required],
       endDate:   ['',           Validators.required],
       message:   ['']
-    });
-
-    this.reviewForm = this.formBuilder.group({
-      rating:  [null, [Validators.required, Validators.min(1), Validators.max(5)]],
-      comment: ['',   [Validators.required, Validators.minLength(10)]]
     });
   }
 
@@ -156,6 +131,9 @@ export class ProductDetailComponent implements OnInit {
         this.bookingForm.get('endDate')?.setErrors({ invalid: true });
       }
     });
+
+    // Scroll to top on navigation
+    window.scrollTo(0, 0);
   }
 
   // ── Zoom: mouse move ───────────────────────────────────────
@@ -238,14 +216,7 @@ export class ProductDetailComponent implements OnInit {
       next: product => {
         this.product           = product;
         this.currentImageIndex = 0;
-        this.breadcrumbItems   = [
-          { label: 'Home',     routerLink: '/home' },
-          { label: 'Products', routerLink: '/products' },
-          { label: product.title }
-        ];
         this.isWishlisted = this.wishlistService.isInWishlist(product.id);
-        this.loadReviews(id);
-        this.loadChatAccess(id);
         this.loading = false;
       },
       error: error => {
@@ -255,56 +226,32 @@ export class ProductDetailComponent implements OnInit {
     });
   }
 
-  loadReviews(productId: number): void {
-    this.reviewService.getReviewsForProduct(productId).subscribe({
-      next:  reviews => (this.reviews = reviews),
-      error: error   => console.error('Error loading reviews:', error)
-    });
-  }
-
-  private loadChatAccess(productId: number): void {
-    this.approvedRentBookingId = null;
-    this.purchasedOrderId      = null;
-
-    if (!this.isAuthenticated || !this.currentUserId) return;
-
-    this.bookingService.getBookingsForProduct(productId).subscribe({
-      next: bookings => {
-        const approved = bookings.find(
-          b => b.status === 'APPROVED' && b.customerId === this.currentUserId
-        );
-        this.approvedRentBookingId = approved?.id ?? null;
-      },
-      error: () => { this.approvedRentBookingId = null; }
-    });
-
-    try {
-      const raw    = localStorage.getItem('closetly_purchased_orders_v1');
-      const parsed = raw ? JSON.parse(raw) : [];
-      const found  = Array.isArray(parsed)
-        ? parsed.find((o: { productId: number }) => o?.productId === productId)
-        : null;
-      this.purchasedOrderId = found?.orderId ?? null;
-    } catch {
-      this.purchasedOrderId = null;
-    }
-  }
-
   // ── Actions ───────────────────────────────────────────────
   handleRentClick(): void {
     if (!this.product || !this.canRent() || this.isBookingLoading) return;
+
+    if (!this.isAuthenticated) {
+      this.router.navigate(['/login']);
+      return;
+    }
+
     this.showBookingForm = !this.showBookingForm;
-    this.showReviewForm  = false;
   }
 
   handleBuyClick(): void {
     if (!this.product || !this.canBuy() || this.isBuyLoading) return;
+
+    if (!this.isAuthenticated) {
+      this.router.navigate(['/login']);
+      return;
+    }
 
     this.isBuyLoading = true;
 
     this.cartService.addToCart(this.product, CartItemType.BUY)
       .pipe(finalize(() => (this.isBuyLoading = false)))
       .subscribe({
+        
         next:  () => this.router.navigate(['/checkout']),
         error: error => this.toast.error(getErrorMessage(error, 'Error adding to cart.'))
       });
@@ -359,44 +306,5 @@ export class ProductDetailComponent implements OnInit {
           error: (err: any) => console.error(err)
         });
     }
-  }
-
-  onZoom(e: MouseEvent) {
-  const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
-  this.lensX = e.clientX - rect.left;
-  this.lensY = e.clientY - rect.top;
-  this.showZoom = true;
-  // compute zoomImgStyle offset similarly
-}
-onZoomLeave() { this.showZoom = false; }
-
-  openChatWithOwner(): void {
-    if (!this.product || this.approvedRentBookingId == null || this.chatLoading) return;
-    this.chatLoading = true;
-
-    this.chatService
-      .createOrGetChatRoom({ productId: this.product.id, bookingId: this.approvedRentBookingId })
-      .subscribe({
-        next:     room => this.router.navigate(['/messages'], { queryParams: { chatId: room.id } }),
-        error:    err  => { this.chatLoading = false; this.toast.error(getErrorMessage(err, 'Unable to start chat.')); },
-        complete: ()   => (this.chatLoading = false)
-      });
-  }
-
-  openChatWithSeller(): void {
-    if (!this.product || this.purchasedOrderId == null || this.chatLoading) return;
-    this.chatLoading = true;
-
-    this.chatService
-      .createOrGetChatRoom({ productId: this.product.id, orderId: this.purchasedOrderId })
-      .subscribe({
-        next:     room => this.router.navigate(['/messages'], { queryParams: { chatId: room.id } }),
-        error:    err  => { this.chatLoading = false; this.toast.error(getErrorMessage(err, 'Unable to start chat.')); },
-        complete: ()   => (this.chatLoading = false)
-      });
-  }
-
-  goHome(): void {
-    this.router.navigate(['/']);
   }
 }

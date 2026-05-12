@@ -200,3 +200,211 @@ html, body {
     display: none;
   }
 }
+
+/* =========================================================
+   RESPONSIVE DESIGN
+========================================================= */
+
+/* =========================
+   LARGE TABLET
+========================= */
+@media (max-width: 1200px) {
+
+  .auth-box {
+    max-width: 460px;
+    padding: 28px;
+  }
+
+  .auth-left .overlay {
+    left: 28px;
+    bottom: 28px;
+
+    h2 {
+      font-size: 26px;
+    }
+  }
+}
+
+/* =========================
+   TABLET
+========================= */
+@media (max-width: 900px) {
+
+  .auth-container {
+    height: auto;
+    min-height: 100vh;
+    overflow: visible;
+  }
+
+  .auth-layout {
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  /* Hide image section */
+  .auth-left {
+    display: none;
+  }
+
+  .auth-right {
+    flex: 1;
+    width: 100%;
+    padding: 24px 16px;
+    align-items: center;
+    justify-content: center;
+    overflow: visible;
+    max-height: unset;
+  }
+
+  .auth-box {
+    width: 100%;
+    max-width: 500px;
+    margin: 0 auto;
+    max-height: unset;
+    overflow: visible;
+  }
+}
+
+/* =========================
+   MOBILE
+========================= */
+@media (max-width: 768px) {
+
+  html,
+  body {
+    overflow-x: hidden;
+  }
+
+  .auth-container {
+    padding: 16px 0;
+    background: linear-gradient(180deg, #14081a, #1f0d27);
+  }
+
+  .auth-right {
+    padding: 16px;
+    align-items: flex-start;
+  }
+
+  .auth-box {
+    padding: 24px 20px;
+    border-radius: 14px;
+    margin: 0;
+  }
+
+  .auth-box h1 {
+    font-size: 28px;
+    line-height: 1.2;
+  }
+
+  .auth-box .subtitle {
+    font-size: 14px;
+    margin-bottom: 18px;
+  }
+
+  .field {
+    margin-bottom: 14px;
+  }
+
+  .field label {
+    font-size: 13px;
+  }
+
+  .field input {
+    height: 46px;
+    font-size: 14px;
+  }
+
+  .primary-btn {
+    height: 48px;
+    font-size: 15px;
+  }
+
+  .terms {
+    align-items: flex-start;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .bottom-link {
+    font-size: 13px;
+  }
+
+  .password-input span {
+    margin-left: -34px;
+  }
+}
+
+/* =========================
+   SMALL MOBILE
+========================= */
+@media (max-width: 480px) {
+
+  .auth-container {
+    padding: 10px 0;
+  }
+
+  .auth-right {
+    padding: 10px;
+  }
+
+  .auth-box {
+    padding: 20px 16px;
+    border-radius: 12px;
+    border-width: 1px;
+  }
+
+  .auth-box h1 {
+    font-size: 24px;
+  }
+
+  .auth-box .subtitle {
+    font-size: 13px;
+  }
+
+  .field input {
+    height: 44px;
+    padding: 0 10px;
+    border-radius: 7px;
+  }
+
+  .primary-btn {
+    height: 46px;
+    border-radius: 7px;
+    font-size: 14px;
+  }
+
+  .terms {
+    gap: 8px;
+    font-size: 11px;
+  }
+
+  .bottom-link {
+    font-size: 12px;
+  }
+
+  .error {
+    font-size: 12px;
+  }
+}
+
+/* =========================
+   VERY SMALL DEVICES
+========================= */
+@media (max-width: 360px) {
+
+  .auth-box {
+    padding: 18px 14px;
+  }
+
+  .auth-box h1 {
+    font-size: 22px;
+  }
+
+  .field input {
+    font-size: 13px;
+  }
+
+  .primary-btn {
+    font-size: 13px;
+  }
+}

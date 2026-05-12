@@ -1,25 +1,29 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
 import { BookingService } from '../../services/booking.service';
 import { CustomToastService } from '../../components/toast-container.component';
 import { Booking } from '../../models/booking.model';
 
-type BookingTab = 'active' | 'completed' | 'cancelled';
+type BookingTab = 'all' | 'pending' | 'approved' | 'cancelled'| 'accepted';
 
 @Component({
   selector: 'app-my-bookings',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule,RouterLink],
   templateUrl: './my-bookings.component.html',
   styleUrl: './my-bookings.component.scss'
 })
 export class MyBookingsComponent implements OnInit {
+viewProduct(productId: number): void {
+  this.router.navigate(['/product', productId]);
+}
+
   private readonly tabKey = 'myBookingsTab';
 
   loading = false;
-  tab: BookingTab = 'active';
+  tab: BookingTab = 'all';
   bookings: Booking[] = [];
   cancelLoadingIds = new Set<number>();
   cancelReasonMap = new Map<number, string>();
@@ -36,6 +40,8 @@ export class MyBookingsComponent implements OnInit {
     private toastService: CustomToastService,
     private router: Router
   ) {}
+
+  
 
   ngOnInit(): void {
     const saved = localStorage.getItem(this.tabKey) as BookingTab | null;
@@ -62,19 +68,38 @@ export class MyBookingsComponent implements OnInit {
     });
   }
 
-  filtered(): Booking[] {
-    const today = new Date();
-    return this.bookings.filter(b => {
-      const end = new Date(b.endDate);
-      const isCompleted = b.status === 'APPROVED' && end < today;
-      const isCancelled = b.status === 'CANCELLED' || b.status === 'REJECTED';
-      const isActive = !isCompleted && !isCancelled;
+filtered(): Booking[] {
 
-      if (this.tab === 'active') return isActive;
-      if (this.tab === 'completed') return isCompleted;
-      return isCancelled;
-    });
+  if (this.tab === 'all') {
+    return this.bookings;
   }
+
+  if (this.tab === 'pending') {
+    return this.bookings.filter(
+      b => b.status === 'PENDING'
+    );
+  }
+
+  if (this.tab === 'approved') {
+  return this.bookings.filter(
+    b =>
+      b.status === 'APPROVED' ||
+      b.status === 'DELIVERED'
+  );
+}
+
+  if (this.tab === 'cancelled') {
+    return this.bookings.filter(
+      b =>
+        b.status === 'CANCELLED' ||
+        b.status === 'REJECTED' ||
+        b.status === 'CANCELLED_BY_CUSTOMER' ||
+        b.status === 'CANCELLED_BY_SELLER'
+    );
+  }
+
+  return this.bookings;
+}
 
   titleFor(b: Booking): string {
     if (b.productTitle) {
@@ -84,10 +109,23 @@ export class MyBookingsComponent implements OnInit {
   }
 
   badgeClass(status: Booking['status']): string {
-    if (status === 'APPROVED') return 'badge approved';
-    if (status === 'REJECTED' || status === 'CANCELLED') return 'badge rejected';
-    return 'badge pending';
+
+  if (status === 'APPROVED') {
+    return 'badge approved';
   }
+
+
+  if (
+    status === 'REJECTED' ||
+    status === 'CANCELLED' ||
+    status === 'CANCELLED_BY_CUSTOMER' ||
+    status === 'CANCELLED_BY_SELLER'
+  ) {
+    return 'badge cancelled';
+  }
+
+  return 'badge pending';
+}
 
   canCancel(booking: Booking): boolean {
     // Cannot cancel if already cancelled, rejected, delivered, or completed
@@ -163,5 +201,7 @@ export class MyBookingsComponent implements OnInit {
     if (b.sellerId != null) params['sellerId'] = b.sellerId;
     this.router.navigate(['/messages'], { queryParams: params });
   }
+  
 }
+
 

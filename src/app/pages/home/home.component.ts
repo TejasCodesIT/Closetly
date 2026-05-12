@@ -27,25 +27,25 @@ export class HomeComponent implements OnInit, OnDestroy {
       label: 'WEDDING SEASON',
       title: 'Rent Luxury<br/>for Every Vow.',
       sub: 'Breathtaking bridal and occasion wear, curated for your most important day.',
-      image: 'assets/images/homepage/hero-wedding.png'
+      image: 'assets/images/homepage/hero-wedding.webp'
     },
     {
       label: 'BIRTHDAY GLAM',
       title: 'Dress Like<br/>You Mean It.',
       sub: 'Show-stopping looks for celebrations that deserve to be remembered.',
-      image: 'assets/images/homepage/birthday-calm.png'
+      image: 'assets/images/homepage/birthday-calm.webp'
     },
     {
       label: 'FESTIVE COLLECTION',
       title: 'Tradition Meets<br/>Modern Grace.',
       sub: 'Exquisite ethnic and fusion wear for every festive occasion.',
-      image: 'assets/images/homepage/hero-modern.jpeg'
+      image: 'assets/images/homepage/hero-modern.webp'
     },
     {
       label: 'EVERYDAY STYLE',
       title: 'Effortless<br/>Everyday Luxury.',
       sub: 'Premium casual and streetwear pieces for the way you actually live.',
-      image: 'assets/images/homepage/hero-everyday.png'
+      image: 'assets/images/homepage/hero-everyday.webp'
     }
   ];
 

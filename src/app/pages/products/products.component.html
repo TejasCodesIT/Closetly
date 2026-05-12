@@ -20,10 +20,26 @@
 
       <!-- Loading State -->
       <div class="loading-state" *ngIf="loading">
-        <div class="loading-skeleton">
-          <div class="skeleton-card" *ngFor="let i of [1,2,3,4,5,6,7,8]" ></div>
-        </div>
+  <div class="loading-skeleton">
+
+    <div class="skeleton-card" *ngFor="let i of [1,2,3,4,5,6,7,8]">
+
+      <div class="skeleton-image"></div>
+
+      <div class="skeleton-content">
+        <div class="skeleton-line sm"></div>
+        <div class="skeleton-line md"></div>
+        <div class="skeleton-line lg"></div>
+
+        <div class="skeleton-line price"></div>
+
+        <div class="skeleton-line btn"></div>
       </div>
+
+    </div>
+
+  </div>
+</div>
 
       <!-- Empty State -->
       <div class="empty-state glass-card" *ngIf="!loading && products.length === 0">

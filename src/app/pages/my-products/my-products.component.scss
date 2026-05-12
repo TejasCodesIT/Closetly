@@ -362,3 +362,210 @@ select {
     background: rgba(255, 255, 255, 0.12);
   }
 }
+/* ================= MOBILE RESPONSIVE ================= */
+
+@media (max-width: 768px) {
+
+  /* PAGE HEADER */
+  .page-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .page-header h1 {
+    font-size: 22px;
+  }
+
+  .subtitle {
+    font-size: 12px;
+    margin-top: 4px;
+  }
+
+  .page-header .link {
+    font-size: 13px;
+  }
+
+  /* STATE */
+  .state {
+    margin-top: 10px;
+    font-size: 13px;
+  }
+
+  /* PRODUCTS GRID */
+  .products-grid {
+    margin-top: 16px;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  /* MODAL */
+  .modal-overlay,
+  .confirm-modal {
+    padding: 12px;
+  }
+
+  .modal {
+    border-radius: 14px;
+    max-height: 92vh;
+  }
+
+  .modal-header {
+    padding: 14px 16px;
+  }
+
+  .modal-header h2 {
+    font-size: 17px;
+  }
+
+  .close-btn {
+    font-size: 24px;
+  }
+
+  form {
+    padding: 16px;
+  }
+
+  /* FORM */
+  .form-section {
+    margin-bottom: 16px;
+  }
+
+  .form-section h3 {
+    font-size: 13px;
+    margin-bottom: 10px;
+  }
+
+  .field-label {
+    font-size: 12px;
+  }
+
+  .field-row {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .text-input,
+  select,
+  textarea {
+    padding: 10px 12px;
+    font-size: 13px;
+    border-radius: 8px;
+  }
+
+  /* UPLOAD */
+  .upload-zone {
+    padding: 18px 14px;
+  }
+
+  .upload-zone .upload-icon {
+    font-size: 26px;
+  }
+
+  .upload-zone p {
+    font-size: 12px;
+  }
+
+  /* IMAGES */
+  .images-preview {
+    gap: 8px;
+  }
+
+  .image-item {
+    width: 70px;
+    height: 70px;
+  }
+
+  .image-item .remove-img {
+    width: 20px;
+    height: 20px;
+    font-size: 14px;
+  }
+
+  /* ERROR */
+  .error-msg {
+    font-size: 12px;
+    margin-bottom: 12px;
+  }
+
+  /* ACTION BUTTONS */
+  .modal-actions {
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 18px;
+  }
+
+  .btn-primary,
+  .btn-secondary,
+  .btn-danger {
+    width: 100%;
+    padding: 11px 14px;
+    font-size: 13px;
+    border-radius: 9px;
+  }
+
+  /* CONFIRM MODAL */
+  .confirm-content {
+    max-width: 100%;
+    padding: 18px;
+    border-radius: 14px;
+  }
+
+  .confirm-content h3 {
+    font-size: 16px;
+  }
+
+  .confirm-content p {
+    font-size: 13px;
+    margin-bottom: 16px;
+  }
+
+  .confirm-actions {
+    gap: 10px;
+  }
+
+  .confirm-actions button {
+    width: 100%;
+    padding: 10px 14px;
+    font-size: 13px;
+  }
+}
+
+/* ================= SMALL MOBILE ================= */
+
+@media (max-width: 480px) {
+
+  .page-header h1 {
+    font-size: 20px;
+  }
+
+  .products-grid {
+    gap: 14px;
+  }
+
+  .modal-header {
+    padding: 12px 14px;
+  }
+
+  form {
+    padding: 14px;
+  }
+
+  .upload-zone {
+    padding: 16px 12px;
+  }
+
+  .image-item {
+    width: 60px;
+    height: 60px;
+  }
+
+  .btn-primary,
+  .btn-secondary,
+  .btn-danger {
+    font-size: 12px;
+    padding: 10px 12px;
+  }
+}

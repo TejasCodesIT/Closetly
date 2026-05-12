@@ -1040,3 +1040,374 @@
   justify-content: center;
   position: relative;
 }
+
+// ============================================================
+// RESPONSIVE MEDIA QUERIES — HOME PAGE
+// Consistent sizing across all pages
+// ============================================================
+
+// ── Large Tablet / Small Laptop ──────────────────────────────
+@media (max-width: 1200px) {
+
+  .home-page {
+    margin: 16px;
+  }
+
+  .hero {
+    height: 680px;
+  }
+
+  .slide-content {
+    max-width: 520px;
+    padding: 0 48px;
+  }
+
+  .section-header {
+    margin-bottom: 28px;
+  }
+
+  .why-inner {
+    padding: 48px 36px;
+    gap: 56px;
+  }
+
+  .cta-banner {
+    padding: 72px 28px;
+  }
+}
+
+// ── Tablet ───────────────────────────────────────────────────
+@media (max-width: 992px) {
+
+  .home-page {
+    margin: 14px;
+  }
+
+  .hero {
+    height: 620px;
+    border-radius: 22px;
+  }
+
+  .slide-content {
+    padding: 0 40px;
+    max-width: 480px;
+  }
+
+  .slide-title {
+    font-size: clamp(34px, 5vw, 56px);
+  }
+
+  .slide-sub {
+    font-size: 14px;
+    margin-bottom: 24px;
+  }
+
+  .section-title {
+    font-size: 32px;
+  }
+
+  .ticker-wrap {
+    margin-bottom: 56px;
+  }
+
+  .categories-section,
+  .featured-section,
+  .how-section,
+  .why-section,
+  .sellers-section,
+  .testimonials-section {
+    margin-bottom: 64px;
+  }
+
+  .steps-row {
+    gap: 18px;
+  }
+
+  .why-inner {
+    padding: 42px 28px;
+    gap: 40px;
+  }
+
+  .feature-tile {
+    padding: 18px;
+  }
+
+  .cta-banner {
+    padding: 64px 24px;
+  }
+}
+
+// ── Mobile ───────────────────────────────────────────────────
+@media (max-width: 768px) {
+
+  .home-page {
+    margin: 10px;
+  }
+
+  .hero {
+    height: 560px;
+    border-radius: 18px;
+  }
+
+  .slide-content {
+    padding: 32px 22px;
+    max-width: 100%;
+  }
+
+  .slide-title {
+    font-size: clamp(30px, 8vw, 46px);
+    line-height: 1.08;
+    margin-bottom: 14px;
+  }
+
+  .slide-sub {
+    font-size: 13px;
+    line-height: 1.6;
+    margin-bottom: 22px;
+    max-width: 100%;
+  }
+
+  .slide-label {
+    font-size: 9px;
+    padding: 5px 12px;
+    margin-bottom: 16px;
+  }
+
+  .section-title {
+    font-size: 28px;
+  }
+
+  .section-header {
+    margin-bottom: 24px;
+    gap: 10px;
+  }
+
+  .btn {
+    padding: 12px 22px;
+    font-size: 13px;
+
+    &-lg {
+      padding: 14px 30px;
+      font-size: 14px;
+    }
+  }
+
+  .carousel-dots {
+    bottom: 18px;
+  }
+
+  .ticker-wrap {
+    padding: 12px 0;
+    margin-bottom: 48px;
+  }
+
+  .ticker-track {
+    gap: 28px;
+
+    span {
+      font-size: 11px;
+
+      em {
+        margin-left: 28px;
+      }
+    }
+  }
+
+  .categories-section,
+  .featured-section,
+  .how-section,
+  .why-section,
+  .sellers-section,
+  .testimonials-section {
+    margin-bottom: 52px;
+  }
+
+  .cat-img-wrap {
+    height: 96px;
+  }
+
+  .cat-info {
+    padding: 12px;
+  }
+
+  .product-grid {
+    gap: 14px;
+  }
+
+  .step-card {
+    padding: 28px 16px 24px;
+  }
+
+  .step-icon-wrap {
+    width: 56px;
+    height: 56px;
+  }
+
+  .step-title {
+    font-size: 15px;
+  }
+
+  .why-inner {
+    padding: 36px 22px;
+    border-radius: 24px;
+  }
+
+  .why-sub {
+    max-width: 100%;
+  }
+
+  .feature-tile {
+    padding: 16px;
+    gap: 12px;
+  }
+
+  .seller-card {
+    padding: 24px 16px;
+  }
+
+  .testi-card {
+    width: 280px;
+    padding: 28px 22px;
+  }
+
+  .cta-banner {
+    padding: 54px 20px;
+    border-radius: 24px;
+  }
+
+  .cta-title {
+    margin-bottom: 28px;
+  }
+}
+
+// ── Small Mobile ─────────────────────────────────────────────
+@media (max-width: 480px) {
+
+  .home-page {
+    margin-top: 35px;
+  }
+
+  .hero {
+    height: 600px;
+    border-radius: 16px;
+  }
+
+  .slide-content {
+    padding: 28px 18px;
+    margin: 20px;
+  }
+
+  .slide-title {
+    font-size: clamp(26px, 9vw, 38px);
+    margin-bottom: 12px;
+  }
+
+  .slide-sub {
+    font-size: 12px;
+    line-height: 1.55;
+    margin-bottom: 18px;
+  }
+
+  .slide-actions {
+    gap: 10px;
+  }
+
+  .section-title {
+    font-size: 24px;
+    line-height: 1.2;
+  }
+
+  .eyebrow {
+    font-size: 10px;
+    letter-spacing: 0.16em;
+  }
+
+  .btn {
+    width: 100%;
+    padding: 11px 18px;
+    font-size: 12px;
+
+    &-lg {
+      padding: 13px 22px;
+      font-size: 13px;
+    }
+  }
+
+  .category-grid,
+  .product-grid,
+  .sellers-row,
+  .steps-row {
+    gap: 12px;
+  }
+
+  .cat-img-wrap {
+    height: 82px;
+  }
+
+  .cat-emoji {
+    font-size: 30px;
+  }
+
+  .cat-name {
+    font-size: 12px;
+  }
+
+  .cat-count {
+    font-size: 10px;
+  }
+
+  .why-inner {
+    padding: 28px 16px;
+    gap: 28px;
+  }
+
+  .why-title {
+    line-height: 1.15;
+  }
+
+  .feature-tile {
+    padding: 14px;
+    border-radius: 14px;
+  }
+
+  .feature-icon-box {
+    width: 38px;
+    height: 38px;
+    font-size: 18px;
+  }
+
+  .feature-name {
+    font-size: 13px;
+  }
+
+  .feature-desc {
+    font-size: 11px;
+  }
+
+  .seller-avatar {
+    width: 56px;
+    height: 56px;
+    font-size: 18px;
+  }
+
+  .seller-name {
+    font-size: 14px;
+  }
+
+  .testi-card {
+    width: 250px;
+    padding: 24px 18px;
+  }
+
+  .testi-text {
+    font-size: 13px;
+  }
+
+  .cta-banner {
+    padding: 46px 16px;
+  }
+
+  .cta-actions {
+    gap: 10px;
+  }
+}
