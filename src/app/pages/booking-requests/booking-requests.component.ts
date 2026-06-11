@@ -7,7 +7,7 @@ import { CustomToastService } from '../../components/toast-container.component';
 import { Booking } from '../../models/booking.model';
 import { Router } from '@angular/router';
 
-type RequestTab = 'pending' | 'approved' | 'rejected' | 'cancelled';
+type RequestTab = 'all'|'pending' | 'approved'  | 'cancelled';
 
 @Component({
   selector: 'app-booking-requests',
@@ -20,7 +20,7 @@ export class BookingRequestsComponent implements OnInit {
   private readonly tabKey = 'bookingRequestsTab';
 
   loading = false;
-  tab: RequestTab = 'pending';
+  tab: RequestTab = 'all';
   bookings: Booking[] = [];
   actionLoadingIds = new Set<number>();
 
@@ -115,12 +115,14 @@ export class BookingRequestsComponent implements OnInit {
 
   filtered(): Booking[] {
     return this.bookings.filter(b => {
+            if (this.tab === 'all') {
+    return this.bookings;
+  }
       if (this.tab === 'pending') return b.status === 'PENDING';
       if (this.tab === 'approved') return b.status === 'APPROVED';
-      if (this.tab === 'rejected') return b.status === 'REJECTED';
       if (this.tab === 'cancelled') return b.status === 'CANCELLED_BY_CUSTOMER' ||
                                          b.status === 'CANCELLED_BY_SELLER' ||
-                                         b.status === 'CANCELLED';
+                                         b.status === 'CANCELLED'|| b.status === 'REJECTED';
       return false;
     });
   }
@@ -158,6 +160,19 @@ export class BookingRequestsComponent implements OnInit {
 
   customerFor(b: Booking): string {
     return b.customerName || `Customer #${b.customerId}`;
+  }
+
+  isCancelled(b: Booking): boolean {
+    return ['CANCELLED', 'CANCELLED_BY_CUSTOMER', 'CANCELLED_BY_SELLER'].includes(b.status);
+  }
+
+  getCancelledByText(b: Booking): string {
+    if (b.cancelledBy === 'CUSTOMER') return 'Customer';
+    if (b.cancelledBy === 'SELLER') return 'Seller';
+    // Fallback based on status
+    if (b.status === 'CANCELLED_BY_CUSTOMER') return 'Customer';
+    if (b.status === 'CANCELLED_BY_SELLER') return 'Seller';
+    return 'Unknown';
   }
 
   badgeClass(status: Booking['status']): string {

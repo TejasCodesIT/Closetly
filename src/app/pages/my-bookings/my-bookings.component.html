@@ -1,10 +1,12 @@
 <!-- LOADING SKELETON -->
 <section class="list skeleton-list" *ngIf="loading">
 
+
   <article class="card booking skeleton-card" *ngFor="let item of [1,2,3,4]">
 
     <!-- HEADER -->
     <div class="booking-header">
+      
       <div class="skeleton-line title"></div>
       <div class="skeleton-badge"></div>
     </div>
@@ -37,6 +39,12 @@
 
 </section>
 
+<div class="page-header">
+  <div>
+    <h1>My Booking</h1>
+    <p class="subtitle">Status of product that you have booked</p>
+  </div>
+</div>
 <!-- TABS -->
 <nav class="tabs">
 
@@ -97,7 +105,7 @@
           class="name"
           [routerLink]="['/product', b.productId]">
 
-          {{ titleFor(b) }}
+          {{ b.productTitle }}
         </div>
 
         <div class="meta">
@@ -137,7 +145,7 @@
           class="item-title"
           [routerLink]="['/product', b.productId]">
 
-          {{ titleFor(b) }}
+          <!-- {{ titleFor(b) }} -->
         </div>
 
         <div class="meta">
@@ -174,7 +182,7 @@
 
       <div
         class="cancel-info"
-        *ngIf="b.cancelReason">
+        *ngIf="b.cancelReason"> 
 
         <span class="cancel-label">Reason</span>
 
@@ -191,6 +199,7 @@
 
         <span class="cancel-value">
           {{ b.cancelledAt | date:'MMM dd, yyyy' }}
+          {{ b.cancelledAt | date:'shortTime' }}
         </span>
       </div>
 

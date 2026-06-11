@@ -5,7 +5,7 @@ import { HttpClient } from '@angular/common/http';
 import { LocationModel } from '../models/location.model';
 import { environment } from '../../environments/environment';
 
-const STORAGE_KEY = 'closetly_location_v1';
+const STORAGE_KEY = 'selectedLocation';
 const OPENCAGE_API_KEY = environment.opencageApiKey;
 
 @Injectable({
@@ -19,14 +19,37 @@ export class LocationService {
 
   private loadLocationFromStorage(): LocationModel | null {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      let raw = localStorage.getItem(STORAGE_KEY);
+      // Fallback to legacy key for existing users
+      if (!raw) {
+        raw = localStorage.getItem('closetly_location_v1');
+      }
       if (!raw) {
         return null;
       }
       const parsed = JSON.parse(raw);
-      if (parsed && typeof parsed.lat === 'number' && typeof parsed.lng === 'number' && typeof parsed.city === 'string') {
-        return parsed;
-      }
+      if (!parsed || typeof parsed !== 'object') return null;
+
+      // Support both { lat,lng } and { latitude,longitude } shapes
+      const lat = (typeof parsed.lat === 'number') ? parsed.lat : (typeof parsed.latitude === 'number' ? parsed.latitude : null);
+      const lng = (typeof parsed.lng === 'number') ? parsed.lng : (typeof parsed.longitude === 'number' ? parsed.longitude : null);
+      const city = typeof parsed.city === 'string' ? parsed.city : '';
+
+      if (lat == null || lng == null) return null;
+
+      const normalized: LocationModel = {
+        lat,
+        lng,
+        city,
+        state: parsed.state,
+        country: parsed.country,
+        latitude: lat,
+        longitude: lng,
+        radius: typeof parsed.radius === 'number' ? parsed.radius : (typeof parsed.radius === 'string' && !isNaN(+parsed.radius) ? +parsed.radius : undefined),
+        manuallySelected: !!parsed.manuallySelected
+      };
+
+      return normalized;
     } catch (error) {
       console.warn('[LocationService] Failed to load location from storage', error);
     }
@@ -35,15 +58,38 @@ export class LocationService {
 
   private saveLocationToStorage(location: LocationModel): void {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(location));
+      // Ensure stored shape includes both lat/lng and latitude/longitude and metadata
+      const toStore = {
+        city: location.city,
+        state: location.state,
+        country: location.country,
+        lat: location.lat,
+        lng: location.lng,
+        latitude: location.latitude ?? location.lat,
+        longitude: location.longitude ?? location.lng,
+        radius: typeof location.radius === 'number' ? location.radius : undefined,
+        manuallySelected: !!location.manuallySelected
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(toStore));
     } catch (error) {
       console.warn('[LocationService] Failed to save location to storage', error);
     }
   }
 
-  setLocation(location: LocationModel): void {
-    this.locationSubject.next(location);
-    this.saveLocationToStorage(location);
+  // Accept optional options so callers can indicate manual selection and radius
+  setLocation(location: LocationModel, options?: { manuallySelected?: boolean; radius?: number }): void {
+    const normalized: LocationModel = {
+      ...location,
+      lat: location.lat ?? location.latitude ?? 0,
+      lng: location.lng ?? location.longitude ?? 0,
+      latitude: location.latitude ?? location.lat,
+      longitude: location.longitude ?? location.lng,
+      radius: options?.radius ?? location.radius ?? 25,
+      manuallySelected: options?.manuallySelected ?? !!location.manuallySelected
+    };
+
+    this.locationSubject.next(normalized);
+    this.saveLocationToStorage(normalized);
   }
 
   clearLocation(): void {
@@ -66,7 +112,8 @@ export class LocationService {
         async (position) => {
           try {
             const location = await firstValueFrom(this.reverseGeocode(position.coords.latitude, position.coords.longitude));
-            this.setLocation(location);
+            // Browser-detected location is NOT manually selected
+            this.setLocation(location, { manuallySelected: false, radius: 20 });
             resolve(location);
           } catch (error) {
             reject(error);
@@ -127,7 +174,8 @@ export class LocationService {
         }
 
         const location: LocationModel = { lat, lng, city, state, country };
-        this.setLocation(location);
+        // This is a manual search selection
+        this.setLocation(location, { manuallySelected: true, radius: 25 });
         return location;
       }),
       catchError(err => throwError(() => err))

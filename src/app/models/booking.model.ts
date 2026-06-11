@@ -14,6 +14,7 @@ export interface Booking {
   endDate: string;
   status: 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED' | 'CANCELLED_BY_CUSTOMER' | 'CANCELLED_BY_SELLER' | 'DELIVERED' | 'COMPLETED';
   message?: string;
+  
 
   // Product details for UI display
   productTitle: string;

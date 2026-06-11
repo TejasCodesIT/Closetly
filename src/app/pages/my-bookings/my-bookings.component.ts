@@ -185,7 +185,7 @@ filtered(): Booking[] {
   }
 
   getCancelledByText(booking: Booking): string {
-    if (booking.cancelledBy === 'CUSTOMER') return 'You (Customer)';
+    if (booking.cancelledBy === 'CUSTOMER') return booking.customerName || 'Customer';
     if (booking.cancelledBy === 'SELLER') return booking.sellerName || 'Seller';
     return 'Unknown';
   }

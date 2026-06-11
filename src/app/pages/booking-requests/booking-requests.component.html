@@ -8,6 +8,16 @@
 
 <!-- TABS -->
 <nav class="tabs">
+
+
+  <button
+    class="tab"
+    [class.active]="tab === 'all'"
+    (click)="setTab('all')">
+
+    All
+
+  </button>
   <button
     class="tab"
     [class.active]="tab === 'pending'"
@@ -22,12 +32,6 @@
     Approved
   </button>
 
-  <button
-    class="tab"
-    [class.active]="tab === 'rejected'"
-    (click)="setTab('rejected')">
-    Rejected
-  </button>
 
   <button
     class="tab"
@@ -141,6 +145,43 @@
 
     </div>
 
+    <div
+      class="cancellation-details"
+      *ngIf="isCancelled(b)">
+
+      <div class="cancel-info">
+        <span class="cancel-label">Cancelled by</span>
+        <span class="cancel-value">
+          {{ getCancelledByText(b) }}
+        </span>
+      </div>
+
+      <div
+        class="cancel-info"
+        *ngIf="b.cancelReason"> 
+
+        <span class="cancel-label">Reason</span>
+
+        <span class="cancel-value">
+          {{ b.cancelReason }}
+        </span>
+      </div>
+
+      <div
+        class="cancel-info"
+        *ngIf="b.cancelledAt">
+
+        <span class="cancel-label">Cancelled on</span>
+
+        <span class="cancel-value">
+          {{ b.cancelledAt | date:'MMM dd, yyyy' }}
+          {{ b.cancelledAt | date:'shortTime' }}
+        </span>
+      </div>
+
+    </div>
+
+
     <!-- FOOTER -->
     <div class="booking-footer">
 
@@ -230,7 +271,7 @@
         {{
           isActionLoading(b.id)
             ? 'Opening…'
-            : 'Chat with Customer'
+            : 'Chat '
         }}
 
       </button>

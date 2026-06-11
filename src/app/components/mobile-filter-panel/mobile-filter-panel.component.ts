@@ -19,11 +19,14 @@ export class MobileFilterPanelComponent {
   @Input() priceMin = '';
   @Input() priceMax = '';
 
+  @Input() filterCategory = '';
+
   @Input() sortOptions: any[] = [];
   @Input() filterTypes: any[] = [];
   @Input() brandOptions: any[] = [];
   @Input() sizeOptions: any[] = [];
   @Input() conditionOptions: any[] = [];
+  @Input() categoryOptions: any[] = [];
 
   @Output() closePanel = new EventEmitter<void>();
   @Output() applyFilters = new EventEmitter<any>();
@@ -37,6 +40,7 @@ export class MobileFilterPanelComponent {
     this.applyFilters.emit({
       sortBy: this.sortBy,
       filterType: this.filterType,
+      filterCategory: this.filterCategory,
       filterBrand: this.filterBrand,
       filterSize: this.filterSize,
       filterCondition: this.filterCondition,

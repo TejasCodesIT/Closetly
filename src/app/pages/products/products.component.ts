@@ -51,6 +51,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
   sortBy = 'newest';
 
   filterType = '';
+  filterCategory = '';
   filterBrand = '';
   filterSize = '';
   filterCondition = '';
@@ -62,6 +63,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
   tempFilters = {
   sortBy: 'newest',
   filterType: '',
+  filterCategory: '',
   filterBrand: '',
   filterSize: '',
   filterCondition: '',
@@ -109,6 +111,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
     { value: 'fair', label: 'Fair' }
   ];
 
+  categoryOptions = [
+    { value: '', label: 'All Categories' },
+    { value: 'bags', label: 'Bags' },
+    { value: 'shoes', label: 'Shoes' },
+    { value: 'accessories', label: 'Accessories' },
+    { value: 'clothing', label: 'Clothing' }
+  ];
+
   private readonly subs = new Subscription();
 
   constructor(
@@ -133,6 +143,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
       this.filterBrand = (params['brand'] ?? '').toString();
       this.filterSize = (params['itemSize'] ?? '').toString();
       this.filterCondition = (params['condition'] ?? '').toString();
+      this.filterCategory = (params['category'] ?? '').toString();
       this.priceMin = (params['minPrice'] ?? '').toString();
       this.priceMax = (params['maxPrice'] ?? '').toString();
       this.currentPage = parseInt(params['page'] ?? '0', 10);
@@ -204,6 +215,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
       sort: this.sortBy || null,
       type: this.filterType || null,
       brand: this.filterBrand || null,
+      category: this.filterCategory || null,
       size: this.filterSize || null,
       condition: this.filterCondition || null,
       priceMin: this.priceMin || null,
@@ -270,6 +282,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
     console.log('[ProductsComponent] applyFilters:', filters);
     this.sortBy = filters.sortBy;
     this.filterType = filters.filterType;
+    this.filterCategory = filters.filterCategory;
     this.filterBrand = filters.filterBrand;
     this.filterSize = filters.filterSize;
     this.filterCondition = filters.filterCondition;
@@ -287,6 +300,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
     console.log('[ProductsComponent] clearFilters');
     this.sortBy = 'newest';
     this.filterType = '';
+    this.filterCategory = '';
     this.filterBrand = '';
     this.filterSize = '';
     this.filterCondition = '';
@@ -306,6 +320,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
       q: this.searchQuery || null,
       sort: this.sortBy || null,
       type: this.filterType || null,
+      category: this.filterCategory || null,
       brand: this.filterBrand || null,
       size: this.filterSize || null,
       condition: this.filterCondition || null,

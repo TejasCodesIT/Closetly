@@ -33,7 +33,7 @@ isSidebarOpen = true;      // for SIDEBAR
 isScrolled = false;
 
   // Profile image with cache-busting timestamp
-  profileImageUrl: string = 'https://static.codia.ai/s/image_488a2251-0411-48dc-be39-48f8df575557.png';
+  profileImageUrl: string = 'assets/images/default-profile.png';
 
 
   // Responsive UI state

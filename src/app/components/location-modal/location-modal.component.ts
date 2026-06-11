@@ -51,7 +51,7 @@ export class LocationModalComponent implements OnInit, OnDestroy {
   useCurrentLocation(): void {
     this.locationService.getCurrentLocationFromBrowser()
       .then(location => {
-        this.locationService.setLocation(location);
+        // getCurrentLocationFromBrowser already sets the location (not manuallySelected)
         this.locationChange.emit(location);
         this.locationError = '';
         this.toast.success('Location updated successfully');
@@ -71,7 +71,7 @@ export class LocationModalComponent implements OnInit, OnDestroy {
 
     this.locationService.searchCity(query).subscribe({
       next: location => {
-        this.locationService.setLocation(location);
+        // searchCity marks the location as manuallySelected and saves it
         this.locationChange.emit(location);
         this.locationError = '';
         this.locationSearchControl.setValue('');
@@ -86,7 +86,8 @@ export class LocationModalComponent implements OnInit, OnDestroy {
   }
 
   selectRecentLocation(location: LocationModel): void {
-    this.locationService.setLocation(location);
+    // Selecting from history is a manual selection
+    this.locationService.setLocation(location, { manuallySelected: true, radius: location.radius ?? 25 });
     this.locationChange.emit(location);
     this.toast.success('Location updated successfully');
     this.closeModal();
