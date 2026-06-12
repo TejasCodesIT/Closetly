@@ -134,7 +134,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
   // ✅ MAIN: Subscribe to URL query params as source of truth
   this.subs.add(
     this.route.queryParams.subscribe(params => {
-      console.log('[ProductsComponent] URL query params changed:', params);
 
       // Read ALL params from URL
       this.searchQuery = (params['q'] ?? '').toString();
@@ -147,7 +146,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
       this.priceMin = (params['minPrice'] ?? '').toString();
       this.priceMax = (params['maxPrice'] ?? '').toString();
       this.currentPage = parseInt(params['page'] ?? '0', 10);
-      console.log(this.filterSize, 'filter size from URL');
 
       // Update search state from URL
       if (this.searchQuery && this.searchQuery !== this.searchState.currentQuery) {
@@ -165,7 +163,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
       this.searchQuery = q;
       this.currentPage = 0;
 
-      console.log('[ProductsComponent] Search query changed, updating URL:', q);
       this.router.navigate([], {
         relativeTo: this.route,
         queryParams: { q: q || null, page: null },
@@ -178,7 +175,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
   // Clear signal resets filters + list
   this.subs.add(
     this.searchState.clear$.subscribe(() => {
-      console.log('[ProductsComponent] Clearing all filters');
       this.clearFilters();
     })
   );
@@ -190,7 +186,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
       this.locationError = '';
       this.currentPage = 0;
 
-      console.log('[ProductsComponent] Location changed:', location);
       // Don't update URL here, let loadProducts handle it
       this.loadProducts();
     })
@@ -226,28 +221,20 @@ export class ProductsComponent implements OnInit, OnDestroy {
       radius: this.selectedLocation ? 30 : null
     };
 
-    console.log('[ProductsComponent] loadProducts - Filters:', filters);
-    console.log('[ProductsComponent] loadProducts - Page:', this.currentPage, 'Size:', this.pageSize);
 
     // ✅ UNIFIED: Use searchProducts for everything (handles location + filters together)
     const request$ = this.productService.searchProducts(this.currentPage, this.pageSize, filters);
 
     request$.subscribe({
       next: (response: ProductSearchResponse) => {
-        console.log('[ProductsComponent] API RESPONSE:', response);
-        console.log('[ProductsComponent] Response has products field:', response.hasOwnProperty('products'));
-        console.log('[ProductsComponent] Response products count:', response.products?.length ?? 'undefined');
-        console.log('[ProductsComponent] Response totalElements:', response.totalElements);
-
+       
         this.products = response.products || [];
         this.totalElements = response.totalElements || 0;
         this.totalPages = response.totalPages || 0;
         this.pageSize = response.pageSize || 20;
         this.loading = false;
 
-        console.log('[ProductsComponent] UI products count:', this.products.length);
-        console.log('[ProductsComponent] UI showing "No products found":', this.products.length === 0);
-      },
+             },
 
         error: (error) => {
           console.error('[ProductsComponent] Error loading products:', error);
@@ -259,13 +246,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
   }
 
   onSearchChange(): void {
-    console.log('[ProductsComponent] onSearchChange, search query:', this.searchQuery);
     this.currentPage = 0;
     this.updateUrlAndLoad();
   }
 
   onFilterChange(): void {
-    console.log('[ProductsComponent] onFilterChange');
     this.currentPage = 0;
     this.updateUrlAndLoad();
   }
@@ -279,7 +264,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
   }
 
   applyFilters(filters: any): void {
-    console.log('[ProductsComponent] applyFilters:', filters);
     this.sortBy = filters.sortBy;
     this.filterType = filters.filterType;
     this.filterCategory = filters.filterCategory;
@@ -297,7 +281,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
   }
 
   clearFilters(): void {
-    console.log('[ProductsComponent] clearFilters');
     this.sortBy = 'newest';
     this.filterType = '';
     this.filterCategory = '';
@@ -328,7 +311,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
       maxPrice: this.priceMax || null
     };
 
-    console.log('[ProductsComponent] updateUrlAndLoad - new params:', queryParams);
 
     this.router.navigate([], {
       relativeTo: this.route,
@@ -344,7 +326,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
       this.currentPage++;
 
-      console.log('[ProductsComponent] nextPage -> page:', this.currentPage);
 
       this.updateUrlAndLoad();
 
@@ -363,7 +344,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
       this.currentPage--;
 
-      console.log('[ProductsComponent] previousPage -> page:', this.currentPage);
 
       this.updateUrlAndLoad();
 

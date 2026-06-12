@@ -112,14 +112,7 @@ export class MyProductsComponent implements OnInit {
       next: (product) => {
         this.editingProduct = product;
         
-        // Debug: Log product data
-        console.log('[Product Edit] Product data:', {
-          id: product.id,
-          title: product.title,
-          category: product.category,
-          brand: product.brand,
-          condition: product.condition
-        });
+      
         
         this.existingImages = (product.images ?? []).map(url => ({
           url,
@@ -140,11 +133,11 @@ export class MyProductsComponent implements OnInit {
           description: product.description ?? ''
         };
 
-        console.log('[Product Edit] Setting form data:', formData);
         this.editForm.patchValue(formData);
         
         // Handle null category: force user to select one
         if (!product.category) {
+          console.warn('[Product Edit] Category is null, marking as touched to show validation');
           this.editForm.get('category')?.markAsTouched();
           this.editForm.get('category')?.setErrors({ required: true });
         }
@@ -157,7 +150,6 @@ export class MyProductsComponent implements OnInit {
 
         // Trigger validation update
         this.editForm.updateValueAndValidity();
-        console.log('[Product Edit] Form valid after patch:', this.editForm.valid);
       },
       error: (err) => {
         this.toast.error(getErrorMessage(err, 'Failed to load product.'));
@@ -247,7 +239,7 @@ export class MyProductsComponent implements OnInit {
           publicId.substring(publicId.indexOf('/') + 1) : publicId;
       }
     } catch (e) {
-      // Could not extract public_id from URL
+      console.warn('Could not extract public_id from URL:', url);
     }
     return null;
   }
@@ -266,24 +258,14 @@ export class MyProductsComponent implements OnInit {
   }
 
   onSubmit(): void {
-    console.log('[Product Update] onSubmit called', {
-      editingProductId: this.editingProduct?.id,
-      isSubmitting: this.isSubmitting,
-      isValid: this.editForm.valid
-    });
+   
 
     // Debug: Log invalid fields
     if (this.editForm.invalid) {
-      console.log('[Product Update] Form is invalid. Invalid fields:');
       Object.keys(this.editForm.controls).forEach(key => {
         const control = this.editForm.get(key);
         if (control?.invalid) {
-          console.log(`[Product Update] ${key}:`, {
-            errors: control.errors,
-            value: control.value,
-            pristine: control.pristine,
-            touched: control.touched
-          });
+         
         }
       });
     }
@@ -333,12 +315,7 @@ export class MyProductsComponent implements OnInit {
         state: this.editingProduct!.state || 'Maharashtra'
       };
 
-      // Debug log the payload
-      console.log('[Product Update] FINAL JSON PAYLOAD:', JSON.stringify(request, null, 2));
-      console.log('[Product Update] Inferred productType:', request.productType);
-      console.log('[Product Update] Calculated isForSale:', request.isForSale);
-      console.log('[Product Update] Calculated isForRent:', request.isForRent);
-
+     
       this.productService.updateProduct(this.editingProduct!.id, request).pipe(
         finalize(() => {
           this.isSubmitting = false;
@@ -421,7 +398,6 @@ export class MyProductsComponent implements OnInit {
     
     // If it's already a valid category, return it as-is
     if (validCategories.includes(normalized)) {
-      console.log(`[Category Mapping] "${category}" is valid, returning as-is`);
       return normalized;
     }
     
@@ -440,11 +416,11 @@ export class MyProductsComponent implements OnInit {
     
     const mapped = categoryMap[normalized];
     if (mapped) {
-      console.log(`[Category Mapping] "${category}" -> "${mapped}"`);
       return mapped;
     }
     
     // If no mapping found, use as-is
+    console.warn(`[Category Mapping] No mapping found for "${category}", using as-is`);
     return normalized;
   }
 
