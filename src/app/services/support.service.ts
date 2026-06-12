@@ -12,7 +12,7 @@ export interface SupportResponse {
   providedIn: 'root'
 })
 export class SupportService {
-  private apiUrl = `${environment.apiUrl}/api/support`;
+  private apiUrl = `${environment.apiUrl}/support`;
 
   constructor(private http: HttpClient) {}
 

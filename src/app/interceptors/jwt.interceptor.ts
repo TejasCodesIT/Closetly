@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
 import {
   HttpRequest,
   HttpHandler,
@@ -8,15 +8,26 @@ import {
 } from '@angular/common/http';
 import { Observable, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
+import { isPlatformBrowser } from '@angular/common';
 import { AuthService } from '../services/auth.service';
 import { Router } from '@angular/router';
 
 @Injectable()
 export class JwtInterceptor implements HttpInterceptor {
-  constructor(private authService: AuthService, private router: Router) {}
+  constructor(
+    private authService: AuthService,
+    private router: Router,
+    @Inject(PLATFORM_ID) private platformId: Object
+  ) {}
 
   intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     const token = this.authService.getToken();
+    const runningOnServer = !isPlatformBrowser(this.platformId);
+    if (runningOnServer) {
+      try {
+        console.log('[JwtInterceptor] SSR outgoing request:', request.method, request.url);
+      } catch (e) {}
+    }
 
     if (token) {
       request = request.clone({
@@ -28,7 +39,7 @@ export class JwtInterceptor implements HttpInterceptor {
 
     return next.handle(request).pipe(
       catchError((error: HttpErrorResponse) => {
-        // ✅ Handle both 401 (unauthorized) and 403 (forbidden) errors
+        // Handle both 401 (unauthorized) and 403 (forbidden) errors
         if (error.status === 401 || error.status === 403) {
           const url = error.url || '';
           // Don't logout on auth endpoints (login/register) to avoid loops
@@ -37,8 +48,9 @@ export class JwtInterceptor implements HttpInterceptor {
                                 url.includes('/api/auth/forgot-password') ||
                                 url.includes('/api/auth/reset-password');
 
-          if (!isAuthEndpoint) {
-             ('[Auth] Authentication expired or invalid. Logging out automatically...');
+          // Only navigate on browser, not during SSR
+          if (!isAuthEndpoint && isPlatformBrowser(this.platformId)) {
+            console.log('[Auth] Authentication expired or invalid. Logging out automatically...');
             this.authService.logout();
             this.router.navigate(['/login']);
           }

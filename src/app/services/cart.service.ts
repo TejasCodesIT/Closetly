@@ -9,7 +9,7 @@ import { CartItem, CartItemType } from '../models/cart.model';
   providedIn: 'root'
 })
 export class CartService {
-  private readonly apiUrl = `${environment.apiUrl}/api/cart`;
+  private readonly apiUrl = `${environment.apiUrl}/cart`;
   private readonly itemsSubject = new BehaviorSubject<CartItem[]>([]);
   readonly items$ = this.itemsSubject.asObservable();
 

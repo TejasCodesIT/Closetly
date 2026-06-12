@@ -8,7 +8,7 @@ import { BookingRequest, Booking } from '../models/booking.model';
   providedIn: 'root'
 })
 export class BookingService {
-  private apiUrl = `${environment.apiUrl}/api/bookings`;
+  private apiUrl = `${environment.apiUrl}/bookings`;
 
   constructor(private http: HttpClient) {}
 

@@ -12,7 +12,7 @@ const GUEST_WISHLIST_KEY = 'closetly_guest_wishlist';
   providedIn: 'root'
 })
 export class WishlistService {
-  private apiUrl = `${environment.apiUrl}/api/wishlist`;
+  private apiUrl = `${environment.apiUrl}/wishlist`;
   private wishlistSubject = new BehaviorSubject<WishlistItem[]>([]);
   public wishlist$ = this.wishlistSubject.asObservable();
   private lastAuthState = false;

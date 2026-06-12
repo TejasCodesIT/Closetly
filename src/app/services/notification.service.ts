@@ -1,6 +1,7 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, Subject } from 'rxjs';
+import { isPlatformBrowser } from '@angular/common';
 import { environment } from '../../environments/environment';
 import { Notification, NotificationEvent } from '../models/notification.model';
 import { Client, StompSubscription } from '@stomp/stompjs';
@@ -10,7 +11,7 @@ import SockJS from 'sockjs-client';
   providedIn: 'root'
 })
 export class NotificationService {
-  private apiUrl = `${environment.apiUrl}/api/notifications`;
+  private apiUrl = `${environment.apiUrl}/notifications`;
   private wsUrl = environment.wsUrl;
 
   private stompClient: Client | null = null;
@@ -18,7 +19,10 @@ export class NotificationService {
   public notifications$ = this.notificationSubject.asObservable();
   private subscription: StompSubscription | null = null;
 
-  constructor(private http: HttpClient) {}
+  constructor(
+    private http: HttpClient,
+    @Inject(PLATFORM_ID) private platformId: Object
+  ) {}
 
   getNotifications(userId: number): Observable<Notification[]> {
     return this.http.get<Notification[]>(`${this.apiUrl}/user/${userId}`);
@@ -37,6 +41,11 @@ export class NotificationService {
   }
 
   connectWebSocket(): void {
+    // Skip WebSocket connection on SSR - only on browser
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
+
     if (this.stompClient) {
       return;
     }
@@ -45,7 +54,7 @@ export class NotificationService {
       brokerURL: this.wsUrl,
       connectHeaders: {},
       debug: (str) => {
-         ('[STOMP Notifications]', str);
+        console.log('[STOMP Notifications]', str);
       },
       reconnectDelay: 5000,
       heartbeatIncoming: 4000,
@@ -53,7 +62,7 @@ export class NotificationService {
     });
 
     this.stompClient.onConnect = (frame) => {
-       ('Connected to Notification WebSocket:', frame);
+      console.log('Connected to Notification WebSocket:', frame);
     };
 
     this.stompClient.onStompError = (frame) => {

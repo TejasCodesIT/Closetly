@@ -8,7 +8,7 @@ import { ReviewRequest, Review } from '../models/review.model';
   providedIn: 'root'
 })
 export class ReviewService {
-  private apiUrl = `${environment.apiUrl}/api/reviews`;
+  private apiUrl = `${environment.apiUrl}/reviews`;
 
   constructor(private http: HttpClient) {}
 

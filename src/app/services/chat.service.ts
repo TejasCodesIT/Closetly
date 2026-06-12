@@ -5,14 +5,13 @@ import { Observable, BehaviorSubject, Subject, throwError } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { CreateChatRoomRequest, ChatRoomPreview, Message, WebSocketMessage } from '../models/chat.model';
 import { Client, StompSubscription } from '@stomp/stompjs';
-import SockJS from 'sockjs-client';
 import { catchError, tap } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ChatService {
-  private apiUrl = `${environment.apiUrl}/api/chat`;
+  private apiUrl = `${environment.apiUrl}/chat`;
   private wsUrl = environment.wsUrl;
 
   private stompClient: Client | null = null;
@@ -91,7 +90,7 @@ export class ChatService {
     return this.http.post<{ id: number }>(`${this.apiUrl}/create-or-get`, { bookingId });
   }
 
-  connectWebSocket(roomId?: number): void {
+  async connectWebSocket(roomId?: number): Promise<void> {
     if (!this.isBrowser()) {
       return;
     }
@@ -100,45 +99,47 @@ export class ChatService {
 
     // Prevent duplicate connects (connecting/connected)
     if (this.stompClient && this.stompClient.active) {
-    if (roomId != null) this.pendingRoomId = roomId;
-    return;
-  }
-
-  // Already connected -> just subscribe to requested room
-  if (this.stompClient?.connected) {
-    this.connectedSubject.next(true);
-    this.connectionStateSubject.next('connected');
-    if (roomId != null) this.subscribeToChatRoom(roomId);
-    return;
-  }
-
-  this.pendingRoomId = roomId ?? null;
-  this.manualDisconnect = false;
-  this.connectedSubject.next(false);
-  this.connectionStateSubject.next('connecting');
-
-  const token = this.isBrowser()
-    ? localStorage.getItem('accessToken')
-    : null;
-
-  this.stompClient = new Client({
-    webSocketFactory: () => new SockJS(normalizedWsUrl),
-    connectHeaders: token ? { Authorization: `Bearer ${token}` } : undefined,
-    debug: (str) =>  (str),
-    reconnectDelay: 5000,
-  });
-
-  this.stompClient.onConnect = () => {
-     ('✅ WebSocket connected');
-    this.connectedSubject.next(true);
-    this.connectionStateSubject.next('connected');
-
-    const roomToSubscribe = this.pendingRoomId;
-    this.pendingRoomId = null;
-    if (roomToSubscribe != null) {
-      this.subscribeToChatRoom(roomToSubscribe);
+      if (roomId != null) this.pendingRoomId = roomId;
+      return;
     }
-  };
+
+    // Already connected -> just subscribe to requested room
+    if (this.stompClient?.connected) {
+      this.connectedSubject.next(true);
+      this.connectionStateSubject.next('connected');
+      if (roomId != null) this.subscribeToChatRoom(roomId);
+      return;
+    }
+
+    this.pendingRoomId = roomId ?? null;
+    this.manualDisconnect = false;
+    this.connectedSubject.next(false);
+    this.connectionStateSubject.next('connecting');
+
+    const token = this.isBrowser()
+      ? localStorage.getItem('accessToken')
+      : null;
+
+    const { default: SockJS } = await import('sockjs-client');
+
+    this.stompClient = new Client({
+      webSocketFactory: () => new SockJS(normalizedWsUrl),
+      connectHeaders: token ? { Authorization: `Bearer ${token}` } : undefined,
+      debug: (str) => console.log('[STOMP]', str),
+      reconnectDelay: 5000,
+    });
+
+    this.stompClient.onConnect = () => {
+      console.log('✅ WebSocket connected');
+      this.connectedSubject.next(true);
+      this.connectionStateSubject.next('connected');
+
+      const roomToSubscribe = this.pendingRoomId;
+      this.pendingRoomId = null;
+      if (roomToSubscribe != null) {
+        this.subscribeToChatRoom(roomToSubscribe);
+      }
+    };
 
   this.stompClient.onStompError = (frame) => {
     console.error('❌ STOMP broker error:', frame);
@@ -152,11 +153,11 @@ export class ChatService {
     this.connectionStateSubject.next('disconnected');
   };
 
-  this.stompClient.onDisconnect = () => {
-     ('🔌 WebSocket disconnected');
-    this.connectedSubject.next(false);
-    this.connectionStateSubject.next(this.manualDisconnect ? 'disconnected' : 'connecting');
-  };
+    this.stompClient.onDisconnect = () => {
+      console.log('🔌 WebSocket disconnected');
+      this.connectedSubject.next(false);
+      this.connectionStateSubject.next(this.manualDisconnect ? 'disconnected' : 'connecting');
+    };
 
   this.stompClient.activate();
   }
