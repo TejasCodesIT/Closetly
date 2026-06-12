@@ -1,9 +1,11 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable, of, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { AuthResponse, LoginRequest, RegisterRequest, ResetPasswordRequest, ForgotPasswordRequest, User } from '../models/auth.model';
 import { UserService } from './user.service';
+
 
 @Injectable({
   providedIn: 'root'
@@ -13,7 +15,15 @@ export class AuthService {
   private currentUserSubject = new BehaviorSubject<User | null>(this.getUserFromStorage());
   public currentUser$ = this.currentUserSubject.asObservable();
 
-  constructor(private http: HttpClient, private userService: UserService) {}
+  constructor(
+    private http: HttpClient,
+    private userService: UserService,
+    @Inject(PLATFORM_ID) private platformId: Object
+  ) {}
+
+  private isBrowser(): boolean {
+    return isPlatformBrowser(this.platformId);
+  }
 
   register(request: RegisterRequest): Observable<AuthResponse> {
     return this.http.post<AuthResponse>(`${this.apiUrl}/register`, request)
@@ -46,7 +56,9 @@ export class AuthService {
   loadCurrentUser(): void {
     this.http.get<User>(`${this.apiUrl}/me`).subscribe({
       next: (user) => {
-        localStorage.setItem('currentUser', JSON.stringify(user));
+        if (this.isBrowser()) {
+          localStorage.setItem('currentUser', JSON.stringify(user));
+        }
         this.currentUserSubject.next(user);
         this.userService.setUser(user);
       },
@@ -60,7 +72,9 @@ export class AuthService {
   validateToken(): Observable<User> {
     return this.http.get<User>(`${this.apiUrl}/me`).pipe(
       tap((user) => {
-        localStorage.setItem('currentUser', JSON.stringify(user));
+        if (this.isBrowser()) {
+          localStorage.setItem('currentUser', JSON.stringify(user));
+        }
         this.currentUserSubject.next(user);
         this.userService.setUser(user);
       })
@@ -68,14 +82,17 @@ export class AuthService {
   }
 
   logout(): void {
-    console.log('[Auth] Logging out user...');
-    localStorage.removeItem('accessToken');
-    localStorage.removeItem('currentUser');
+     ('[Auth] Logging out user...');
+    if (this.isBrowser()) {
+      localStorage.removeItem('accessToken');
+      localStorage.removeItem('currentUser');
+    }
     this.currentUserSubject.next(null);
     this.userService.setUser(null);
   }
 
   private storeToken(token: string): void {
+    if (!this.isBrowser()) return;
     localStorage.setItem('accessToken', token);
     // this.decodeAndStoreUser(token);
   }
@@ -101,11 +118,19 @@ export class AuthService {
   // }
 
   private getUserFromStorage(): User | null {
+    if (!this.isBrowser()) {
+      return null;
+    }
+
     const user = localStorage.getItem('currentUser');
     return user ? JSON.parse(user) : null;
   }
 
   getToken(): string | null {
+    if (!this.isBrowser()) {
+      return null;
+    }
+
     return localStorage.getItem('accessToken');
   }
 

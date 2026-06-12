@@ -20,7 +20,7 @@ import { UserService } from '../../services/user.service';
   templateUrl: './header.component.html',
   styleUrls: ['./header.component.scss'],
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, RouterLinkActive, LocationModalComponent]
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, LocationModalComponent]
 })
 export class HeaderComponent implements OnDestroy {
   isAuthenticated = false;
@@ -113,7 +113,7 @@ isScrolled = false;
       this.currentUser = user;
       this.isAuthenticated = !!user;
       // Check for both 'ADMIN' and 'ROLE_ADMIN' formats
-      console.log('USER DATA:', user);
+      //  ('USER DATA:', user);
       this.isAdmin = user?.roles?.some(role =>
   role.name?.toUpperCase().includes('ADMIN')
 ) || false;
@@ -227,7 +227,7 @@ toggleSidebar(): void {
 
   onSearchBlur(): void {
     // Small delay so click on dropdown item registers
-    window.setTimeout(() => {
+    setTimeout(() => {
       this.showSearchDropdown = false;
     }, 150);
   }
@@ -290,9 +290,11 @@ toggleSidebar(): void {
   
 }
 
-@HostListener('window:scroll', [])
+@HostListener('window:scroll')
 onWindowScroll(): void {
-  this.isScrolled = window.scrollY > 10;
+  if (typeof window !== 'undefined') {
+    this.isScrolled = window.scrollY > 10;
+  }
 }
 
 }

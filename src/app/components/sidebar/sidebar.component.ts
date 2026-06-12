@@ -22,6 +22,10 @@ export class SidebarComponent implements OnInit, OnDestroy {
   @Input() pendingBookingRequests: number = 0;
   @Output() close = new EventEmitter<void>();
 
+  private isBrowser(): boolean {
+    return typeof window !== 'undefined';
+  }
+
   // Sidebar state
   isPinned = true;          // Sidebar stays open permanently
   isSidebarOpen = false;    // Sidebar visible only when toggled
@@ -49,8 +53,10 @@ export class SidebarComponent implements OnInit, OnDestroy {
    */
   private initializeSidebarState(): void {
     // Load pin state from localStorage
-    const savedPinState = localStorage.getItem(this.STORAGE_KEY);
-    this.isPinned = savedPinState !== 'false';
+    if (this.isBrowser()) {
+      const savedPinState = localStorage.getItem(this.STORAGE_KEY);
+      this.isPinned = savedPinState !== 'false';
+    }
     this.layout.setPinned(this.isPinned);
 
     // Do not auto-open sidebar on refresh.
@@ -85,6 +91,9 @@ export class SidebarComponent implements OnInit, OnDestroy {
    */
   @HostListener('window:resize', ['$event'])
   onWindowResize(event: any): void {
+    if (!this.isBrowser()) {
+      return;
+    }
     const isMobile = window.innerWidth < this.BREAKPOINT;
     if (isMobile && this.isPinned) {
       // Don't auto-close on mobile if pinned
@@ -116,7 +125,9 @@ export class SidebarComponent implements OnInit, OnDestroy {
   togglePin(): void {
     this.isPinned = !this.isPinned;
     this.layout.setPinned(this.isPinned);
-    localStorage.setItem(this.STORAGE_KEY, this.isPinned.toString());
+    if (this.isBrowser()) {
+      localStorage.setItem(this.STORAGE_KEY, this.isPinned.toString());
+    }
   }
 
   /**
@@ -125,7 +136,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
    * On desktop when unpinned: minimizes
    */
   closeSidebar(): void {
-    const isMobile = window.innerWidth < this.BREAKPOINT;
+    const isMobile = this.isBrowser() ? window.innerWidth < this.BREAKPOINT : false;
 
     if (isMobile) {
       // Mobile: close completely
@@ -160,7 +171,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
    * Close on mobile OR when unpinned
    */
   onLinkClick(): void {
-    const isMobile = window.innerWidth < this.BREAKPOINT;
+    const isMobile = this.isBrowser() ? window.innerWidth < this.BREAKPOINT : false;
     // Close if mobile OR unpinned (only stay open if desktop + pinned)
     if (isMobile || !this.isPinned) {
       this.closeSidebar();

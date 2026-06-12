@@ -25,6 +25,9 @@ import {
   imports: [CommonModule, FormsModule]
 })
 export class AdminDashboardComponent implements OnInit, OnDestroy {
+  private isBrowser(): boolean {
+    return typeof window !== 'undefined';
+  }
   // Observables from service - defer to constructor
   summary$!: Observable<AdminSummary | null>;
   reportedProducts$!: Observable<ReportedProduct[]>;
@@ -78,12 +81,10 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
     this.error$ = this.adminService.error$;
   }
   ngOnInit(): void {
-    console.log('[AdminDashboard] ngOnInit() - Loading initial dashboard data');
     this.loadDashboard();
   }
 
   ngOnDestroy(): void {
-    console.log('[AdminDashboard] ngOnDestroy() - Cleaning up subscriptions');
     this.destroy$.next();
     this.destroy$.complete();
   }
@@ -93,18 +94,15 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
    * FIXED: Added proper error handling and console logging
    */
   loadDashboard(): void {
-    console.log('[AdminDashboard] loadDashboard() - Fetching summary data from API');
     this.adminService.loadDashboardData()
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (response) => {
-          console.log('[AdminDashboard] loadDashboard() SUCCESS - Data received:', response);
         },
         error: (error) => {
           console.error('[AdminDashboard] loadDashboard() ERROR:', error);
         },
         complete: () => {
-          console.log('[AdminDashboard] loadDashboard() COMPLETE');
         }
       });
   }
@@ -114,7 +112,6 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
    * FIXED: Added logging for tab switching
    */
   selectTab(tab: 'summary' | 'users' | 'products' | 'reported-products' | 'bookings' | 'requests' | 'reviews' | 'logs'): void {
-    console.log('[AdminDashboard] selectTab() - Switching to tab:', tab);
     this.activeTab = tab;
     this.currentPage = 1;
 
@@ -149,7 +146,6 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
    * FIXED: Added proper error handling and logging
    */
   loadReportedProducts(): void {
-    console.log('[AdminDashboard] loadReportedProducts() - Fetching data, page:', this.currentPage);
     this.adminService.loadReportedProducts(
       { page: this.currentPage, limit: this.pageSize },
       {
@@ -160,10 +156,8 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
     .pipe(takeUntil(this.destroy$))
     .subscribe({
       next: (response) => {
-        console.log('[AdminDashboard] loadReportedProducts() SUCCESS - Received', response.data.length, 'items');
       },
       error: (error) => {
-        console.error('[AdminDashboard] loadReportedProducts() ERROR:', error);
       }
     });
   }
@@ -173,7 +167,6 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
    * FIXED: Added proper error handling and logging
    */
   loadReviewModerations(): void {
-    console.log('[AdminDashboard] loadReviewModerations() - Fetching data, page:', this.currentPage);
     this.adminService.loadReviewModerations(
       { page: this.currentPage, limit: this.pageSize },
       { status: this.reviewStatusFilter || undefined }
@@ -181,10 +174,8 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
     .pipe(takeUntil(this.destroy$))
     .subscribe({
       next: (response) => {
-        console.log('[AdminDashboard] loadReviewModerations() SUCCESS - Received', response.data.length, 'items');
       },
       error: (error) => {
-        console.error('[AdminDashboard] loadReviewModerations() ERROR:', error);
       }
     });
   }
@@ -194,15 +185,12 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
    * FIXED: Removed manual BehaviorSubject update - service handles it now
    */
   loadUsers(): void {
-    console.log('[AdminDashboard] loadUsers() - Fetching data, page:', this.currentPage);
     this.adminService.getAllUsers({ page: this.currentPage, limit: this.pageSize })
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (response) => {
-          console.log('[AdminDashboard] loadUsers() SUCCESS - Received', response.data.length, 'users');
         },
         error: (error) => {
-          console.error('[AdminDashboard] loadUsers() ERROR:', error);
         }
       });
   }
@@ -212,15 +200,12 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
    * FIXED: Removed manual BehaviorSubject update - service handles it now
    */
   loadAllProducts(): void {
-    console.log('[AdminDashboard] loadAllProducts() - Fetching data, page:', this.currentPage);
     this.adminService.getAllProducts({ page: this.currentPage, limit: this.pageSize })
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (response) => {
-          console.log('[AdminDashboard] loadAllProducts() SUCCESS - Received', response.data.length, 'products');
         },
         error: (error) => {
-          console.error('[AdminDashboard] loadAllProducts() ERROR:', error);
         }
       });
   }
@@ -230,15 +215,12 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
    * FIXED: Removed manual BehaviorSubject update - service handles it now
    */
   loadAllBookings(): void {
-    console.log('[AdminDashboard] loadAllBookings() - Fetching data, page:', this.currentPage);
     this.adminService.getAllBookings({ page: this.currentPage, limit: this.pageSize })
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (response) => {
-          console.log('[AdminDashboard] loadAllBookings() SUCCESS - Received', response.data.length, 'bookings');
         },
         error: (error) => {
-          console.error('[AdminDashboard] loadAllBookings() ERROR:', error);
         }
       });
   }
@@ -248,15 +230,12 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
    * FIXED: Removed manual BehaviorSubject update - service handles it now
    */
   loadAllRequests(): void {
-    console.log('[AdminDashboard] loadAllRequests() - Fetching data, page:', this.currentPage);
     this.adminService.getAllRequests({ page: this.currentPage, limit: this.pageSize })
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (response) => {
-          console.log('[AdminDashboard] loadAllRequests() SUCCESS - Received', response.data.length, 'requests');
         },
         error: (error) => {
-          console.error('[AdminDashboard] loadAllRequests() ERROR:', error);
         }
       });
   }
@@ -266,7 +245,6 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
    * FIXED: Added proper error handling and logging
    */
   loadSystemLogs(): void {
-    console.log('[AdminDashboard] loadSystemLogs() - Fetching data, page:', this.currentPage);
     this.adminService.loadSystemLogs(
       { page: this.currentPage, limit: this.pageSize },
       {
@@ -277,10 +255,8 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
     .pipe(takeUntil(this.destroy$))
     .subscribe({
       next: (response) => {
-        console.log('[AdminDashboard] loadSystemLogs() SUCCESS - Received', response.data.length, 'logs');
       },
       error: (error) => {
-        console.error('[AdminDashboard] loadSystemLogs() ERROR:', error);
       }
     });
   }
@@ -290,16 +266,13 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
    * FIXED: Added error handling and logging
    */
   updateProductStatus(product: ReportedProduct, newStatus: string): void {
-    console.log('[AdminDashboard] updateProductStatus() - Updating product', product.productId, 'to status:', newStatus);
     this.adminService.updateReportedProductStatus(product.productId, newStatus)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: () => {
-          console.log('[AdminDashboard] updateProductStatus() SUCCESS');
           this.loadReportedProducts();
         },
         error: (error) => {
-          console.error('[AdminDashboard] updateProductStatus() ERROR:', error);
         }
       });
   }
@@ -309,16 +282,13 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
    * FIXED: Added error handling and logging
    */
   updateReviewStatus(review: ReviewModeration, status: 'approved' | 'rejected'): void {
-    console.log('[AdminDashboard] updateReviewStatus() - Updating review', review.id, 'to status:', status);
     this.adminService.updateReviewModerationStatus(review.id, status)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: () => {
-          console.log('[AdminDashboard] updateReviewStatus() SUCCESS');
           this.loadReviewModerations();
         },
         error: (error) => {
-          console.error('[AdminDashboard] updateReviewStatus() ERROR:', error);
         }
       });
   }
@@ -329,16 +299,13 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
    */
   deleteUser(userId: number): void {
     if (confirm('Are you sure you want to delete this user?')) {
-      console.log('[AdminDashboard] deleteUser() - Deleting user:', userId);
       this.adminService.deleteUser(userId)
         .pipe(takeUntil(this.destroy$))
         .subscribe({
           next: () => {
-            console.log('[AdminDashboard] deleteUser() SUCCESS');
             this.loadUsers();
           },
           error: (error) => {
-            console.error('[AdminDashboard] deleteUser() ERROR:', error);
           }
         });
     }
@@ -349,16 +316,13 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
    * FIXED: Added error handling and logging
    */
   approveProduct(productId: number): void {
-    console.log('[AdminDashboard] approveProduct() - Approving product:', productId);
     this.adminService.approveProduct(productId)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: () => {
-          console.log('[AdminDashboard] approveProduct() SUCCESS');
           this.loadAllProducts();
         },
         error: (error) => {
-          console.error('[AdminDashboard] approveProduct() ERROR:', error);
         }
       });
   }
@@ -368,16 +332,13 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
    * FIXED: Added error handling and logging
    */
   rejectProduct(productId: number): void {
-    console.log('[AdminDashboard] rejectProduct() - Rejecting product:', productId);
     this.adminService.rejectProduct(productId)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: () => {
-          console.log('[AdminDashboard] rejectProduct() SUCCESS');
           this.loadAllProducts();
         },
         error: (error) => {
-          console.error('[AdminDashboard] rejectProduct() ERROR:', error);
         }
       });
   }
@@ -387,16 +348,13 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
    * FIXED: Added error handling and logging
    */
   blockProduct(productId: number): void {
-    console.log('[AdminDashboard] blockProduct() - Blocking product:', productId);
     this.adminService.blockProduct(productId)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: () => {
-          console.log('[AdminDashboard] blockProduct() SUCCESS');
           this.loadAllProducts();
         },
         error: (error) => {
-          console.error('[AdminDashboard] blockProduct() ERROR:', error);
         }
       });
   }
@@ -407,16 +365,13 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
    */
   deleteProduct(productId: number): void {
     if (confirm('Are you sure you want to delete this product?')) {
-      console.log('[AdminDashboard] deleteProduct() - Deleting product:', productId);
       this.adminService.deleteProduct(productId)
         .pipe(takeUntil(this.destroy$))
         .subscribe({
           next: () => {
-            console.log('[AdminDashboard] deleteProduct() SUCCESS');
             this.loadReportedProducts();
           },
           error: (error) => {
-            console.error('[AdminDashboard] deleteProduct() ERROR:', error);
           }
         });
     }
@@ -435,7 +390,6 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
       return;
     }
 
-    console.log('[AdminDashboard] exportReport() - Exporting sections:', sections, 'in format:', this.selectedExportType);
 
     const request: ExportReportRequest = {
       format: this.selectedExportType,
@@ -446,7 +400,6 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (blob) => {
-          console.log('[AdminDashboard] exportReport() SUCCESS - File size:', blob.size);
           const filename = `admin-report-${new Date().toISOString().split('T')[0]}.${this.selectedExportType}`;
           this.downloadBlob(blob, filename);
         },
@@ -462,7 +415,9 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
    * FIXED: Direct blob download implementation
    */
   private downloadBlob(blob: Blob, filename: string): void {
-    console.log('[AdminDashboard] downloadBlob() - Starting download:', filename);
+    if (!this.isBrowser()) {
+      return;
+    }
     const blobUrl = window.URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = blobUrl;
@@ -476,7 +431,6 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
    * FIXED: Added logging
    */
   applyProductFilters(): void {
-    console.log('[AdminDashboard] applyProductFilters() - Status:', this.productStatusFilter, 'Severity:', this.productSeverityFilter);
     this.currentPage = 1;
     this.loadReportedProducts();
   }
@@ -486,7 +440,6 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
    * FIXED: Added logging
    */
   applyReviewFilters(): void {
-    console.log('[AdminDashboard] applyReviewFilters() - Status:', this.reviewStatusFilter);
     this.currentPage = 1;
     this.loadReviewModerations();
   }
@@ -496,7 +449,6 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
    * FIXED: Added logging
    */
   applyLogFilters(): void {
-    console.log('[AdminDashboard] applyLogFilters() - Level:', this.logLevelFilter, 'Module:', this.logModuleFilter);
     this.currentPage = 1;
     this.loadSystemLogs();
   }
@@ -579,7 +531,6 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
    * Handle image load errors - set fallback image
    */
   onImageError(event: any): void {
-    console.log('[AdminDashboard] Image failed to load, using fallback');
     event.target.src = 'assets/no-image.png';
   }
 }

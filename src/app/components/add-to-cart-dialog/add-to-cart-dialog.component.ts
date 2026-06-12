@@ -33,7 +33,6 @@ export class AddToCartDialogComponent implements OnInit {
     public dialogRef: MatDialogRef<AddToCartDialogComponent>,
     @Inject(MAT_DIALOG_DATA) public data: any
   ) {
-    console.log('Dialog Data Received:', this.data);
   }
 
   ngOnInit(): void {
@@ -53,17 +52,13 @@ export class AddToCartDialogComponent implements OnInit {
         this.selectedType = 'BUY';
       }
 
-      console.log('Product Object:', this.product);
-      console.log('Product Keys:', this.product ? Object.keys(this.product) : []);
-      console.log('isBuyAvailable:', this.isBuyAvailable, 'isRentAvailable:', this.isRentAvailable);
+     
 
       // Try multiple field names for pricing
       this.buyPrice = this.getBuyPrice();
       this.rentPrice = this.getRentPrice();
 
-      console.log('Buy Price:', this.buyPrice);
-      console.log('Rent Price Per Day:', this.rentPrice);
-
+     
       this.setMinDate();
     } catch (error) {
       console.error('AddToCartDialog ngOnInit error:', error);

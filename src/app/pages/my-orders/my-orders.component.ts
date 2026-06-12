@@ -18,6 +18,10 @@ type OrderTab = 'all' | 'placed' | 'approved' | 'delivered' | 'rejected' | 'canc
 })
 export class MyOrdersComponent implements OnInit {
 
+  private isBrowser(): boolean {
+    return typeof window !== 'undefined';
+  }
+
   private readonly tabKey = 'myOrdersTab';
 
   loading = false;
@@ -36,14 +40,18 @@ export class MyOrdersComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    const saved = localStorage.getItem(this.tabKey) as OrderTab | null;
-    if (saved) this.tab = saved;
+    if (this.isBrowser()) {
+      const saved = localStorage.getItem(this.tabKey) as OrderTab | null;
+      if (saved) this.tab = saved;
+    }
     this.load(0, this.pageSize);
   }
 
   setTab(tab: OrderTab): void {
     this.tab = tab;
-    localStorage.setItem(this.tabKey, tab);
+    if (this.isBrowser()) {
+      localStorage.setItem(this.tabKey, tab);
+    }
     this.load(0, this.pageSize); // Reload data when tab changes
   }
 

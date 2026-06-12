@@ -13,21 +13,32 @@ export class UserService {
   private userSubject = new BehaviorSubject<User | null>(null);
   user$ = this.userSubject.asObservable();
 
+  private isBrowser(): boolean {
+    return typeof window !== 'undefined';
+  }
+
   constructor(private http: HttpClient) {
     // Load user from localStorage on service initialization
-    const storedUser = localStorage.getItem('user');
-    if (storedUser) {
-      try {
-        const user = JSON.parse(storedUser);
-        this.userSubject.next(user);
-      } catch (error) {
-        console.error('Error parsing stored user:', error);
-        localStorage.removeItem('user');
+    if (this.isBrowser()) {
+      const storedUser = localStorage.getItem('user');
+      if (storedUser) {
+        try {
+          const user = JSON.parse(storedUser);
+          this.userSubject.next(user);
+        } catch (error) {
+          console.error('Error parsing stored user:', error);
+          localStorage.removeItem('user');
+        }
       }
     }
   }
 
   setUser(user: User | null) {
+    if (!this.isBrowser()) {
+      this.userSubject.next(user);
+      return;
+    }
+
     if (user) {
       localStorage.setItem('user', JSON.stringify(user));
     } else {

@@ -67,7 +67,7 @@ private bookingService: BookingService
       next: () => {
         // Remove the badge from cache when item is removed
         this.itemBadges.delete(productId);
-        console.log('Item removed from wishlist');
+         ('Item removed from wishlist');
       },
       error: (error) => {
         console.error('Error removing from wishlist:', error);
@@ -122,7 +122,7 @@ handleCartAction(result: any, product: any) {
 
     this.cartService.addToCart(resolvedProduct, CartItemType.BUY).subscribe({
       next: () => {
-        console.log('Added to cart');
+         ('Added to cart');
         this.cartService.refreshCart(); // Refresh cart items
       },
       error: (err: any) => console.error('Error adding to cart:', err)
@@ -165,7 +165,7 @@ handleCartAction(result: any, product: any) {
 
     this.bookingService.createBooking(request).subscribe({
       next: () => {
-        console.log('Booking created');
+         ('Booking created');
       },
       error: (err: any) => console.error('Error creating booking:', err)
     });
@@ -179,7 +179,7 @@ handleCartAction(result: any, product: any) {
 
   shareWishlist(): void {
     // TODO: Implement share functionality
-    console.log('Share wishlist');
+     ('Share wishlist');
   }
 
   generateProductBadge(): { text: string; class: string } {

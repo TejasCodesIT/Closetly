@@ -64,7 +64,7 @@ export class LoginComponent {
 
     this.authService.login(loginRequest).subscribe({
       next: () => {
-        if (this.f['keepSignedIn'].value) {
+        if (this.f['keepSignedIn'].value && typeof window !== 'undefined') {
           localStorage.setItem('keepSignedIn', 'true');
         }
         this.router.navigate(['/home']);
@@ -78,14 +78,14 @@ export class LoginComponent {
 
   loginWithGoogle(): void {
     // TODO: Implement Google OAuth login
-    console.log('Google login clicked');
+     ('Google login clicked');
     // For now, just show an info toast
     this.toastService.info('Google login functionality will be implemented soon');
   }
 
   loginWithFacebook(): void {
     // TODO: Implement Facebook OAuth login
-    console.log('Facebook login clicked');
+     ('Facebook login clicked');
     // For now, just show an info toast
     this.toastService.info('Facebook login functionality will be implemented soon');
   }

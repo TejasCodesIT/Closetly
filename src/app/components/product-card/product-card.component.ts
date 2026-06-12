@@ -99,7 +99,6 @@ handleAddToBag(type: 'BUY' | 'RENT' | null = null) {
   }
 
   addToCart() {
-    console.log('Add to cart', this.product.id);
   }
 
   isInWishlist(): boolean {

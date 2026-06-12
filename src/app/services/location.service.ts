@@ -17,7 +17,14 @@ export class LocationService {
 
   constructor(private http: HttpClient) {}
 
+  private isBrowser(): boolean {
+    return typeof window !== 'undefined';
+  }
+
   private loadLocationFromStorage(): LocationModel | null {
+    if (!this.isBrowser()) {
+      return null;
+    }
     try {
       let raw = localStorage.getItem(STORAGE_KEY);
       // Fallback to legacy key for existing users
@@ -57,6 +64,9 @@ export class LocationService {
   }
 
   private saveLocationToStorage(location: LocationModel): void {
+    if (!this.isBrowser()) {
+      return;
+    }
     try {
       // Ensure stored shape includes both lat/lng and latitude/longitude and metadata
       const toStore = {
@@ -94,6 +104,9 @@ export class LocationService {
 
   clearLocation(): void {
     this.locationSubject.next(null);
+    if (!this.isBrowser()) {
+      return;
+    }
     try {
       localStorage.removeItem(STORAGE_KEY);
     } catch (error) {
@@ -103,7 +116,7 @@ export class LocationService {
 
   getCurrentLocationFromBrowser(): Promise<LocationModel> {
     return new Promise<LocationModel>((resolve, reject) => {
-      if (!navigator.geolocation) {
+      if (!this.isBrowser() || typeof navigator === 'undefined' || !navigator.geolocation) {
         reject(new Error('Geolocation is not supported by this browser.'));
         return;
       }

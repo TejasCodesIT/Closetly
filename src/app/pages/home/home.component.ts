@@ -180,7 +180,9 @@ export class HomeComponent implements OnInit, OnDestroy {
     }, { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
 
     setTimeout(() => {
-      document.querySelectorAll('.reveal-section').forEach(el => observer.observe(el));
+      if (typeof document !== 'undefined') {
+        document.querySelectorAll('.reveal-section').forEach(el => observer.observe(el));
+      }
     }, 100);
   }
 }

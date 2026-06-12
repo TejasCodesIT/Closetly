@@ -1,4 +1,5 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Observable, BehaviorSubject, Subject, throwError } from 'rxjs';
 import { environment } from '../../environments/environment';
@@ -32,7 +33,14 @@ export class ChatService {
   private roomsSubject = new BehaviorSubject<ChatRoomPreview[]>([]);
   public rooms$ = this.roomsSubject.asObservable();
 
-  constructor(private http: HttpClient) {}
+  constructor(
+    private http: HttpClient,
+    @Inject(PLATFORM_ID) private platformId: Object
+  ) {}
+
+  private isBrowser(): boolean {
+    return isPlatformBrowser(this.platformId);
+  }
 
   private normalizeWsUrl(url: string): string {
     // Prevent accidental double path like ".../ws-chat/ws-chat"
@@ -84,10 +92,14 @@ export class ChatService {
   }
 
   connectWebSocket(roomId?: number): void {
-  const normalizedWsUrl = this.normalizeWsUrl(this.wsUrl);
+    if (!this.isBrowser()) {
+      return;
+    }
 
-  // Prevent duplicate connects (connecting/connected)
-  if (this.stompClient && this.stompClient.active) {
+    const normalizedWsUrl = this.normalizeWsUrl(this.wsUrl);
+
+    // Prevent duplicate connects (connecting/connected)
+    if (this.stompClient && this.stompClient.active) {
     if (roomId != null) this.pendingRoomId = roomId;
     return;
   }
@@ -105,17 +117,19 @@ export class ChatService {
   this.connectedSubject.next(false);
   this.connectionStateSubject.next('connecting');
 
-  const token = localStorage.getItem('accessToken');
+  const token = this.isBrowser()
+    ? localStorage.getItem('accessToken')
+    : null;
 
   this.stompClient = new Client({
     webSocketFactory: () => new SockJS(normalizedWsUrl),
     connectHeaders: token ? { Authorization: `Bearer ${token}` } : undefined,
-    debug: (str) => console.log(str),
+    debug: (str) =>  (str),
     reconnectDelay: 5000,
   });
 
   this.stompClient.onConnect = () => {
-    console.log('✅ WebSocket connected');
+     ('✅ WebSocket connected');
     this.connectedSubject.next(true);
     this.connectionStateSubject.next('connected');
 
@@ -139,7 +153,7 @@ export class ChatService {
   };
 
   this.stompClient.onDisconnect = () => {
-    console.log('🔌 WebSocket disconnected');
+     ('🔌 WebSocket disconnected');
     this.connectedSubject.next(false);
     this.connectionStateSubject.next(this.manualDisconnect ? 'disconnected' : 'connecting');
   };
@@ -196,7 +210,7 @@ export class ChatService {
     if (this.stompClient) {
       this.manualDisconnect = true;
       this.stompClient.deactivate();
-      console.log('Disconnected from WebSocket');
+       ('Disconnected from WebSocket');
       this.connectedSubject.next(false);
       this.connectionStateSubject.next('disconnected');
     }

@@ -339,7 +339,7 @@ refreshDashboard(): void
 import { tap } from 'rxjs/operators';
 
 this.adminService.summary$.pipe(
-  tap(data => console.log('Summary:', data))
+  tap(data =>  ('Summary:', data))
 ).subscribe();
 ```
 

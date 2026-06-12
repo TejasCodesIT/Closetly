@@ -118,7 +118,6 @@ function initializeDatePicker() {
 const rentButton = document.querySelector('.btn--primary');
 if (rentButton) {
   rentButton.addEventListener('click', function() {
-    console.log('Rent Now clicked');
     // Add your rental logic here
   });
 }
@@ -127,7 +126,7 @@ if (rentButton) {
 const buyButton = document.querySelector('.btn--secondary');
 if (buyButton) {
   buyButton.addEventListener('click', function() {
-    console.log('Buy Now clicked');
+     ('Buy Now clicked');
     // Add your buy logic here
   });
 }
@@ -136,7 +135,7 @@ if (buyButton) {
 const addToCartButton = document.querySelector('.btn-add-to-bag');
 if (addToCartButton) {
   addToCartButton.addEventListener('click', function() {
-    console.log('Added to Bag');
+     ('Added to Bag');
     // Add to bag logic
     alert('Item added to bag!');
   });
@@ -146,7 +145,7 @@ if (addToCartButton) {
 const chatButton = document.querySelector('.seller-info__chat');
 if (chatButton) {
   chatButton.addEventListener('click', function() {
-    console.log('Chat with Seller clicked');
+     ('Chat with Seller clicked');
     // Add chat logic here
   });
 }
@@ -155,7 +154,7 @@ if (chatButton) {
 const loadMoreButton = document.querySelector('.btn-load-more');
 if (loadMoreButton) {
   loadMoreButton.addEventListener('click', function() {
-    console.log('Load More Reviews clicked');
+     ('Load More Reviews clicked');
     alert('Loading more reviews...');
     // Add load more logic here
   });

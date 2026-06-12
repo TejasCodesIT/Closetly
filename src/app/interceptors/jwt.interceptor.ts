@@ -38,7 +38,7 @@ export class JwtInterceptor implements HttpInterceptor {
                                 url.includes('/api/auth/reset-password');
 
           if (!isAuthEndpoint) {
-            console.log('[Auth] Authentication expired or invalid. Logging out automatically...');
+             ('[Auth] Authentication expired or invalid. Logging out automatically...');
             this.authService.logout();
             this.router.navigate(['/login']);
           }

@@ -17,6 +17,10 @@ export class WishlistService {
   public wishlist$ = this.wishlistSubject.asObservable();
   private lastAuthState = false;
 
+  private isBrowser(): boolean {
+    return typeof window !== 'undefined';
+  }
+
   constructor(private http: HttpClient, private authService: AuthService) {
     // Watch for login state changes to sync guest wishlist
     this.lastAuthState = this.authService.isAuthenticated();
@@ -70,6 +74,9 @@ export class WishlistService {
   }
 
   private loadGuestWishlistIds(): number[] {
+    if (!this.isBrowser()) {
+      return [];
+    }
     try {
       const stored = localStorage.getItem(GUEST_WISHLIST_KEY);
       if (!stored) {
@@ -84,6 +91,9 @@ export class WishlistService {
   }
 
   private saveGuestWishlistIds(ids: number[]): void {
+    if (!this.isBrowser()) {
+      return;
+    }
     try {
       localStorage.setItem(GUEST_WISHLIST_KEY, JSON.stringify(ids));
     } catch (error) {
@@ -92,6 +102,9 @@ export class WishlistService {
   }
 
   private clearGuestWishlist(): void {
+    if (!this.isBrowser()) {
+      return;
+    }
     try {
       localStorage.removeItem(GUEST_WISHLIST_KEY);
     } catch (error) {
@@ -162,7 +175,6 @@ export class WishlistService {
   }
 
   addToWishlist(productId: number): Observable<WishlistItem> {
-    console.log('Adding to wishlist:', productId);
     if (!this.authService.isAuthenticated()) {
       const currentIds = this.loadGuestWishlistIds();
       if (currentIds.includes(productId)) {

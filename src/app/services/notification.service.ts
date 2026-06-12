@@ -45,7 +45,7 @@ export class NotificationService {
       brokerURL: this.wsUrl,
       connectHeaders: {},
       debug: (str) => {
-        console.log('[STOMP Notifications]', str);
+         ('[STOMP Notifications]', str);
       },
       reconnectDelay: 5000,
       heartbeatIncoming: 4000,
@@ -53,7 +53,7 @@ export class NotificationService {
     });
 
     this.stompClient.onConnect = (frame) => {
-      console.log('Connected to Notification WebSocket:', frame);
+       ('Connected to Notification WebSocket:', frame);
     };
 
     this.stompClient.onStompError = (frame) => {
@@ -86,7 +86,7 @@ export class NotificationService {
     }
     if (this.stompClient) {
       this.stompClient.deactivate();
-      console.log('Disconnected from Notification WebSocket');
+       ('Disconnected from Notification WebSocket');
     }
   }
 }

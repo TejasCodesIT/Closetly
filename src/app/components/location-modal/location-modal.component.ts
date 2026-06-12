@@ -15,6 +15,10 @@ import { ToastService } from '../../services/toast.service';
 })
 export class LocationModalComponent implements OnInit, OnDestroy {
   @Input() open = false;
+
+  private isBrowser(): boolean {
+    return typeof window !== 'undefined';
+  }
   @Output() close = new EventEmitter<void>();
   @Output() locationChange = new EventEmitter<LocationModel>();
 
@@ -100,6 +104,10 @@ export class LocationModalComponent implements OnInit, OnDestroy {
   }
 
   private loadLocationHistory(): void {
+    if (!this.isBrowser()) {
+      this.locationHistory = [];
+      return;
+    }
     try {
       const raw = localStorage.getItem('closetly_location_history_v1');
       if (raw) {
@@ -116,6 +124,9 @@ export class LocationModalComponent implements OnInit, OnDestroy {
   private saveLocationHistory(location: LocationModel): void {
     const existing = this.locationHistory.filter(l => l.city.toLowerCase() !== location.city.toLowerCase());
     this.locationHistory = [location, ...existing].slice(0, 5);
+    if (!this.isBrowser()) {
+      return;
+    }
     try {
       localStorage.setItem('closetly_location_history_v1', JSON.stringify(this.locationHistory));
     } catch {

@@ -17,6 +17,10 @@ type RequestTab = 'pending' | 'approved' | 'rejected' | 'cancelled';
 })
 export class OrderRequestsComponent implements OnInit {
 
+  private isBrowser(): boolean {
+    return typeof window !== 'undefined';
+  }
+
   private readonly tabKey = 'orderRequestsTab';
 
   loading = false;
@@ -33,14 +37,18 @@ export class OrderRequestsComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    const saved = localStorage.getItem(this.tabKey) as RequestTab | null;
-    if (saved) this.tab = saved;
+    if (this.isBrowser()) {
+      const saved = localStorage.getItem(this.tabKey) as RequestTab | null;
+      if (saved) this.tab = saved;
+    }
     this.load();
   }
 
   setTab(tab: RequestTab): void {
     this.tab = tab;
-    localStorage.setItem(this.tabKey, tab);
+    if (this.isBrowser()) {
+      localStorage.setItem(this.tabKey, tab);
+    }
   }
 
   // ✅ LOAD ORDER-BASED DATA

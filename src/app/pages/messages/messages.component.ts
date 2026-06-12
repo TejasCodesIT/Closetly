@@ -20,6 +20,10 @@ import { ActivatedRoute, Router } from '@angular/router';
 })
 export class MessagesComponent implements OnInit, OnDestroy {
 
+  private isBrowser(): boolean {
+    return typeof window !== 'undefined';
+  }
+
   chats: ChatRoom[] = [];
   selectedChat: ChatRoom | null = null;
 
@@ -65,7 +69,9 @@ export class MessagesComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
 
     this.checkScreen();
-    window.addEventListener('resize', () => this.checkScreen());
+    if (this.isBrowser()) {
+      window.addEventListener('resize', () => this.checkScreen());
+    }
 
     // 🔹 Connection state
     this.chatService.connectionState$
@@ -169,7 +175,7 @@ export class MessagesComponent implements OnInit, OnDestroy {
     this.loadedRoomId = null;
 
     // ✅ push state ONLY on mobile
-    if (this.isMobileView) {
+    if (this.isMobileView && typeof history !== 'undefined') {
       history.pushState({ chatOpen: true }, '');
     }
 
@@ -254,7 +260,7 @@ export class MessagesComponent implements OnInit, OnDestroy {
   closeChat() {
     this.selectedChat = null;
 
-    if (this.isMobileView) {
+    if (this.isMobileView && typeof history !== 'undefined') {
       history.back();
     }
   }
@@ -271,7 +277,7 @@ export class MessagesComponent implements OnInit, OnDestroy {
   }
 
   checkScreen() {
-    this.isMobileView = window.innerWidth < 768;
+    this.isMobileView = this.isBrowser() ? window.innerWidth < 768 : false;
   }
 
   ngOnDestroy(): void {

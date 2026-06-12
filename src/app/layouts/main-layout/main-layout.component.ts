@@ -20,6 +20,10 @@ export class MainLayoutComponent implements OnInit, AfterViewInit, OnDestroy {
   pendingRequestsCount = 0;
   sidebarCollapsed = false;
   private subscriptions = new Subscription();
+
+  private isBrowser(): boolean {
+    return typeof window !== 'undefined';
+  }
   @ViewChild('appFooter', { read: ElementRef }) footerRef?: ElementRef<HTMLElement>;
   private resizeObserver?: ResizeObserver;
 
@@ -47,14 +51,18 @@ export class MainLayoutComponent implements OnInit, AfterViewInit, OnDestroy {
     // Keep body from scrolling while sidebar is open
     this.subscriptions.add(
       this.layout.sidebarOpen$.subscribe(open => {
-        document.body.classList.toggle('no-scroll', open);
+        if (typeof document !== 'undefined') {
+          document.body.classList.toggle('no-scroll', open);
+        }
       })
     );
   }
 
   private updateFooterHeight = (): void => {
     const h = this.footerRef?.nativeElement.getBoundingClientRect().height || 0;
-    document.documentElement.style.setProperty('--footer-height', `${h}px`);
+    if (typeof document !== 'undefined') {
+      document.documentElement.style.setProperty('--footer-height', `${h}px`);
+    }
   };
 
   ngAfterViewInit(): void {
@@ -62,13 +70,15 @@ export class MainLayoutComponent implements OnInit, AfterViewInit, OnDestroy {
     this.updateFooterHeight();
     this.resizeObserver = new ResizeObserver(this.updateFooterHeight);
     this.resizeObserver.observe(this.footerRef.nativeElement);
-    window.addEventListener('resize', this.updateFooterHeight);
+    if (this.isBrowser()) {
+      window.addEventListener('resize', this.updateFooterHeight);
+    }
   }
 
   ngOnDestroy(): void {
     this.subscriptions.unsubscribe();
     this.resizeObserver?.disconnect();
-    if (this.footerRef) {
+    if (this.footerRef && this.isBrowser()) {
       window.removeEventListener('resize', this.updateFooterHeight);
     }
   }

@@ -74,10 +74,10 @@ listProducts(page: number = 0, size: number = 20): Observable<ProductPage> {
   }
 
   createProduct(request: ProductRequest): Observable<Product> {
-    console.log('[ProductService.createProduct] Received request');
-    console.log('[ProductService.createProduct] Images field:', request.images);
-    console.log('[ProductService.createProduct] Images is array?', Array.isArray(request.images));
-    console.log('[ProductService.createProduct] Images type:', typeof request.images);
+     ('[ProductService.createProduct] Received request');
+     ('[ProductService.createProduct] Images field:', request.images);
+     ('[ProductService.createProduct] Images is array?', Array.isArray(request.images));
+     ('[ProductService.createProduct] Images type:', typeof request.images);
     
     // Verify images before sending
     if (!Array.isArray(request.images)) {
@@ -85,13 +85,13 @@ listProducts(page: number = 0, size: number = 20): Observable<ProductPage> {
       throw new Error('Images must be an array');
     }
     
-    console.log('[ProductService.createProduct] Images count:', request.images.length);
+     ('[ProductService.createProduct] Images count:', request.images.length);
     request.images.forEach((img, i) => {
-      console.log(`[ProductService.createProduct] Image ${i}:`, img);
+       (`[ProductService.createProduct] Image ${i}:`, img);
     });
     
     // Log the exact JSON that will be sent in the HTTP body
-    console.log('[ProductService.createProduct] HTTP Body (stringified):', JSON.stringify(request, null, 2));
+     ('[ProductService.createProduct] HTTP Body (stringified):', JSON.stringify(request, null, 2));
     
     return this.http.post<Product>(this.apiUrl, request);
   }
@@ -165,7 +165,7 @@ listProducts(page: number = 0, size: number = 20): Observable<ProductPage> {
 
       if (validSizes.includes(sizeValue)) {
         params = params.set('itemSize', sizeValue); // ✅ FIXED: Use itemSize parameter
-        console.log('[ProductService] Sending valid size filter:', sizeValue);
+         ('[ProductService] Sending valid size filter:', sizeValue);
       } else {
         console.warn('[ProductService] Invalid size filter ignored:', filters.size);
       }
@@ -195,7 +195,7 @@ listProducts(page: number = 0, size: number = 20): Observable<ProductPage> {
     }
   }
 
-  console.log('[ProductService] FINAL API PARAMS:', {
+   ('[ProductService] FINAL API PARAMS:', {
     page,
     pageSize,
     filters: filters || {},

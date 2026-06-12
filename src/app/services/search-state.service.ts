@@ -15,6 +15,10 @@ export class SearchStateService {
   readonly history$: Observable<string[]> = this.historySubject.asObservable();
 
   private readonly clearSubject = new Subject<void>();
+
+  private isBrowser(): boolean {
+    return typeof window !== 'undefined';
+  }
   readonly clear$ = this.clearSubject.asObservable();
 
   get currentQuery(): string {
@@ -43,6 +47,9 @@ export class SearchStateService {
   }
 
   private loadQuery(): string {
+    if (!this.isBrowser()) {
+      return '';
+    }
     try {
       return localStorage.getItem(this.queryKey) || '';
     } catch {
@@ -51,6 +58,9 @@ export class SearchStateService {
   }
 
   private saveQuery(value: string): void {
+    if (!this.isBrowser()) {
+      return;
+    }
     try {
       localStorage.setItem(this.queryKey, value);
     } catch {
@@ -59,6 +69,9 @@ export class SearchStateService {
   }
 
   private loadHistory(): string[] {
+    if (!this.isBrowser()) {
+      return [];
+    }
     try {
       const raw = localStorage.getItem(this.historyKey);
       if (!raw) return [];
@@ -70,6 +83,9 @@ export class SearchStateService {
   }
 
   private saveHistory(value: string[]): void {
+    if (!this.isBrowser()) {
+      return;
+    }
     try {
       localStorage.setItem(this.historyKey, JSON.stringify(value));
     } catch {

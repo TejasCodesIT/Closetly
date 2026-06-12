@@ -113,8 +113,13 @@ export class CheckoutComponent implements OnInit {
         orders.forEach(order => {
           // Store purchased orders for chat access (product detail shows "Chat with Seller")
           try {
-            const existingRaw = localStorage.getItem('closetly_purchased_orders_v1');
-            const existing = existingRaw ? JSON.parse(existingRaw) : [];
+            const existing = (() => {
+              if (typeof window === 'undefined') {
+                return [];
+              }
+              const existingRaw = localStorage.getItem('closetly_purchased_orders_v1');
+              return existingRaw ? JSON.parse(existingRaw) : [];
+            })();
             const mapped = order.orderItems.map(item => ({
               productId: item.productId,
               orderId: order.id
@@ -130,7 +135,9 @@ export class CheckoutComponent implements OnInit {
               return filtered;
             }, []);
 
-            localStorage.setItem('closetly_purchased_orders_v1', JSON.stringify(merged));
+            if (typeof window !== 'undefined') {
+              localStorage.setItem('closetly_purchased_orders_v1', JSON.stringify(merged));
+            }
           } catch (e) {
             console.warn('Could not persist purchased orders for chat:', e);
           }

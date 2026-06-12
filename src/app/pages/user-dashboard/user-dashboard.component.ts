@@ -24,6 +24,10 @@ type DashboardSection = 'dashboard' | 'myBookings' | 'bookingRequests' | 'myProd
 })
 export class UserDashboardComponent implements OnInit {
   private readonly activeSectionStorageKey = 'activeSection';
+
+  private isBrowser(): boolean {
+    return typeof window !== 'undefined';
+  }
   activeSection: DashboardSection = 'dashboard';
 
   myRequests: Booking[] = [];
@@ -53,8 +57,10 @@ export class UserDashboardComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    const saved = localStorage.getItem(this.activeSectionStorageKey) as DashboardSection | null;
-    if (saved) this.activeSection = saved;
+    if (this.isBrowser()) {
+      const saved = localStorage.getItem(this.activeSectionStorageKey) as DashboardSection | null;
+      if (saved) this.activeSection = saved;
+    }
 
     this.loadCurrentUser();
     this.loadWishlist();
@@ -89,7 +95,9 @@ export class UserDashboardComponent implements OnInit {
 
   setSection(section: DashboardSection): void {
     this.activeSection = section;
-    localStorage.setItem(this.activeSectionStorageKey, section);
+    if (this.isBrowser()) {
+      localStorage.setItem(this.activeSectionStorageKey, section);
+    }
 
     if (section === 'myBookings') this.loadMyRequests();
     if (section === 'bookingRequests') this.loadMyProductBookings();
@@ -164,7 +172,7 @@ export class UserDashboardComponent implements OnInit {
   private showToast(message: string, type: 'success' | 'error' | 'info' = 'info'): void {
     this.toastMessage = message;
     this.toastType = type;
-    window.setTimeout(() => {
+    setTimeout(() => {
       this.toastMessage = null;
     }, 2400);
   }
@@ -289,7 +297,7 @@ export class UserDashboardComponent implements OnInit {
     this.wishlistService.removeFromWishlist(productId).subscribe({
       next: () => {
         // The service already updates the subject, so the UI will update automatically
-        console.log('Item removed from wishlist');
+         ('Item removed from wishlist');
       },
       error: (error) => {
         console.error('Error removing from wishlist:', error);

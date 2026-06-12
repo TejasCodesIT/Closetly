@@ -432,15 +432,9 @@ export class ListNewItemComponent implements OnInit {
         state: 'Maharashtra'
       };
 
-      // Log the final payload with detailed breakdown
-      console.log('[Product Creation] listingType:', this.listingType);
-      console.log('[Product Creation] isForSale calculation: listingType === BUY || BOTH?', this.listingType === 'BUY' || this.listingType === 'BOTH', '=> isForSale:', productRequest.isForSale);
-      console.log('[Product Creation] isForRent calculation: listingType === RENT || BOTH?', this.listingType === 'RENT' || this.listingType === 'BOTH', '=> isForRent:', productRequest.isForRent);
-      console.log('[Product Creation] productType:', productRequest.productType);
-      console.log('[Product Creation] salePrice:', productRequest.salePrice);
-      console.log('[Product Creation] rentPrice:', productRequest.rentPrice);
+  
       const jsonPayload = JSON.stringify(productRequest, null, 2);
-      console.log('[Product Creation] FINAL JSON PAYLOAD:', jsonPayload);
+ 
 
       // Submit product
       await firstValueFrom(this.productService.createProduct(productRequest));

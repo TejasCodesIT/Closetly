@@ -88,11 +88,9 @@ export class ProfileComponent implements OnInit {
   saveChanges(): void {
     if (this.editForm.invalid) return;
     const formData = this.editForm.value;
-    console.log('Updating profile:', formData);
     
     this.userService.updateProfile(formData).subscribe({
       next: (response: User) => {
-        console.log('Profile updated successfully:', response);
         this.currentUser = { ...this.currentUser, ...response } as User;
         this.editForm.patchValue({
           fullName: response.fullName,
