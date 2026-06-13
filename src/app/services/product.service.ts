@@ -1,17 +1,30 @@
-import { Injectable } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
+import { HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { environment } from '../../environments/environment';
-  import { map } from 'rxjs/operators';
+import { map } from 'rxjs/operators';
 import { Product, ProductRequest, ProductPage } from '../models/product.model';
+import { isPlatformServer } from '@angular/common';
+import { ApiBaseService } from './api-base.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ProductService {
-  private apiUrl = `${environment.apiUrl}/api/products`;
+  private static readonly PRODUCTS = 'products';
+  private static readonly IMAGES = 'images';
+  private isServer = false;
 
-  constructor(private http: HttpClient) {}
+  constructor(private api: ApiBaseService, @Inject(PLATFORM_ID) private platformId: Object) {
+    this.isServer = isPlatformServer(this.platformId);
+  }
+
+  private logRequest(method: string, url: string, extra?: any) {
+    try {
+      console.log(`[ProductService] ${this.isServer ? 'SSR' : 'BROWSER'} ${method} ->`, url, extra ?? '');
+    } catch (e) {
+      // swallow logging errors
+    }
+  }
 
 
   mapProduct(apiProduct: any): Product {
@@ -36,7 +49,8 @@ listProducts(page: number = 0, size: number = 20): Observable<ProductPage> {
     .set('page', page.toString())
     .set('size', size.toString());
 
-  return this.http.get<ProductPage>(this.apiUrl, { params }).pipe(
+  this.logRequest('GET', ProductService.PRODUCTS, { params });
+  return this.api.get<ProductPage>(ProductService.PRODUCTS, params).pipe(
     map((response: ProductPage) => ({
       ...response,
       products: response.products.map(p => this.mapProduct(p))
@@ -45,13 +59,18 @@ listProducts(page: number = 0, size: number = 20): Observable<ProductPage> {
 }
 
   getProduct(id: number): Observable<Product> {
-    return this.http.get<Product>(`${this.apiUrl}/${id}`).pipe(
+    
+    const getUrl = `${ProductService.PRODUCTS}/${id}`;
+    this.logRequest('GET', getUrl);
+    return this.api.get<Product>(getUrl).pipe(
       map(p => this.mapProduct(p))
     );
   }
 
   getMyProducts(): Observable<Product[]> {
-    return this.http.get<Product[]>(`${this.apiUrl}/mine`).pipe(
+    const myUrl = `${ProductService.PRODUCTS}/mine`;
+    this.logRequest('GET', myUrl);
+    return this.api.get<Product[]>(myUrl).pipe(
       map((products: Product[]) => (products ?? []).map(p => this.mapProduct(p)))
     );
   }
@@ -59,7 +78,9 @@ listProducts(page: number = 0, size: number = 20): Observable<ProductPage> {
   uploadImage(file: File): Observable<{url: string; publicId: string}> {
     const formData = new FormData();
     formData.append('file', file);
-    return this.http.post<{url: string; publicId: string; message: string; success: boolean}>(`${environment.apiUrl}/api/images/upload`, formData)
+    const uploadUrl = `${ProductService.IMAGES}/upload`;
+    this.logRequest('POST', uploadUrl);
+    return this.api.post<{url: string; publicId: string; message: string; success: boolean}>(uploadUrl, formData)
       .pipe(
         map(response => {
           if (!response.success) {
@@ -74,10 +95,10 @@ listProducts(page: number = 0, size: number = 20): Observable<ProductPage> {
   }
 
   createProduct(request: ProductRequest): Observable<Product> {
-     ('[ProductService.createProduct] Received request');
-     ('[ProductService.createProduct] Images field:', request.images);
-     ('[ProductService.createProduct] Images is array?', Array.isArray(request.images));
-     ('[ProductService.createProduct] Images type:', typeof request.images);
+    console.log('[ProductService.createProduct] Received request');
+    console.log('[ProductService.createProduct] Images field:', request.images);
+    console.log('[ProductService.createProduct] Images is array?', Array.isArray(request.images));
+    console.log('[ProductService.createProduct] Images type:', typeof request.images);
     
     // Verify images before sending
     if (!Array.isArray(request.images)) {
@@ -85,23 +106,28 @@ listProducts(page: number = 0, size: number = 20): Observable<ProductPage> {
       throw new Error('Images must be an array');
     }
     
-     ('[ProductService.createProduct] Images count:', request.images.length);
+    console.log('[ProductService.createProduct] Images count:', request.images.length);
     request.images.forEach((img, i) => {
-       (`[ProductService.createProduct] Image ${i}:`, img);
+      console.log(`[ProductService.createProduct] Image ${i}:`, img);
     });
     
     // Log the exact JSON that will be sent in the HTTP body
-     ('[ProductService.createProduct] HTTP Body (stringified):', JSON.stringify(request, null, 2));
+    console.log('[ProductService.createProduct] HTTP Body (stringified):', JSON.stringify(request, null, 2));
     
-    return this.http.post<Product>(this.apiUrl, request);
+    this.logRequest('POST', ProductService.PRODUCTS, { body: request });
+    return this.api.post<Product>(ProductService.PRODUCTS, request);
   }
 
   updateProduct(id: number, request: ProductRequest): Observable<Product> {
-    return this.http.put<Product>(`${this.apiUrl}/${id}`, request);
+    const putUrl = `${ProductService.PRODUCTS}/${id}`;
+    this.logRequest('PUT', putUrl, { body: request });
+    return this.api.put<Product>(putUrl, request);
   }
 
   deleteProduct(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}/${id}`);
+    const delUrl = `${ProductService.PRODUCTS}/${id}`;
+    this.logRequest('DELETE', delUrl);
+    return this.api.delete<void>(delUrl);
   }
 
   getNearbyProducts(lat: number, lng: number, radiusKm: number = 20, page: number = 0, size: number = 20, sort: string = 'distance'): Observable<ProductPage> {
@@ -113,7 +139,9 @@ listProducts(page: number = 0, size: number = 20): Observable<ProductPage> {
       .set('size', size.toString())
       .set('sort', sort);
 
-    return this.http.get<ProductPage>(`${this.apiUrl}/nearby`, { params }).pipe(
+    const nearbyUrl = `${ProductService.PRODUCTS}/nearby`;
+    this.logRequest('GET', nearbyUrl, { params });
+    return this.api.get<ProductPage>(nearbyUrl, params).pipe(
       map((response: ProductPage) => ({
         ...response,
         products: response.products.map(p => this.mapProduct(p))
@@ -123,10 +151,12 @@ listProducts(page: number = 0, size: number = 20): Observable<ProductPage> {
 
   searchProducts(page: number = 0, pageSize: number = 20, filters?: any): Observable<ProductPage> {
 
+    
   let params = new HttpParams()
     .set('page', page.toString())
-    .set('sizePerPage', pageSize.toString()); // ✅ FIXED: Use correct backend param name
+    .set('size', pageSize.toString()); // ✅ FIXED: Use correct backend param name
 
+    
   if (filters) {
     // ✅ VALIDATION LAYER: Clean invalid filters before sending
     if (filters.size && typeof filters.size === 'number') {
@@ -165,7 +195,7 @@ listProducts(page: number = 0, size: number = 20): Observable<ProductPage> {
 
       if (validSizes.includes(sizeValue)) {
         params = params.set('itemSize', sizeValue); // ✅ FIXED: Use itemSize parameter
-         ('[ProductService] Sending valid size filter:', sizeValue);
+        console.log('[ProductService] Sending valid size filter:', sizeValue);
       } else {
         console.warn('[ProductService] Invalid size filter ignored:', filters.size);
       }
@@ -195,14 +225,16 @@ listProducts(page: number = 0, size: number = 20): Observable<ProductPage> {
     }
   }
 
-   ('[ProductService] FINAL API PARAMS:', {
+  console.log('[ProductService] FINAL API PARAMS:', {
     page,
     pageSize,
     filters: filters || {},
     params: params.keys()
   });
 
-  return this.http.get<ProductPage>(`${this.apiUrl}/search`, { params }).pipe(
+  const searchUrl = `${ProductService.PRODUCTS}/search`;
+  this.logRequest('GET', searchUrl, { params });
+  return this.api.get<ProductPage>(searchUrl, params).pipe(
   map((response: ProductPage) => ({
     ...response,
     products: response.products.map(p => this.mapProduct(p))

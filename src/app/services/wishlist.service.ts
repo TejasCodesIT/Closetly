@@ -1,27 +1,32 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { isPlatformBrowser } from '@angular/common';
 import { BehaviorSubject, Observable, forkJoin, of } from 'rxjs';
 import { catchError, tap } from 'rxjs/operators';
 import { WishlistItem, AddToWishlistRequest, WishlistCheckResponse } from '../models/wishlist.model';
-import { environment } from '../../environments/environment';
 import { AuthService } from './auth.service';
+import { ApiBaseService } from './api-base.service';
 
 const GUEST_WISHLIST_KEY = 'closetly_guest_wishlist';
 
 @Injectable({
   providedIn: 'root'
 })
-export class WishlistService {
-  private apiUrl = `${environment.apiUrl}/api/wishlist`;
+export class WishlistService extends ApiBaseService {
+  protected resource = 'wishlist';
   private wishlistSubject = new BehaviorSubject<WishlistItem[]>([]);
   public wishlist$ = this.wishlistSubject.asObservable();
   private lastAuthState = false;
+  private isBrowser: boolean;
 
-  private isBrowser(): boolean {
-    return typeof window !== 'undefined';
-  }
-
-  constructor(private http: HttpClient, private authService: AuthService) {
+  constructor(
+    http: HttpClient,
+    @Inject(PLATFORM_ID) platformId: Object,
+    private authService: AuthService
+  ) {
+    super(http, platformId);
+    this.isBrowser = isPlatformBrowser(platformId);
+    
     // Watch for login state changes to sync guest wishlist
     this.lastAuthState = this.authService.isAuthenticated();
 
@@ -70,11 +75,11 @@ export class WishlistService {
     if (!this.authService.isAuthenticated()) {
       return of(this.loadGuestWishlistItems());
     }
-    return this.http.get<WishlistItem[]>(this.apiUrl);
+    return this.get<WishlistItem[]>(`${this.resource}`);
   }
 
   private loadGuestWishlistIds(): number[] {
-    if (!this.isBrowser()) {
+    if (!this.isBrowser) {
       return [];
     }
     try {
@@ -91,7 +96,7 @@ export class WishlistService {
   }
 
   private saveGuestWishlistIds(ids: number[]): void {
-    if (!this.isBrowser()) {
+    if (!this.isBrowser) {
       return;
     }
     try {
@@ -102,7 +107,7 @@ export class WishlistService {
   }
 
   private clearGuestWishlist(): void {
-    if (!this.isBrowser()) {
+    if (!this.isBrowser) {
       return;
     }
     try {
@@ -191,7 +196,7 @@ export class WishlistService {
     }
 
     const request: AddToWishlistRequest = { productId };
-    return this.http.post<WishlistItem>(`${this.apiUrl}/add`, request).pipe(
+    return this.post<WishlistItem>(`${this.resource}/add`, request).pipe(
       tap((newItem) => {
         const currentItems = this.wishlistSubject.value;
         this.wishlistSubject.next([...currentItems, newItem]);
@@ -215,7 +220,7 @@ export class WishlistService {
       return of(void 0);
     }
 
-    return this.http.delete<void>(`${this.apiUrl}/remove/${productId}`).pipe(
+    return this.delete<void>(`${this.resource}/remove/${productId}`).pipe(
       tap(() => {
         const currentItems = this.wishlistSubject.value;
         const updatedItems = currentItems.filter(item => item.productId !== productId);
@@ -232,7 +237,7 @@ export class WishlistService {
     if (!this.authService.isAuthenticated()) {
       return of({ inWishlist: this.isInWishlist(productId) });
     }
-    return this.http.get<WishlistCheckResponse>(`${this.apiUrl}/check/${productId}`);
+    return this.get<WishlistCheckResponse>(`${this.resource}/check/${productId}`);
   }
 
   isInWishlist(productId: number): boolean {

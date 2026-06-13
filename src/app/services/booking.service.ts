@@ -1,48 +1,52 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { environment } from   '../../environments/environment';
 import { BookingRequest, Booking } from '../models/booking.model';
+import { ApiBaseService } from './api-base.service';
 
 @Injectable({
   providedIn: 'root'
 })
-export class BookingService {
-  private apiUrl = `${environment.apiUrl}/api/bookings`;
+export class BookingService extends ApiBaseService {
+  protected resource = 'bookings';
 
-  constructor(private http: HttpClient) {}
+  constructor(
+    http: HttpClient,
+    @Inject(PLATFORM_ID) platformId: Object
+  ) {
+    super(http, platformId);
+  }
 
   createBooking(request: BookingRequest): Observable<Booking> {
-    return this.http.post<Booking>(this.apiUrl, request);
+    return this.post<Booking>(`${this.resource}`, request);
   }
 
   getBookingsForProduct(productId: number): Observable<Booking[]> {
-    return this.http.get<Booking[]>(`${this.apiUrl}/product/${productId}`);
+    return this.get<Booking[]>(`${this.resource}/product/${productId}`);
   }
 
   getUserBookings(): Observable<Booking[]> {
-    return this.http.get<Booking[]>(`${this.apiUrl}/user`);
+    return this.get<Booking[]>(`${this.resource}/user`);
   }
 
-
   getMyRequests(): Observable<Booking[]> {
-    return this.http.get<Booking[]>(`${this.apiUrl}/my-requests`);
+    return this.get<Booking[]>(`${this.resource}/my-requests`);
   }
 
   // Seller view: bookings on my products
   getMyProductBookings(): Observable<Booking[]> {
-    return this.http.get<Booking[]>(`${this.apiUrl}/my-products`);
+    return this.get<Booking[]>(`${this.resource}/my-products`);
   }
 
   approveBooking(bookingId: number): Observable<Booking> {
-    return this.http.post<Booking>(`${this.apiUrl}/${bookingId}/approve`, {});
+    return this.post<Booking>(`${this.resource}/${bookingId}/approve`, {});
   }
 
   rejectBooking(bookingId: number): Observable<Booking> {
-    return this.http.post<Booking>(`${this.apiUrl}/${bookingId}/reject`, {});
+    return this.post<Booking>(`${this.resource}/${bookingId}/reject`, {});
   }
 
   cancelBooking(bookingId: number, reason: string): Observable<Booking> {
-    return this.http.put<Booking>(`${this.apiUrl}/${bookingId}/cancel?reason=${encodeURIComponent(reason)}`, {});
+    return this.put<Booking>(`${this.resource}/${bookingId}/cancel?reason=${encodeURIComponent(reason)}`, {});
   }
 }

@@ -1,8 +1,8 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
 import { Observable } from 'rxjs';
-import { environment } from '../../environments/environment';
 import { SupportRequestPayload } from '../models/support-request.model';
+import { ApiBaseService } from './api-base.service';
 
 export interface SupportResponse {
   message: string;
@@ -11,12 +11,17 @@ export interface SupportResponse {
 @Injectable({
   providedIn: 'root'
 })
-export class SupportService {
-  private apiUrl = `${environment.apiUrl}/api/support`;
+export class SupportService extends ApiBaseService {
+  protected resource = 'support';
 
-  constructor(private http: HttpClient) {}
+  constructor(
+    http: HttpClient,
+    @Inject(PLATFORM_ID) platformId: Object
+  ) {
+    super(http, platformId);
+  }
 
   submitSupportRequest(payload: SupportRequestPayload): Observable<SupportResponse> {
-    return this.http.post<SupportResponse>(this.apiUrl, payload);
+    return this.post<SupportResponse>(`${this.resource}`, payload);
   }
 }

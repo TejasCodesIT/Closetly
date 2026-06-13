@@ -272,6 +272,7 @@ export class MessagesComponent implements OnInit, OnDestroy {
       this.scrollAnchor.nativeElement.scrollIntoView({
         behavior: 'smooth',
         block: 'end'
+        
       });
     });
   }

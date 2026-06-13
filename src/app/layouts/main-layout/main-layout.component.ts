@@ -1,6 +1,7 @@
-import { Component, OnInit, AfterViewInit, ElementRef, ViewChild, OnDestroy } from '@angular/core';
+import { Component, OnInit, AfterViewInit, ElementRef, ViewChild, OnDestroy, Inject, PLATFORM_ID } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterOutlet } from '@angular/router';
+import { isPlatformBrowser } from '@angular/common';
 import { Subscription } from 'rxjs';
 import { HeaderComponent } from '../../components/header/header.component';
 import { SidebarComponent } from '../../components/sidebar/sidebar.component';
@@ -21,20 +22,22 @@ export class MainLayoutComponent implements OnInit, AfterViewInit, OnDestroy {
   sidebarCollapsed = false;
   private subscriptions = new Subscription();
 
-  private isBrowser(): boolean {
-    return typeof window !== 'undefined';
-  }
+  private isBrowser: boolean;
   @ViewChild('appFooter', { read: ElementRef }) footerRef?: ElementRef<HTMLElement>;
   private resizeObserver?: ResizeObserver;
 
   constructor(
     public layout: LayoutService,
     private bookingService: BookingService,
-    private authService: AuthService
-  ) {}
+    private authService: AuthService,
+    @Inject(PLATFORM_ID) private platformId: Object
+  ) {
+    this.isBrowser = isPlatformBrowser(this.platformId);
+  }
 
   ngOnInit(): void {
-    if (this.authService.isAuthenticated()) {
+    // Only fetch booking data in browser to avoid blocking SSR
+    if (this.isBrowser && this.authService.isAuthenticated()) {
       this.bookingService.getMyProductBookings().subscribe({
         next: (bookings) => {
           this.pendingRequestsCount = bookings.filter(b => b.status === 'PENDING').length;
@@ -68,9 +71,11 @@ export class MainLayoutComponent implements OnInit, AfterViewInit, OnDestroy {
   ngAfterViewInit(): void {
     if (!this.footerRef) return;
     this.updateFooterHeight();
-    this.resizeObserver = new ResizeObserver(this.updateFooterHeight);
-    this.resizeObserver.observe(this.footerRef.nativeElement);
-    if (this.isBrowser()) {
+
+    // Only observe resize changes in browser
+    if (this.isBrowser) {
+      this.resizeObserver = new ResizeObserver(this.updateFooterHeight);
+      this.resizeObserver.observe(this.footerRef.nativeElement);
       window.addEventListener('resize', this.updateFooterHeight);
     }
   }
@@ -78,7 +83,7 @@ export class MainLayoutComponent implements OnInit, AfterViewInit, OnDestroy {
   ngOnDestroy(): void {
     this.subscriptions.unsubscribe();
     this.resizeObserver?.disconnect();
-    if (this.footerRef && this.isBrowser()) {
+    if (this.footerRef && this.isBrowser) {
       window.removeEventListener('resize', this.updateFooterHeight);
     }
   }

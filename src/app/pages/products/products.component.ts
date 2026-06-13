@@ -1,5 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ActivatedRoute } from '@angular/router';
@@ -12,6 +11,19 @@ import { ProductCardComponent } from '../../components/product-card/product-card
 import { MobileFilterPanelComponent } from '../../components/mobile-filter-panel/mobile-filter-panel.component';
 import { SearchStateService } from '../../services/search-state.service';
 import { Subscription } from 'rxjs';
+
+import {
+  Component,
+  OnInit,
+  OnDestroy,
+  Inject,
+  PLATFORM_ID
+} from '@angular/core';
+
+import {
+  CommonModule,
+  isPlatformBrowser
+} from '@angular/common';
 
 interface ProductSearchResponse {
   products: Product[];
@@ -71,6 +83,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
   priceMax: ''
 };
 
+
+
   sortOptions = [
     { value: 'newest', label: 'Newest' },
     { value: 'distance', label: 'Nearest First' },
@@ -122,11 +136,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
   private readonly subs = new Subscription();
 
   constructor(
-    private productService: ProductService,
-    private locationService: LocationService,
-    private route: ActivatedRoute,
-    private router: Router,
-    private searchState: SearchStateService
+   private productService: ProductService,
+  private locationService: LocationService,
+  private route: ActivatedRoute,
+  private router: Router,
+  private searchState: SearchStateService,
+  @Inject(PLATFORM_ID) private platformId: Object
   ) {}
 
   ngOnInit(): void {
@@ -191,17 +206,22 @@ export class ProductsComponent implements OnInit, OnDestroy {
     })
   );
 
-  if (!this.selectedLocation) {
-    // no preset location, attempt to get browser location
-    this.locationService.getCurrentLocationFromBrowser().catch((err) => {
-      this.locationError = err.message || 'Could not detect location. Please set location manually.';
+  if (
+  isPlatformBrowser(this.platformId) &&
+  !this.selectedLocation
+) {
+  this.locationService
+    .getCurrentLocationFromBrowser()
+    .catch((err) => {
+      this.locationError =
+        err.message || 'Could not detect location.';
       this.loadProducts();
     });
-  }
+}
 }
 
   loadProducts(): void {
-
+    const isBrowser = isPlatformBrowser(this.platformId);
     this.loading = true;
 
     // ✅ Build filters object including location
@@ -216,9 +236,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
       priceMin: this.priceMin || null,
       priceMax: this.priceMax || null,
       // ✅ NEW: Add location params if available
-      latitude: this.selectedLocation?.lat ?? null,
-      longitude: this.selectedLocation?.lng ?? null,
-      radius: this.selectedLocation ? 30 : null
+      latitude: isBrowser ? this.selectedLocation?.lat ?? null : null,
+longitude: isBrowser ? this.selectedLocation?.lng ?? null : null,
+radius: isBrowser && this.selectedLocation ? 30 : null
     };
 
 
@@ -347,10 +367,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
       this.updateUrlAndLoad();
 
-      window.scrollTo({
-        top: 0,
-        behavior: 'smooth'
-      });
+      if (typeof window !== 'undefined') {
+        window.scrollTo({
+          top: 0,
+          behavior: 'smooth'
+        });
+      }
     }
   }
 

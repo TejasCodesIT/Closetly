@@ -1,5 +1,6 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
 import { CanActivate, Router } from '@angular/router';
+import { isPlatformBrowser } from '@angular/common';
 import { AuthService } from '../services/auth.service';
 
 @Injectable({
@@ -8,12 +9,16 @@ import { AuthService } from '../services/auth.service';
 export class GuestGuard implements CanActivate {
   constructor(
     private authService: AuthService,
-    private router: Router
+    private router: Router,
+    @Inject(PLATFORM_ID) private platformId: Object
   ) {}
 
   canActivate(): boolean {
     if (this.authService.isAuthenticated()) {
-      this.router.navigate(['/home']);
+      // Only navigate on browser, not during SSR
+      if (isPlatformBrowser(this.platformId)) {
+        this.router.navigate(['/home']);
+      }
       return false;
     }
     return true;

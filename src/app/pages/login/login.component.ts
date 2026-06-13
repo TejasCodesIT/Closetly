@@ -6,6 +6,8 @@ import { AuthService } from '../../services/auth.service';
 import { CustomToastService } from '../../components/toast-container.component';
 import { LoginRequest } from '../../models/auth.model';
 import { getErrorMessage } from '../../utils/error.utils';
+import { Inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 
 @Component({
   selector: 'app-login',
