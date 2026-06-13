@@ -1,6 +1,7 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, Inject, PLATFORM_ID } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { isPlatformBrowser } from '@angular/common';
 import { ProductService } from '../../services/product.service';
 import { Product } from '../../models/product.model';
 import { ProductCardComponent } from '../../components/product-card/product-card.component';
@@ -115,13 +116,24 @@ export class HomeComponent implements OnInit, OnDestroy {
     'Sustainable Fashion', '5,000+ Sellers', 'Easy Returns'
   ];
 
-  constructor(private productService: ProductService) {}
+  private isBrowser: boolean;
+
+  constructor(
+    private productService: ProductService,
+    @Inject(PLATFORM_ID) private platformId: Object
+  ) {
+    this.isBrowser = isPlatformBrowser(this.platformId);
+  }
 
   ngOnInit(): void {
     this.loadProducts();
-    this.startCarousel();
-    this.startTestimonialRotation();
-    this.initScrollReveal();
+
+    // Only start browser-only animations when running in browser
+    if (this.isBrowser) {
+      this.startCarousel();
+      this.startTestimonialRotation();
+      this.initScrollReveal();
+    }
   }
 
   ngOnDestroy(): void {

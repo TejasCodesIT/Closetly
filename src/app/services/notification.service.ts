@@ -6,53 +6,64 @@ import { environment } from '../../environments/environment';
 import { Notification, NotificationEvent } from '../models/notification.model';
 import { Client, StompSubscription } from '@stomp/stompjs';
 import SockJS from 'sockjs-client';
+import { ApiBaseService } from './api-base.service';
 
 @Injectable({
   providedIn: 'root'
 })
-export class NotificationService {
-  private apiUrl = `${environment.apiUrl}/notifications`;
+export class NotificationService extends ApiBaseService {
+  protected resource = 'notifications';
   private wsUrl = environment.wsUrl;
 
   private stompClient: Client | null = null;
   private notificationSubject = new Subject<NotificationEvent>();
   public notifications$ = this.notificationSubject.asObservable();
   private subscription: StompSubscription | null = null;
+  private isBrowser: boolean;
 
   constructor(
-    private http: HttpClient,
-    @Inject(PLATFORM_ID) private platformId: Object
-  ) {}
+    http: HttpClient,
+    @Inject(PLATFORM_ID) platformId: Object
+  ) {
+    super(http, platformId);
+    this.isBrowser = isPlatformBrowser(platformId);
+  }
 
   getNotifications(userId: number): Observable<Notification[]> {
-    return this.http.get<Notification[]>(`${this.apiUrl}/user/${userId}`);
+    return this.get<Notification[]>(`${this.resource}/user/${userId}`);
   }
 
   getUserNotifications(): Observable<Notification[]> {
-    return this.http.get<Notification[]>(`${this.apiUrl}/user`);
+    return this.get<Notification[]>(`${this.resource}/user`);
   }
 
   clearAllNotifications(): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}/clear`);
+    return this.delete<void>(`${this.resource}/clear`);
   }
 
   createNotification(notification: Notification): Observable<Notification> {
-    return this.http.post<Notification>(this.apiUrl, notification);
+    return this.post<Notification>(`${this.resource}`, notification);
   }
 
-  connectWebSocket(): void {
+  async connectWebSocket(): Promise<void> {
     // Skip WebSocket connection on SSR - only on browser
-    if (!isPlatformBrowser(this.platformId)) {
+    if (!this.isBrowser) {
       return;
     }
 
-    if (this.stompClient) {
+    if (this.stompClient && this.stompClient.active) {
       return;
     }
+
+    const token = this.isBrowser
+      ? localStorage.getItem('accessToken')
+      : null;
+
+    const { default: SockJS } = await import('sockjs-client');
 
     this.stompClient = new Client({
-      brokerURL: this.wsUrl,
-      connectHeaders: {},
+      webSocketFactory: () => new SockJS(this.wsUrl),
+      connectHeaders: token ? { Authorization: `Bearer ${token}` } : undefined,
       debug: (str) => {
         console.log('[STOMP Notifications]', str);
       },
@@ -67,6 +78,10 @@ export class NotificationService {
 
     this.stompClient.onStompError = (frame) => {
       console.error('Notification WebSocket STOMP error:', frame);
+    };
+
+    this.stompClient.onWebSocketError = (error) => {
+      console.error('Notification WebSocket error:', error);
     };
 
     this.stompClient.activate();
@@ -95,7 +110,7 @@ export class NotificationService {
     }
     if (this.stompClient) {
       this.stompClient.deactivate();
-       ('Disconnected from Notification WebSocket');
+      console.log('Disconnected from Notification WebSocket');
     }
   }
 }

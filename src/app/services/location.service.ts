@@ -1,9 +1,9 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
 import { BehaviorSubject, Observable, throwError, firstValueFrom } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
-import { HttpClient } from '@angular/common/http';
 import { LocationModel } from '../models/location.model';
 import { environment } from '../../environments/environment';
+import { ApiBaseService } from './api-base.service';
 
 const STORAGE_KEY = 'selectedLocation';
 const OPENCAGE_API_KEY = environment.opencageApiKey;
@@ -15,7 +15,7 @@ export class LocationService {
   private readonly locationSubject = new BehaviorSubject<LocationModel | null>(this.loadLocationFromStorage());
   readonly location$: Observable<LocationModel | null> = this.locationSubject.asObservable();
 
-  constructor(private http: HttpClient) {}
+  constructor(private api: ApiBaseService, @Inject(PLATFORM_ID) private platformId: Object) {}
 
   private isBrowser(): boolean {
     return typeof window !== 'undefined';
@@ -150,7 +150,7 @@ export class LocationService {
 
   reverseGeocode(lat: number, lng: number): Observable<LocationModel> {
     const url = `https://api.opencagedata.com/geocode/v1/json?q=${encodeURIComponent(lat + "," + lng)}&key=${OPENCAGE_API_KEY}`;
-    return this.http.get<any>(url).pipe(
+    return this.api.get<any>(url).pipe(
       map(response => {
         const first = response?.results?.[0];
         if (!first) {
@@ -169,7 +169,7 @@ export class LocationService {
 
   searchCity(query: string): Observable<LocationModel> {
     const url = `https://api.opencagedata.com/geocode/v1/json?q=${encodeURIComponent(query)}&key=${OPENCAGE_API_KEY}`;
-    return this.http.get<any>(url).pipe(
+    return this.api.get<any>(url).pipe(
       map(response => {
         const first = response?.results?.[0];
         if (!first) {

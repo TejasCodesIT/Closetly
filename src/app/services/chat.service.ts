@@ -6,12 +6,13 @@ import { environment } from '../../environments/environment';
 import { CreateChatRoomRequest, ChatRoomPreview, Message, WebSocketMessage } from '../models/chat.model';
 import { Client, StompSubscription } from '@stomp/stompjs';
 import { catchError, tap } from 'rxjs/operators';
+import { ApiBaseService } from './api-base.service';
 
 @Injectable({
   providedIn: 'root'
 })
-export class ChatService {
-  private apiUrl = `${environment.apiUrl}/chat`;
+export class ChatService extends ApiBaseService {
+  protected resource = 'chat';
   private wsUrl = environment.wsUrl;
 
   private stompClient: Client | null = null;
@@ -32,13 +33,14 @@ export class ChatService {
   private roomsSubject = new BehaviorSubject<ChatRoomPreview[]>([]);
   public rooms$ = this.roomsSubject.asObservable();
 
-  constructor(
-    private http: HttpClient,
-    @Inject(PLATFORM_ID) private platformId: Object
-  ) {}
+  private isBrowser: boolean;
 
-  private isBrowser(): boolean {
-    return isPlatformBrowser(this.platformId);
+  constructor(
+    http: HttpClient,
+    @Inject(PLATFORM_ID) platformId: Object
+  ) {
+    super(http, platformId);
+    this.isBrowser = isPlatformBrowser(platformId);
   }
 
   private normalizeWsUrl(url: string): string {
@@ -47,16 +49,16 @@ export class ChatService {
   }
 
   sendMessage(message: Message): Observable<Message> {
-    return this.http.post<Message>(`${this.apiUrl}/message`, message);
+    return this.post<Message>(`${this.resource}/message`, message);
   }
 
   getMessages(chatRoomId: number): Observable<Message[]> {
-    return this.http.get<Message[]>(`${this.apiUrl}/room/${chatRoomId}`);
+    return this.get<Message[]>(`${this.resource}/room/${chatRoomId}`);
   }
 
   // Backend: GET /api/chat/rooms
   getChatRooms(): Observable<ChatRoomPreview[]> {
-    return this.http.get<ChatRoomPreview[]>(`${this.apiUrl}/rooms`).pipe(
+    return this.get<ChatRoomPreview[]>(`${this.resource}/rooms`).pipe(
       tap(rooms => this.roomsSubject.next(rooms)),
       catchError(err => {
         console.error('Error loading chat rooms:', err);
@@ -69,7 +71,7 @@ export class ChatService {
   // Backend: POST /api/chat/room
   // Create (or get) a chat room for a buyer + product
   createChatRoom(productId: number) {
-    return this.http.post<any>(`${this.apiUrl}/room`, {
+      return this.post<any>(`${this.resource}/room`, {
       productId
      
     });
@@ -77,21 +79,21 @@ export class ChatService {
 
   // Backend: GET /api/chat/user
   getMyRooms(): Observable<any[]> {
-    return this.http.get<any[]>(`${this.apiUrl}/user`);
+    return this.get<any[]>(`${this.resource}/user`);
   }
 
   // Backend: POST /api/chat/room  (create or get)
   createOrGetChatRoom(body: CreateChatRoomRequest): Observable<{ id: number }> {
-    return this.http.post<{ id: number }>(`${this.apiUrl}/room`, body);
+    return this.post<{ id: number }>(`${this.resource}/room`, body);
   }
 
   // Backend: POST /api/chat/create-or-get (by bookingId only)
   createOrGetChatRoomByBooking(bookingId: number): Observable<{ id: number }> {
-    return this.http.post<{ id: number }>(`${this.apiUrl}/create-or-get`, { bookingId });
+    return this.post<{ id: number }>(`${this.resource}/create-or-get`, { bookingId });
   }
 
   async connectWebSocket(roomId?: number): Promise<void> {
-    if (!this.isBrowser()) {
+    if (!this.isBrowser) {
       return;
     }
 
@@ -116,7 +118,7 @@ export class ChatService {
     this.connectedSubject.next(false);
     this.connectionStateSubject.next('connecting');
 
-    const token = this.isBrowser()
+    const token = this.isBrowser
       ? localStorage.getItem('accessToken')
       : null;
 
@@ -211,7 +213,7 @@ export class ChatService {
     if (this.stompClient) {
       this.manualDisconnect = true;
       this.stompClient.deactivate();
-       ('Disconnected from WebSocket');
+      console.log('Disconnected from WebSocket');
       this.connectedSubject.next(false);
       this.connectionStateSubject.next('disconnected');
     }

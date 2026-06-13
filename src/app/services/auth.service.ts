@@ -5,19 +5,19 @@ import { BehaviorSubject, Observable, EMPTY, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { AuthResponse, LoginRequest, RegisterRequest, ResetPasswordRequest, ForgotPasswordRequest, User } from '../models/auth.model';
 import { UserService } from './user.service';
+import { ApiBaseService } from './api-base.service';
 
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
-private readonly apiUrl = '/api/auth';
-
-private currentUserSubject = new BehaviorSubject<User | null>(this.getUserFromStorage());
+  private static readonly AUTH = 'auth';
+  private currentUserSubject = new BehaviorSubject<User | null>(this.getUserFromStorage());
   public currentUser$ = this.currentUserSubject.asObservable();
 
   constructor(
-    private http: HttpClient,
+    private api: ApiBaseService,
     private userService: UserService,
     @Inject(PLATFORM_ID) private platformId: Object
   ) {}
@@ -27,14 +27,14 @@ private currentUserSubject = new BehaviorSubject<User | null>(this.getUserFromSt
   }
 
   register(request: RegisterRequest): Observable<AuthResponse> {
-    return this.http.post<AuthResponse>(`${this.apiUrl}/register`, request)
+    return this.api.post<AuthResponse>(`${AuthService.AUTH}/register`, request)
       .pipe(
         tap(response => this.storeToken(response.accessToken))
       );
   }
 
  login(request: LoginRequest): Observable<AuthResponse> {
-  return this.http.post<AuthResponse>(`${this.apiUrl}/login`, request)
+  return this.api.post<AuthResponse>(`${AuthService.AUTH}/login`, request)
     .pipe(
       tap(response => {
         this.storeToken(response.accessToken);
@@ -43,15 +43,15 @@ private currentUserSubject = new BehaviorSubject<User | null>(this.getUserFromSt
     );
 }
   forgotPassword(request: ForgotPasswordRequest): Observable<any> {
-    return this.http.post<any>(`${this.apiUrl}/forgot-password`, request);
+    return this.api.post<any>(`${AuthService.AUTH}/forgot-password`, request);
   }
 
   resetPassword(request: ResetPasswordRequest): Observable<any> {
-    return this.http.post<any>(`${this.apiUrl}/reset-password`, request);
+    return this.api.post<any>(`${AuthService.AUTH}/reset-password`, request);
   }
 
   verifyEmail(token: string): Observable<any> {
-    return this.http.post<any>(`${this.apiUrl}/verify-email`, { token });
+    return this.api.post<any>(`${AuthService.AUTH}/verify-email`, { token });
   }
 
   loadCurrentUser(): void {
@@ -59,7 +59,7 @@ private currentUserSubject = new BehaviorSubject<User | null>(this.getUserFromSt
       return;
     }
 
-    this.http.get<User>(`${this.apiUrl}/me`).subscribe({
+    this.api.get<User>(`${AuthService.AUTH}/me`).subscribe({
       next: (user) => {
         localStorage.setItem('currentUser', JSON.stringify(user));
         this.currentUserSubject.next(user);
@@ -77,7 +77,7 @@ private currentUserSubject = new BehaviorSubject<User | null>(this.getUserFromSt
       return EMPTY as Observable<User>;
     }
 
-    return this.http.get<User>(`${this.apiUrl}/me`).pipe(
+    return this.api.get<User>(`${AuthService.AUTH}/me`).pipe(
       tap((user) => {
         localStorage.setItem('currentUser', JSON.stringify(user));
         this.currentUserSubject.next(user);

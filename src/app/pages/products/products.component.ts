@@ -387,10 +387,12 @@ radius: isBrowser && this.selectedLocation ? 30 : null
 
       this.updateUrlAndLoad();
 
-      window.scrollTo({
-        top: 0,
-        behavior: 'smooth'
-      });
+      if (typeof window !== 'undefined') {
+        window.scrollTo({
+          top: 0,
+          behavior: 'smooth'
+        });
+      }
     }
   }
 

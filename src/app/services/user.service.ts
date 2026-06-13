@@ -1,47 +1,46 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { isPlatformBrowser } from '@angular/common';
 import { BehaviorSubject, Observable } from 'rxjs';
-import { environment } from '../../environments/environment';
 import { User } from '../models/auth.model';
+import { ApiBaseService } from './api-base.service';
 
 @Injectable({
   providedIn: 'root'
 })
-export class UserService {
-  private apiUrl = `${environment.apiUrl}/users`;
-
+export class UserService extends ApiBaseService {
+  protected resource = 'users';
   private userSubject = new BehaviorSubject<User | null>(null);
   user$ = this.userSubject.asObservable();
+  private isBrowser: boolean;
 
-  private isBrowser(): boolean {
-    return typeof window !== 'undefined';
+  constructor(
+    http: HttpClient,
+    @Inject(PLATFORM_ID) platformId: Object
+  ) {
+    super(http, platformId);
+    this.isBrowser = isPlatformBrowser(platformId);
+    this.loadUserFromStorage();
   }
 
-  constructor(private http: HttpClient) {
-    // Load user from localStorage on service initialization
-    if (this.isBrowser()) {
+  private loadUserFromStorage(): void {
+    if (!this.isBrowser) return;
+    try {
       const storedUser = localStorage.getItem('user');
       if (storedUser) {
-        try {
-          const user = JSON.parse(storedUser);
-          this.userSubject.next(user);
-        } catch (error) {
-          console.error('Error parsing stored user:', error);
-          localStorage.removeItem('user');
-        }
+        const user = JSON.parse(storedUser);
+        this.userSubject.next(user);
       }
+    } catch (error) {
+      console.error('Error loading stored user:', error);
+      localStorage.removeItem('user');
     }
   }
 
-  setUser(user: User | null) {
-    if (!this.isBrowser()) {
-      this.userSubject.next(user);
-      return;
-    }
-
-    if (user) {
+  setUser(user: User | null): void {
+    if (user && this.isBrowser) {
       localStorage.setItem('user', JSON.stringify(user));
-    } else {
+    } else if (!user && this.isBrowser) {
       localStorage.removeItem('user');
     }
     this.userSubject.next(user);
@@ -52,27 +51,27 @@ export class UserService {
   }
 
   getUserByEmail(email: string): Observable<User> {
-    return this.http.get<User>(`${this.apiUrl}/by-email/${email}`);
+    return this.get<User>(`${this.resource}/by-email/${email}`);
   }
 
   getCurrentUser(): Observable<User> {
-    return this.http.get<User>(`${this.apiUrl}/me`);
+    return this.get<User>(`${this.resource}/me`);
   }
 
   changePassword(data: { currentPassword: string; newPassword: string }): Observable<any> {
-    return this.http.post<any>(`${this.apiUrl}/change-password`, data);
+    return this.post<any>(`${this.resource}/change-password`, data);
   }
 
   getUserStats(): Observable<{activeRentals: number, totalEarnings: number, closetValue: number}> {
-    return this.http.get<{activeRentals: number, totalEarnings: number, closetValue: number}>(`${this.apiUrl}/stats`);
+    return this.get<{activeRentals: number, totalEarnings: number, closetValue: number}>(`${this.resource}/stats`);
   }
 
   updateProfile(profileData: any): Observable<User> {
-    return this.http.put<User>(`${this.apiUrl}/profile`, profileData);
+    return this.put<User>(`${this.resource}/profile`, profileData);
   }
 
   uploadProfileImage(formData: FormData): Observable<User> {
-    return this.http.post<User>(`${this.apiUrl}/upload-profile-image`, formData);
+    return this.post<User>(`${this.resource}/upload-profile-image`, formData);
   }
 }
 

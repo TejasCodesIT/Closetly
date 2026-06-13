@@ -17,8 +17,15 @@ const backendUrl =
   process.env['BACKEND_URL'] || 'http://localhost:8080';
 const backendHost = new URL(backendUrl).host;
 
+const allowedHosts = process.env['NG_ALLOWED_HOSTS']
+  ? process.env['NG_ALLOWED_HOSTS']
+      .split(',')
+      .map((host) => host.trim())
+      .filter(Boolean)
+  : ['localhost', '127.0.0.1', '::1'];
+
 const app = express();
-const angularApp = new AngularNodeAppEngine();
+const angularApp = new AngularNodeAppEngine({ allowedHosts });
 
 /**
  * Debug logging

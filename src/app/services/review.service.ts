@@ -3,20 +3,21 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { ReviewRequest, Review } from '../models/review.model';
+import { ApiBaseService } from './api-base.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ReviewService {
-  private apiUrl = `${environment.apiUrl}/reviews`;
+  protected resource = 'reviews';
 
-  constructor(private http: HttpClient) {}
+  constructor(private api: ApiBaseService) {}
 
   createReview(request: ReviewRequest): Observable<Review> {
-    return this.http.post<Review>(this.apiUrl, request);
+    return this.api.post<Review>(`${this.resource}`, request);
   }
 
   getReviewsForProduct(productId: number): Observable<Review[]> {
-    return this.http.get<Review[]>(`${this.apiUrl}/product/${productId}`);
+    return this.api.get<Review[]>(`${this.resource}/product/${productId}`);
   }
 }
