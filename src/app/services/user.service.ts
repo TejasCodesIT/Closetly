@@ -4,6 +4,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { User } from '../models/auth.model';
 import { ApiBaseService } from './api-base.service';
+import { AUTH_STORAGE_KEYS } from '../constants/auth.constants';
 
 @Injectable({
   providedIn: 'root'
@@ -26,22 +27,22 @@ export class UserService extends ApiBaseService {
   private loadUserFromStorage(): void {
     if (!this.isBrowser) return;
     try {
-      const storedUser = localStorage.getItem('user');
+      const storedUser = localStorage.getItem(AUTH_STORAGE_KEYS.CURRENT_USER);
       if (storedUser) {
         const user = JSON.parse(storedUser);
         this.userSubject.next(user);
       }
     } catch (error) {
       console.error('Error loading stored user:', error);
-      localStorage.removeItem('user');
+      localStorage.removeItem(AUTH_STORAGE_KEYS.CURRENT_USER);
     }
   }
 
   setUser(user: User | null): void {
     if (user && this.isBrowser) {
-      localStorage.setItem('user', JSON.stringify(user));
+      localStorage.setItem(AUTH_STORAGE_KEYS.CURRENT_USER, JSON.stringify(user));
     } else if (!user && this.isBrowser) {
-      localStorage.removeItem('user');
+      localStorage.removeItem(AUTH_STORAGE_KEYS.CURRENT_USER);
     }
     this.userSubject.next(user);
   }

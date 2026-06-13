@@ -6,6 +6,7 @@ import { environment } from '../../environments/environment';
 import { AuthResponse, LoginRequest, RegisterRequest, ResetPasswordRequest, ForgotPasswordRequest, User } from '../models/auth.model';
 import { UserService } from './user.service';
 import { ApiBaseService } from './api-base.service';
+import { AUTH_STORAGE_KEYS } from '../constants/auth.constants';
 
 
 @Injectable({
@@ -27,16 +28,15 @@ export class AuthService {
   }
 
   register(request: RegisterRequest): Observable<AuthResponse> {
-    return this.api.post<AuthResponse>(`${AuthService.AUTH}/register`, request)
-      .pipe(
-        tap(response => this.storeToken(response.accessToken))
-      );
+    return this.api.post<AuthResponse>(`${AuthService.AUTH}/register`, request);
   }
 
  login(request: LoginRequest): Observable<AuthResponse> {
   return this.api.post<AuthResponse>(`${AuthService.AUTH}/login`, request)
     .pipe(
       tap(response => {
+        console.log('[Auth] Login successful, storing token with key:', AUTH_STORAGE_KEYS.ACCESS_TOKEN);
+        // Store token for WebSocket connections and HTTP requests
         this.storeToken(response.accessToken);
         this.loadCurrentUser(); // ✅ IMPORTANT
       })
@@ -61,7 +61,7 @@ export class AuthService {
 
     this.api.get<User>(`${AuthService.AUTH}/me`).subscribe({
       next: (user) => {
-        localStorage.setItem('currentUser', JSON.stringify(user));
+        localStorage.setItem(AUTH_STORAGE_KEYS.CURRENT_USER, JSON.stringify(user));
         this.currentUserSubject.next(user);
         this.userService.setUser(user);
       },
@@ -79,7 +79,7 @@ export class AuthService {
 
     return this.api.get<User>(`${AuthService.AUTH}/me`).pipe(
       tap((user) => {
-        localStorage.setItem('currentUser', JSON.stringify(user));
+        localStorage.setItem(AUTH_STORAGE_KEYS.CURRENT_USER, JSON.stringify(user));
         this.currentUserSubject.next(user);
         this.userService.setUser(user);
       })
@@ -88,39 +88,41 @@ export class AuthService {
 
   logout(): void {
     console.log('[Auth] Logging out user...');
+    this.api.post<any>(`${AuthService.AUTH}/logout`, {}).subscribe({
+      next: () => {
+        if (this.isBrowser()) {
+          console.log('[Auth] Removing token with key:', AUTH_STORAGE_KEYS.ACCESS_TOKEN);
+          localStorage.removeItem(AUTH_STORAGE_KEYS.CURRENT_USER);
+          localStorage.removeItem(AUTH_STORAGE_KEYS.ACCESS_TOKEN);
+        }
+        this.currentUserSubject.next(null);
+        this.userService.setUser(null);
+      },
+      error: (error) => {
+        console.error('Logout error:', error);
+        // Clear local state even if backend call fails
+        if (this.isBrowser()) {
+          console.log('[Auth] Removing token with key:', AUTH_STORAGE_KEYS.ACCESS_TOKEN);
+          localStorage.removeItem(AUTH_STORAGE_KEYS.CURRENT_USER);
+          localStorage.removeItem(AUTH_STORAGE_KEYS.ACCESS_TOKEN);
+        }
+        this.currentUserSubject.next(null);
+        this.userService.setUser(null);
+      }
+    });
+  }
+
+  // Clear invalid session state without calling logout endpoint
+  // Used when token validation fails during startup/refresh
+  clearInvalidSession(): void {
+    console.log('[Auth] Clearing invalid session state...');
     if (this.isBrowser()) {
-      localStorage.removeItem('accessToken');
-      localStorage.removeItem('currentUser');
+      localStorage.removeItem(AUTH_STORAGE_KEYS.CURRENT_USER);
+      localStorage.removeItem(AUTH_STORAGE_KEYS.ACCESS_TOKEN);
     }
     this.currentUserSubject.next(null);
     this.userService.setUser(null);
   }
-
-  private storeToken(token: string): void {
-    if (!this.isBrowser()) return;
-    localStorage.setItem('accessToken', token);
-    // this.decodeAndStoreUser(token);
-  }
-
-  // private decodeAndStoreUser(token: string): void {
-  //   try {
-  //     const payload = JSON.parse(atob(token.split('.')[1]));
-  //     const user: User = {
-  //       id: payload.sub || payload.user_id || 1,
-  //       email: payload.email || '',
-  //       fullName: payload.full_name || payload.name || '',
-  //       roles: payload.roles || ['USER'],
-
-  //       enabled: true,
-  //       deleted: false
-  //     };
-
-  //     localStorage.setItem('currentUser', JSON.stringify(user));
-  //     this.currentUserSubject.next(user);
-  //   } catch (e) {
-  //     console.error('Error decoding token:', e);
-  //   }
-  // }
 
  private getUserFromStorage(): User | null {
 
@@ -128,20 +130,14 @@ export class AuthService {
     return null;
   }
 
-  const user = localStorage.getItem('currentUser');
+  const user = localStorage.getItem(AUTH_STORAGE_KEYS.CURRENT_USER);
   return user ? JSON.parse(user) : null;
 }
 
-  getToken(): string | null {
-    if (!this.isBrowser()) {
-      return null;
-    }
-
-    return localStorage.getItem('accessToken');
-  }
-
   isAuthenticated(): boolean {
-    return !!this.getToken();
+    // With HttpOnly cookies, we check by trying to load the current user
+    // This method is kept for backward compatibility but may not be accurate
+    return !!this.currentUserSubject.value;
   }
 
  getCurrentUser(): Observable<User | null> {
@@ -150,5 +146,26 @@ export class AuthService {
 
   getUserId(): number {
     return this.currentUserSubject.value?.id || 0;
+  }
+
+  // Token management for both WebSocket and HTTP requests
+  private storeToken(token: string): void {
+    if (!this.isBrowser()) return;
+    localStorage.setItem(AUTH_STORAGE_KEYS.ACCESS_TOKEN, token);
+    console.log('[Auth] Token stored successfully');
+  }
+
+  getToken(): string | null {
+    if (!this.isBrowser()) {
+      return null;
+    }
+    const token = localStorage.getItem(AUTH_STORAGE_KEYS.ACCESS_TOKEN);
+    console.log('[Auth] Token retrieved:', !!token);
+    return token;
+  }
+
+  // Kept for backward compatibility with WebSocket services
+  getWebSocketToken(): string | null {
+    return this.getToken();
   }
 }

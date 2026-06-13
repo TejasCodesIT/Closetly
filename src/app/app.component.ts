@@ -29,22 +29,18 @@ export class AppComponent implements OnInit {
       return;
     }
 
-    const token = this.authService.getToken();
-
-    if (token) {
-      console.log('[App] Token found, refreshing current user...');
-      this.authService.validateToken().subscribe({
-        next: (user) => {
-          console.log('[App] Current user refreshed:', user.email);
-        },
-        error: (error) => {
-          console.log('[App] Token invalid or user refresh failed, logging out:', error?.message || error);
-          this.authService.logout();
-          this.router.navigate(['/login']);
-        }
-      });
-    } else {
-      console.log('[App] No token found');
-    }
+    // Try to validate token - check if stored token is still valid
+    console.log('[App] Validating current user session...');
+    this.authService.validateToken().subscribe({
+      next: (user) => {
+        console.log('[App] Current user refreshed successfully:', user.email);
+      },
+      error: (error) => {
+        console.log('[App] No valid session found (401/403), clearing invalid session state');
+        // Clear invalid session state but don't redirect - let auth guards handle routing
+        // This prevents automatic logout loops while ensuring clean state
+        this.authService.clearInvalidSession();
+      }
+    });
   }
 }

@@ -2,11 +2,9 @@ import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
 import { BehaviorSubject, Observable, throwError, firstValueFrom } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { LocationModel } from '../models/location.model';
-import { environment } from '../../environments/environment';
 import { ApiBaseService } from './api-base.service';
 
 const STORAGE_KEY = 'selectedLocation';
-const OPENCAGE_API_KEY = environment.opencageApiKey;
 
 @Injectable({
   providedIn: 'root'
@@ -149,18 +147,18 @@ export class LocationService {
   }
 
   reverseGeocode(lat: number, lng: number): Observable<LocationModel> {
-    const url = `https://api.opencagedata.com/geocode/v1/json?q=${encodeURIComponent(lat + "," + lng)}&key=${OPENCAGE_API_KEY}`;
+    const url = `location/reverse-geocode?lat=${lat}&lng=${lng}`;
     return this.api.get<any>(url).pipe(
       map(response => {
-        const first = response?.results?.[0];
-        if (!first) {
-          throw new Error('Reverse geocoding failed');
-        }
-        const comp = first.components || {};
-        const city = comp.city || comp.town || comp.village || comp.county || '';
-        const state = comp.state; 
-        const country = comp.country;
-        const location: LocationModel = { lat, lng, city, state, country };
+        const location: LocationModel = {
+          lat: response.lat,
+          lng: response.lng,
+          latitude: response.latitude,
+          longitude: response.longitude,
+          city: response.city || '',
+          state: response.state,
+          country: response.country
+        };
         return location;
       }),
       catchError(err => throwError(() => err))
@@ -168,25 +166,18 @@ export class LocationService {
   }
 
   searchCity(query: string): Observable<LocationModel> {
-    const url = `https://api.opencagedata.com/geocode/v1/json?q=${encodeURIComponent(query)}&key=${OPENCAGE_API_KEY}`;
+    const url = `location/search-city?query=${encodeURIComponent(query)}`;
     return this.api.get<any>(url).pipe(
       map(response => {
-        const first = response?.results?.[0];
-        if (!first) {
-          throw new Error('Location search returned no results.');
-        }
-        const comp = first.components || {};
-        const lat = first.geometry?.lat;
-        const lng = first.geometry?.lng;
-        const city = comp.city || comp.town || comp.village || comp.county || query;
-        const state = comp.state;
-        const country = comp.country;
-
-        if (!lat || !lng) {
-          throw new Error('Geocoding result is missing coordinates.');
-        }
-
-        const location: LocationModel = { lat, lng, city, state, country };
+        const location: LocationModel = {
+          lat: response.lat,
+          lng: response.lng,
+          latitude: response.latitude,
+          longitude: response.longitude,
+          city: response.city || query,
+          state: response.state,
+          country: response.country
+        };
         // This is a manual search selection
         this.setLocation(location, { manuallySelected: true, radius: 25 });
         return location;

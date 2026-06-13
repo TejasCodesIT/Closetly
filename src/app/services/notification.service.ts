@@ -7,6 +7,7 @@ import { Notification, NotificationEvent } from '../models/notification.model';
 import { Client, StompSubscription } from '@stomp/stompjs';
 import SockJS from 'sockjs-client';
 import { ApiBaseService } from './api-base.service';
+import { AuthService } from './auth.service';
 
 @Injectable({
   providedIn: 'root'
@@ -23,7 +24,8 @@ export class NotificationService extends ApiBaseService {
 
   constructor(
     http: HttpClient,
-    @Inject(PLATFORM_ID) platformId: Object
+    @Inject(PLATFORM_ID) platformId: Object,
+    private authService: AuthService
   ) {
     super(http, platformId);
     this.isBrowser = isPlatformBrowser(platformId);
@@ -56,7 +58,7 @@ export class NotificationService extends ApiBaseService {
     }
 
     const token = this.isBrowser
-      ? localStorage.getItem('accessToken')
+      ? this.authService.getWebSocketToken()
       : null;
 
     const { default: SockJS } = await import('sockjs-client');

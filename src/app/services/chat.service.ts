@@ -7,6 +7,7 @@ import { CreateChatRoomRequest, ChatRoomPreview, Message, WebSocketMessage } fro
 import { Client, StompSubscription } from '@stomp/stompjs';
 import { catchError, tap } from 'rxjs/operators';
 import { ApiBaseService } from './api-base.service';
+import { AuthService } from './auth.service';
 
 @Injectable({
   providedIn: 'root'
@@ -37,7 +38,8 @@ export class ChatService extends ApiBaseService {
 
   constructor(
     http: HttpClient,
-    @Inject(PLATFORM_ID) platformId: Object
+    @Inject(PLATFORM_ID) platformId: Object,
+    private authService: AuthService
   ) {
     super(http, platformId);
     this.isBrowser = isPlatformBrowser(platformId);
@@ -119,7 +121,7 @@ export class ChatService extends ApiBaseService {
     this.connectionStateSubject.next('connecting');
 
     const token = this.isBrowser
-      ? localStorage.getItem('accessToken')
+      ? this.authService.getWebSocketToken()
       : null;
 
     const { default: SockJS } = await import('sockjs-client');
