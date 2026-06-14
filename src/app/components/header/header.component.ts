@@ -243,6 +243,12 @@ toggleSidebar(): void {
     this.searchState.clearAll();
   }
 
+  get mobileLocationButtonAriaLabel(): string {
+    return this.selectedLocation?.city
+      ? `Current location: ${this.selectedLocation.city}. Open location selector.`
+      : 'Open location selector.';
+  }
+
   toggleLocationModal(): void {
     this.locationModalOpen = !this.locationModalOpen;
   }

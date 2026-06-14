@@ -55,24 +55,6 @@
   max-width: 1320px;
   margin: 0 auto;
   padding: 64px 40px 56px;
-
-  @media (max-width: 1100px) {
-    grid-template-columns: 1fr 1fr 1fr;
-    gap: 40px;
-    padding: 56px 32px 48px;
-  }
-
-  @media (max-width: 768px) {
-    grid-template-columns: 1fr 1fr;
-    gap: 32px;
-    padding: 48px 24px 40px;
-  }
-
-  @media (max-width: 480px) {
-    grid-template-columns: 1fr;
-    gap: 28px;
-    padding: 40px 20px 32px;
-  }
 }
 
 // ── Brand column ─────────────────────────────────────────────
@@ -80,14 +62,6 @@
   display: flex;
   flex-direction: column;
   gap: 20px;
-
-  @media (max-width: 1100px) {
-    grid-column: 1 / -1; // span full width on tablet
-  }
-
-  @media (max-width: 768px) {
-    grid-column: 1 / -1;
-  }
 }
 
 .brand-lockup {
@@ -149,6 +123,7 @@
   display: flex;
   gap: 10px;
   margin-top: 4px;
+  flex-wrap: wrap;
 }
 
 .social-btn {
@@ -163,6 +138,7 @@
   color: var(--text-muted);
   text-decoration: none;
   transition: all var(--transition);
+  flex-shrink: 0;
 
   svg {
     width: 16px;
@@ -182,7 +158,6 @@
 .footer-col {
   display: flex;
   flex-direction: column;
-  gap: 0;
 }
 
 .col-heading {
@@ -241,14 +216,6 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
-
-  @media (max-width: 1100px) {
-    grid-column: auto;
-  }
-
-  @media (max-width: 768px) {
-    grid-column: 1 / -1;
-  }
 }
 
 .newsletter-sub {
@@ -348,17 +315,6 @@
   justify-content: space-between;
   gap: 16px;
   flex-wrap: wrap;
-
-  @media (max-width: 768px) {
-    padding: 18px 24px;
-    flex-direction: column;
-    gap: 8px;
-    text-align: center;
-  }
-
-  @media (max-width: 480px) {
-    padding: 16px 20px;
-  }
 }
 
 .copyright {
@@ -395,175 +351,129 @@
   margin: 0;
   font-weight: 400;
 }
-/* ============================================================
-   RESPONSIVE — FOOTER
-============================================================ */
 
-/* ──────────────────────────────────────────────────────────
-   LARGE LAPTOPS / SMALL DESKTOPS
-────────────────────────────────────────────────────────── */
-@media (max-width: 1200px) {
 
+// ============================================================
+// RESPONSIVE
+// ============================================================
+
+// ── Large Desktop (≤ 1280px) ─────────────────────────────────
+@media (max-width: 1280px) {
   .footer-inner {
-    grid-template-columns: 1.5fr 1fr 1fr 1fr;
+    grid-template-columns: 1.8fr 1fr 1fr 1fr 1.4fr;
     gap: 36px;
-    padding: 56px 32px 48px;
+    padding: 56px 36px 48px;
   }
 
-  .footer-newsletter {
-    grid-column: 1 / -1;
-    max-width: 500px;
-  }
-
-  .brand-desc {
-    max-width: 100%;
-  }
+  .brand-desc { max-width: 100%; }
 }
 
-/* ──────────────────────────────────────────────────────────
-   TABLETS
-────────────────────────────────────────────────────────── */
-@media (max-width: 992px) {
-
+// ── Laptop (≤ 1100px) ────────────────────────────────────────
+@media (max-width: 1100px) {
   .footer-inner {
-    grid-template-columns: 1fr 1fr;
-    gap: 32px;
-    padding: 48px 28px 40px;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 36px 32px;
+    padding: 52px 32px 44px;
   }
 
-  .footer-brand {
-    grid-column: 1 / -1;
-  }
-
-  .footer-newsletter {
-    grid-column: 1 / -1;
-  }
-
-  .brand-name {
-    font-size: 20px;
-  }
-
-  .brand-desc {
-    font-size: 13px;
-    line-height: 1.7;
-  }
-
-  .col-heading {
-    margin-bottom: 16px;
-  }
-
-  .bottom-inner {
-    padding: 18px 28px;
-    gap: 12px;
-  }
+  .footer-brand     { grid-column: 1 / -1; }
+  .footer-newsletter { grid-column: 1 / -1; max-width: 480px; }
 }
 
-/* ──────────────────────────────────────────────────────────
-   MOBILE
-────────────────────────────────────────────────────────── */
+// ── Tablet (≤ 768px) ─────────────────────────────────────────
+// Switch to flex column — brand on top, link cols in a flex row, newsletter below
 @media (max-width: 768px) {
-
   .footer-inner {
-    grid-template-columns: 1fr;
+    display: flex;
+    flex-direction: column;
     gap: 28px;
-    padding: 42px 22px 34px;
+    padding: 40px 24px 32px;
   }
 
-  .footer-brand,
-  .footer-newsletter {
-    grid-column: auto;
+  // Brand sits full width at top
+  .footer-brand {
+    gap: 14px;
   }
 
-  .brand-lockup {
-    gap: 10px;
-  }
-
-  .brand-monogram {
-    width: 36px;
-    height: 36px;
-    font-size: 18px;
-  }
-
-  .brand-name {
-    font-size: 19px;
-  }
-
-  .brand-tag {
-    font-size: 8.5px;
-  }
-
-  .brand-desc {
-    font-size: 12.5px;
-    line-height: 1.65;
-  }
-
-  .social-row {
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-
-  .social-btn {
-    width: 34px;
-    height: 34px;
-
-    svg {
-      width: 15px;
-      height: 15px;
-    }
-  }
-
+  // Link cols: sit side-by-side in a row
   .footer-col {
-    gap: 2px;
+    flex: 1;
+    min-width: 0;
   }
 
-  .col-heading {
-    font-size: 9px;
-    letter-spacing: 0.18em;
-    margin-bottom: 14px;
+  // Wrap all 3 link cols into one horizontal row
+  // We target them as a group using a flex wrapper trick via :not selectors
+  .footer-col:nth-child(2),
+  .footer-col:nth-child(3),
+  .footer-col:nth-child(4) {
+    // These will be wrapped by a pseudo-row — handled below
   }
 
-  .col-links li a {
-    font-size: 13px;
-    padding: 5px 0;
+  // Since HTML can't change, use order + negative margin trick:
+  // Place all 3 cols in a horizontal flex sub-row
+  .footer-inner > .footer-col {
+    // Each col naturally stacks; we group them visually with a flex row wrapper
   }
 
-  .newsletter-sub {
-    font-size: 12px;
-    line-height: 1.6;
+  // ── Flex row for link cols ──
+  // Use display:contents-like approach: position cols in a shared row
+  // by wrapping with a known flex container trick
+  // Since we have no wrapper, we use CSS grid sub-layout on just those items:
+  .footer-inner {
+    display: flex;
+    flex-direction: column;
+
+    // Brand: natural order 1
+    .footer-brand   { order: 1; }
+
+    // Group the 3 link cols into a horizontal row using a nested flex trick
+    // We can't add a wrapper, so we use the "grid area" approach:
+    // Make inner a grid just for the cols section
   }
 
-  .newsletter-form {
-    border-radius: 9px;
-  }
+  // Cleanest approach without HTML change:
+  // Reset to a 2-row grid: row1 = brand, row2 = 3 cols side by side, row3 = newsletter
+  .footer-inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-rows: auto auto auto;
+    gap: 28px 20px;
+    padding: 40px 24px 32px;
 
-  .newsletter-input {
-    padding: 10px 12px;
-    font-size: 13px;
-  }
+    .footer-brand {
+      grid-column: 1 / -1;
+      grid-row: 1;
+      gap: 14px;
+    }
 
-  .newsletter-btn {
-    width: 42px;
+    // 3 link cols each take 1 column in row 2
+    .footer-col:nth-child(2) { grid-column: 1; grid-row: 2; }
+    .footer-col:nth-child(3) { grid-column: 2; grid-row: 2; }
+    .footer-col:nth-child(4) { grid-column: 3; grid-row: 2; }
 
-    svg {
-      width: 16px;
-      height: 16px;
+    .footer-newsletter {
+      grid-column: 1 / -1;
+      grid-row: 3;
+      gap: 12px;
     }
   }
 
-  .trust-item {
-    font-size: 11.5px;
+  .brand-name       { font-size: 20px; }
+  .brand-tag        { font-size: 9px; }
+  .brand-desc       { font-size: 13px; max-width: 100%; line-height: 1.7; }
+  .brand-monogram   { width: 36px; height: 36px; font-size: 18px; }
 
-    svg {
-      width: 14px;
-      height: 14px;
-    }
-  }
+  .col-heading      { font-size: 9px; letter-spacing: 0.16em; margin-bottom: 12px; }
+  .col-links li a   { font-size: 12.5px; padding: 4px 0; }
+
+  .newsletter-sub   { font-size: 12.5px; margin-top: 0; }
 
   .bottom-inner {
+    padding: 14px 24px;
     flex-direction: column;
+    align-items: center;
     text-align: center;
-    padding: 16px 22px;
-    gap: 10px;
+    gap: 8px;
   }
 
   .bottom-links {
@@ -574,125 +484,90 @@
 
   .copyright,
   .made-with,
-  .bottom-links a {
-    font-size: 11px;
-  }
+  .bottom-links a   { font-size: 11.5px; }
 }
 
-/* ──────────────────────────────────────────────────────────
-   SMALL MOBILE
-────────────────────────────────────────────────────────── */
+// ── Mobile (≤ 480px) ─────────────────────────────────────────
+// 2-col link row (Explore + Account side by side), Support below
 @media (max-width: 480px) {
-
   .footer-inner {
+    grid-template-columns: 1fr 1fr;
+    gap: 24px 16px;
     padding: 36px 18px 28px;
-    gap: 24px;
-  }
 
-  .brand-lockup {
-    align-items: flex-start;
-  }
+    .footer-brand {
+      grid-column: 1 / -1;
+      grid-row: 1;
+    }
 
-  .brand-monogram {
-    width: 34px;
-    height: 34px;
-    font-size: 17px;
-    border-radius: 8px;
-  }
+    // Explore + Account side by side
+    .footer-col:nth-child(2) { grid-column: 1; grid-row: 2; }
+    .footer-col:nth-child(3) { grid-column: 2; grid-row: 2; }
 
-  .brand-name {
-    font-size: 18px;
-  }
+    // Support full width below
+    .footer-col:nth-child(4) {
+      grid-column: 1 / -1;
+      grid-row: 3;
 
-  .brand-desc {
-    font-size: 12px;
-  }
+      // Lay support links horizontally to save vertical space
+      .col-links {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 4px 12px;
+      }
+    }
 
-  .social-btn {
-    width: 32px;
-    height: 32px;
-    border-radius: 8px;
-  }
-
-  .newsletter-form {
-    flex-direction: row;
-    overflow: hidden;
-  }
-
-  .newsletter-input {
-    font-size: 12px;
-    padding: 10px 10px;
-  }
-
-  .newsletter-btn {
-    width: 40px;
-  }
-
-  .trust-row {
-    gap: 8px;
-  }
-
-  .trust-item {
-    font-size: 11px;
-    line-height: 1.4;
-  }
-
-  .bottom-inner {
-    padding: 14px 18px;
-  }
-
-  .bottom-links {
-    gap: 6px;
-  }
-}
-
-/* ──────────────────────────────────────────────────────────
-   EXTRA SMALL DEVICES
-────────────────────────────────────────────────────────── */
-@media (max-width: 360px) {
-
-  .footer-inner {
-    padding: 32px 14px 24px;
-  }
-
-  .brand-name {
-    font-size: 17px;
-  }
-
-  .brand-desc,
-  .newsletter-sub {
-    font-size: 11.5px;
-  }
-
-  .col-links li a {
-    font-size: 12px;
-  }
-
-  .newsletter-input {
-    font-size: 11.5px;
-  }
-
-  .newsletter-btn {
-    width: 38px;
-  }
-
-  .social-row {
-    gap: 6px;
-  }
-
-  .social-btn {
-    width: 30px;
-    height: 30px;
-
-    svg {
-      width: 14px;
-      height: 14px;
+    .footer-newsletter {
+      grid-column: 1 / -1;
+      grid-row: 4;
     }
   }
 
+  .brand-monogram   { width: 34px; height: 34px; font-size: 17px; border-radius: 8px; }
+  .brand-name       { font-size: 18px; }
+  .brand-tag        { font-size: 8.5px; }
+  .brand-desc       { font-size: 12px; line-height: 1.65; }
+
+  .social-btn       { width: 32px; height: 32px; border-radius: 8px; svg { width: 14px; height: 14px; } }
+  .social-row       { gap: 8px; }
+
+  .col-heading      { font-size: 8.5px; margin-bottom: 10px; }
+  .col-links li a   { font-size: 12px; padding: 4px 0; }
+
+  .newsletter-sub   { font-size: 12px; margin-top: 0; }
+  .newsletter-form  { border-radius: 9px; }
+  .newsletter-input { padding: 10px 12px; font-size: 12px; }
+  .newsletter-btn   { width: 40px; svg { width: 15px; height: 15px; } }
+
+  .trust-row        { gap: 8px; flex-direction: row; flex-wrap: wrap; }
+  .trust-item       { font-size: 11px; svg { width: 13px; height: 13px; } }
+
+  .bottom-inner     { padding: 12px 18px; }
   .copyright,
   .made-with,
-  .bottom-links a {
-    font-size: 10.5px;
+  .bottom-links a   { font-size: 11px; }
+  .bottom-links     { gap: 6px; }
+}
+
+// ── Extra Small (≤ 360px) ────────────────────────────────────
+@media (max-width: 360px) {
+  .footer-inner {
+    padding: 30px 14px 24px;
+    gap: 20px 12px;
   }
+
+  .brand-name       { font-size: 17px; }
+  .brand-desc,
+  .newsletter-sub   { font-size: 11.5px; }
+
+  .col-links li a   { font-size: 11.5px; }
+
+  .newsletter-input { font-size: 11.5px; padding: 9px 10px; }
+  .newsletter-btn   { width: 38px; }
+
+  .social-btn       { width: 30px; height: 30px; svg { width: 13px; height: 13px; } }
+
+  .copyright,
+  .made-with,
+  .bottom-links a   { font-size: 10.5px; }
 }
