@@ -1,0 +1,462 @@
+<div class="page-wrap">
+  <div class="header-section">
+
+    <h1 class="page-title">List a New Item</h1>
+    <p class="page-subtitle">Monetize your wardrobe. Fill in the details to start earning.</p>
+
+    <!-- Progress Bar -->
+    <div class="progress-container">
+      <div class="progress-bar">
+        <div class="progress-fill" [style.width.%]="getProgressPercentage()"></div>
+      </div>
+      <div class="step-indicators">
+        <div
+          *ngFor="let step of steps; let i = index"
+          class="step-indicator"
+          [class.active]="i === currentStep"
+          [class.completed]="i < currentStep"
+          [class.clickable]="canAccessStep(i)"
+          (click)="goToStep(i)">
+          <span class="step-number">{{ i + 1 }}</span>
+          <span class="step-title">{{ step.title }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ CONTENT ════════════════════════════════════════ -->
+  <div class="content">
+
+    <!-- Step 1: Upload Images -->
+    <div *ngIf="currentStep === 0" class="step-content">
+      <div class="step-header">
+        <h2>{{ steps[0].title }}</h2>
+        <p>{{ steps[0].subtitle }}</p>
+      </div>
+
+      <!-- Drag & Drop Upload Zone -->
+      <div
+        class="upload-zone"
+        [class.drag-over]="isDragOver"
+        (dragover)="onDragOver($event)"
+        (dragleave)="onDragLeave($event)"
+        (drop)="onDrop($event)"
+        (click)="onUploadZoneClick()">
+        <input #fileInput type="file" multiple accept="image/*" (change)="onFileSelected($event)" style="display: none;">
+
+        <div class="upload-content">
+          <img class="upload-icon" src="https://static.codia.ai/s/image_88a68440-abf7-411d-a848-559a9932e70e.png" alt="camera icon" width="60" height="61" />
+          <p class="upload-title">Drag & drop images here or click to browse</p>
+          <p class="upload-sub">Upload up to 10 high-quality photos. Show the front, back, tags, and any flaws.</p>
+          <button class="browse-btn" type="button">
+            <span>Browse Files</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Uploaded Images Preview -->
+      <div class="images-preview" *ngIf="images.length > 0">
+        <div class="image-item" *ngFor="let image of images; let i = index; trackBy: trackByImage">
+          <img [src]="image.preview" alt="Uploaded image" />
+
+          <!-- Upload Progress Overlay -->
+          <div class="upload-overlay" *ngIf="image.isUploading">
+            <div class="spinner"></div>
+            <div class="progress-text">Uploading...</div>
+          </div>
+
+          <!-- Success/Error Overlay -->
+          <div class="status-overlay" *ngIf="!image.isUploading && image.uploadedUrl">
+            <div class="success-check">✓</div>
+          </div>
+
+          <div class="status-overlay error" *ngIf="!image.isUploading && image.error">
+            <div class="error-icon">✕</div>
+          </div>
+
+          <button type="button" class="remove-btn" (click)="removeImage(i)" [disabled]="image.isUploading">×</button>
+
+          <!-- Cover Image Badge -->
+          <div class="cover-badge" *ngIf="i === 0">Cover</div>
+        </div>
+      </div>
+
+      <div class="image-count" *ngIf="images.length > 0">
+        {{ images.length }}/10 images uploaded
+      </div>
+    </div>
+
+    <!-- Step 2: Item Details -->
+    <div *ngIf="currentStep === 1" class="step-content">
+      <div class="step-header">
+        <h2>{{ steps[1].title }}</h2>
+        <p>{{ steps[1].subtitle }}</p>
+      </div>
+
+      <form [formGroup]="detailsForm" class="details-form">
+
+        <label class="field-label">Listing Title</label>
+        <input class="text-input" type="text" formControlName="title" placeholder="e.g. Vintage Dior Saddle Bag in Black Leather" />
+        <div class="field-error" *ngIf="detailsForm.get('title')?.invalid && (detailsForm.get('title')?.touched || detailsForm.get('title')?.dirty)">
+          <span *ngIf="detailsForm.get('title')?.errors?.['required']">Listing title is required</span>
+          <span *ngIf="detailsForm.get('title')?.errors?.['minlength']">Title must be at least 3 characters</span>
+        </div>
+
+        <!-- Category + Brand -->
+        <div class="field-grid">
+          <div class="field-col">
+            <span class="field-label">Category</span>
+            <div class="select-wrap" [class.error]="detailsForm.get('category')?.invalid && detailsForm.get('category')?.touched">
+              <select formControlName="category">
+                <option value="">Select Category</option>
+<!-- Ethnic Wear -->
+<option value="sarees">Sarees</option>
+<option value="kurtis">Kurtis</option>
+<option value="salwar-suits">Salwar Suits</option>
+<option value="lehengas">Lehenga (Ghagra)</option>
+<option value="dupattas">Dupattas</option>
+
+<!-- Western Wear -->
+<option value="tops">Tops</option>
+<option value="dresses">Dresses</option>
+<option value="shirts">Shirts</option>
+<option value="jeans">Jeans</option>
+<option value="skirts">Skirts</option>
+
+<!-- Outerwear -->
+<option value="jackets">Jackets</option>
+<option value="shrugs">Shrugs</option>
+<option value="blazers">Blazers</option>
+
+<!-- Everyday -->
+<option value="casual-wear">Everyday Wear</option>
+<option value="workwear">Workwear</option>
+<option value="loungewear">Loungewear</option>
+
+<!-- Occasion -->
+<option value="party-wear">Party Wear</option>
+<option value="wedding-wear">Wedding Collection</option>
+<option value="festive-wear">Festive Collection</option>
+
+<!-- Fusion -->
+<option value="indo-western">Indo-Western</option>
+<option value="jacket-saree">Jacket Saree</option>
+
+<!-- Accessories -->
+<option value="bags">Bags</option>
+<option value="jewellery">Jewellery</option>
+<option value="belts">Belts</option>
+<option value="scarves">Scarves</option>
+<option value="other">Other</option>
+              </select>
+<!-- Custom input -->
+<input class="custom-category-input"
+  *ngIf="showCustomCategory"
+  type="text"
+  [(ngModel)]="customCategory"
+  placeholder="Enter your category"
+/>
+            </div>
+            <div class="field-error" *ngIf="detailsForm.get('category')?.invalid && detailsForm.get('category')?.touched">Category is required</div>
+          </div>
+          <div class="field-col">
+            <span class="field-label">Brand</span>
+            <input class="brand-input" type="text" formControlName="brand" placeholder="Search brands" />
+            <div class="field-error" *ngIf="detailsForm.get('brand')?.invalid && detailsForm.get('brand')?.touched">Brand is required</div>
+          </div>
+        </div>
+
+        <!-- Size + Condition -->
+        <div class="field-grid">
+          <div class="field-col">
+            <span class="field-label">Size</span>
+            <div class="select-wrap-dark">
+              <select formControlName="size" [class.error]="detailsForm.get('size')?.invalid && detailsForm.get('size')?.touched">
+                <option value="">Select Size</option>
+                <option value="FREE_SIZE">Free Size</option>
+                <option value="XS">XS</option>
+                <option value="S">S</option>
+                <option value="M">M</option>
+                <option value="L">L</option>
+                <option value="XL">XL</option>
+              </select>
+            </div>
+            <div class="field-error" *ngIf="detailsForm.get('size')?.invalid && detailsForm.get('size')?.touched">Size is required</div>
+          </div>
+          <div class="field-col">
+            <span class="field-label">Condition</span>
+            <div class="select-wrap-dark condition" [class.error]="detailsForm.get('condition')?.invalid && detailsForm.get('condition')?.touched">
+              <select formControlName="condition">
+                <option value="">Select Condition</option>
+                <option value="new">New with tags</option>
+                <option value="excellent">Excellent</option>
+                <option value="good">Good</option>
+                <option value="fair">Fair</option>
+              </select>
+            </div>
+            <div class="field-error" *ngIf="detailsForm.get('condition')?.invalid && detailsForm.get('condition')?.touched">Condition is required</div>
+          </div>
+        </div>
+
+        <!-- Description -->
+        <div class="description-field">
+          <label class="field-label">Description (Optional)</label>
+          <textarea
+            class="description-textarea"
+            formControlName="description"
+            placeholder="Describe your product - condition, brand details, any flaws or special features, care instructions, etc."
+            rows="4"
+            maxlength="1000">
+          </textarea>
+          <p class="field-hint">{{ (detailsForm.get('description')?.value?.length || 0) }}/1000 characters</p>
+        </div>
+
+      </form>
+    </div>
+
+    <!-- Step 3: Pricing -->
+    <div *ngIf="currentStep === 2" class="step-content">
+      <div class="step-header">
+        <h2>{{ steps[2].title }}</h2>
+        <p>{{ steps[2].subtitle }}</p>
+      </div>
+
+      <form [formGroup]="pricingForm" class="pricing-form">
+
+        <!-- Listing Type Toggle -->
+        <div class="listing-type-section">
+          <label class="field-label">How would you like to list your item?</label>
+          <div class="listing-type-buttons">
+            <button
+              type="button"
+              class="type-btn"
+              [class.active]="pricingForm.get('listingType')?.value === 'RENT'"
+              (click)="onListingTypeChange('RENT')">
+              Rent Only
+            </button>
+            <button
+              type="button"
+              class="type-btn"
+              [class.active]="pricingForm.get('listingType')?.value === 'BUY'"
+              (click)="onListingTypeChange('BUY')">
+              Sell Only
+            </button>
+            <button
+              type="button"
+              class="type-btn"
+              [class.active]="pricingForm.get('listingType')?.value === 'BOTH'"
+              (click)="onListingTypeChange('BOTH')">
+              Both Rent & Sell
+            </button>
+          </div>
+        </div>
+
+        <!-- Pricing Inputs -->
+        <div class="pricing-panels">
+          <div class="pricing-panel" *ngIf="listingType === 'RENT' || listingType === 'BOTH'">
+            <div class="price-panel-header">
+              <img src="https://static.codia.ai/s/image_3979251f-5bae-4efe-a547-9f2ff2292f3c.png" alt="calendar" width="18" height="20" />
+              <span>Daily Rental Price</span>
+            </div>
+            <div class="price-input-wrap" [class.error]="pricingForm.get('rentPrice')?.invalid && pricingForm.get('rentPrice')?.touched">
+              <img class="dollar-icon" src="https://static.codia.ai/s/image_8afd9a62-096d-4412-a7ed-32f06e17452b.png" alt="$" width="8" height="14" />
+              <input type="number" formControlName="rentPrice" placeholder="0.00" step="0.01" min="0.01" />
+            </div>
+            <div class="field-error" *ngIf="pricingForm.get('rentPrice')?.invalid && pricingForm.get('rentPrice')?.touched">
+              <span *ngIf="pricingForm.get('rentPrice')?.errors?.['required']">Daily rental price is required</span>
+              <span *ngIf="pricingForm.get('rentPrice')?.errors?.['min']">Price must be greater than $0</span>
+            </div>
+            <p class="price-hint">Recommended: $15 - $25/day</p>
+            <p class="earnings-estimate" *ngIf="getEstimatedMonthlyEarnings() > 0">
+              Estimated monthly earnings: ${{ getEstimatedMonthlyEarnings() }}
+            </p>
+          </div>
+
+          <div class="pricing-panel" *ngIf="listingType === 'BUY' || listingType === 'BOTH'">
+            <div class="price-panel-header">
+              <img src="https://static.codia.ai/s/image_3112a5b7-75e4-44ea-b6f7-f052e25b8662.png" alt="tag" width="16" height="20" />
+              <span>Resale Price</span>
+            </div>
+            <div class="price-input-wrap" [class.error]="pricingForm.get('salePrice')?.invalid && pricingForm.get('salePrice')?.touched">
+              <img class="dollar-icon" src="https://static.codia.ai/s/image_096c35dc-45c6-4b17-a5e6-624d558a5c6b.png" alt="$" width="8" height="14" />
+              <input type="number" formControlName="salePrice" placeholder="0.00" step="0.01" min="0.01" />
+            </div>
+            <div class="field-error" *ngIf="pricingForm.get('salePrice')?.invalid && pricingForm.get('salePrice')?.touched">
+              <span *ngIf="pricingForm.get('salePrice')?.errors?.['required']">Sale price is required</span>
+              <span *ngIf="pricingForm.get('salePrice')?.errors?.['min']">Price must be greater than $0</span>
+            </div>
+            <p class="price-hint">Items priced lower sell faster.</p>
+          </div>
+        </div>
+
+        <!-- Quantity Input -->
+        <div class="quantity-section">
+          <label class="field-label">Quantity Available</label>
+          <div class="quantity-input-wrap" [class.error]="pricingForm.get('quantity')?.invalid && pricingForm.get('quantity')?.touched">
+            <input type="number" formControlName="quantity" placeholder="1" min="1" />
+          </div>
+          <div class="field-error" *ngIf="pricingForm.get('quantity')?.invalid && pricingForm.get('quantity')?.touched">
+            <span *ngIf="pricingForm.get('quantity')?.errors?.['required']">Quantity is required</span>
+            <span *ngIf="pricingForm.get('quantity')?.errors?.['min']">Quantity must be at least 1</span>
+          </div>
+          <p class="quantity-hint">How many of this item do you have available?</p>
+        </div>
+
+      </form>
+    </div>
+
+    <!-- Step 4: Location & Address -->
+    <div *ngIf="currentStep === 3" class="step-content">
+      <div class="step-header">
+        <h2>{{ steps[3].title }}</h2>
+        <p>{{ steps[3].subtitle }}</p>
+      </div>
+
+      <form [formGroup]="locationForm" class="location-form">
+
+        <!-- Location Display -->
+        <div class="location-display" *ngIf="selectedLocation">
+          <div class="location-info">
+            <span class="location-icon">📍</span>
+            <div class="location-details">
+              <div class="city-name">{{ selectedLocation.city || 'Unknown city' }}</div>
+              <div class="coordinates">{{ selectedLocation.lat | number:'1.4-4' }}, {{ selectedLocation.lng | number:'1.4-4' }}</div>
+            </div>
+          </div>
+          <button type="button" class="change-location-btn" (click)="askChangeLocation()">
+            Change Location
+          </button>
+        </div>
+
+        <div class="location-error" *ngIf="!selectedLocation || locationError">
+          {{ locationError || 'Please select your location' }}
+        </div>
+
+        <!-- Address Field -->
+        <div class="address-field">
+          <label class="field-label">Address (Optional)</label>
+          <input class="text-input" type="text" formControlName="address" placeholder="e.g. 123 Main St, Near Central Mall" />
+          <p class="field-hint">Help buyers find your exact location</p>
+        </div>
+
+      </form>
+    </div>
+
+    <!-- Step 5: Review & Submit -->
+    <div *ngIf="currentStep === 4" class="step-content">
+      <div class="step-header">
+        <h2>{{ steps[4].title }}</h2>
+        <p>{{ steps[4].subtitle }}</p>
+      </div>
+
+      <div class="review-content">
+
+        <!-- Product Preview Card -->
+        <div class="preview-card">
+          <div class="preview-image">
+            <img [src]="images[0].preview" alt="Cover image" *ngIf="images.length > 0" />
+            <div class="no-image" *ngIf="images.length === 0">No image</div>
+          </div>
+          <div class="preview-details">
+            <h3 class="preview-title">{{ detailsForm.get('title')?.value || 'No title' }}</h3>
+            <p class="preview-brand">{{ detailsForm.get('brand')?.value || 'No brand' }}</p>
+            <p class="preview-category">{{ detailsForm.get('category')?.value || 'No category' }}</p>
+
+            <div class="preview-pricing">
+              <div class="price-item" *ngIf="listingType === 'RENT' || listingType === 'BOTH'">
+                <span class="price-label">Rent:</span>
+                <span class="price-value">${{ pricingForm.get('rentPrice')?.value }}/day</span>
+              </div>
+              <div class="price-item" *ngIf="listingType === 'BUY' || listingType === 'BOTH'">
+                <span class="price-label">Buy:</span>
+                <span class="price-value">${{ pricingForm.get('salePrice')?.value }}</span>
+              </div>
+            </div>
+
+            <div class="preview-location">
+              <span class="location-icon">📍</span>
+              <span>{{ selectedLocation?.city || 'No location' }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Edit Buttons -->
+        <div class="edit-section">
+          <button type="button" class="edit-btn" (click)="goToStep(0)">
+            <span>Edit Images</span>
+          </button>
+          <button type="button" class="edit-btn" (click)="goToStep(1)">
+            <span>Edit Details</span>
+          </button>
+          <button type="button" class="edit-btn" (click)="goToStep(2)">
+            <span>Edit Pricing</span>
+          </button>
+          <button type="button" class="edit-btn" (click)="goToStep(3)">
+            <span>Edit Location</span>
+          </button>
+        </div>
+
+        <!-- Upload Progress (if still uploading) -->
+        <div class="upload-progress" *ngIf="isUploadingImages">
+          <div class="progress-info">
+            <div class="spinner"></div>
+            <span>Uploading images... {{ uploadedImagesCount }}/{{ images.length }}</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══ NAVIGATION ════════════════════════════════════════ -->
+  <div class="navigation">
+    <button
+      type="button"
+      class="nav-btn secondary"
+      (click)="previousStep()"
+      [disabled]="currentStep === 0">
+      <span>Back</span>
+    </button>
+
+    <div class="nav-spacer"></div>
+
+    <button
+      type="button"
+      class="nav-btn secondary"
+      (click)="cancel()">
+      <span>Cancel</span>
+    </button>
+
+    <button
+      *ngIf="currentStep < steps.length - 1"
+      type="button"
+      class="nav-btn primary"
+      (click)="nextStep()"
+      [disabled]="!isCurrentStepValid()">
+      <span>Next</span>
+    </button>
+
+    <button
+      *ngIf="currentStep === steps.length - 1"
+      type="button"
+      class="nav-btn primary"
+      (click)="onSubmit()"
+      [disabled]="isSubmitting || isUploadingImages">
+      <span *ngIf="!isSubmitting">List My Item</span>
+      <span *ngIf="isSubmitting">Listing Item...</span>
+    </button>
+  </div>
+
+  <!-- ══ FOOTER DIVIDER ══════════════════════════════════ -->
+  <div class="footer-top-divider"></div>
+
+  <app-location-modal
+    [open]="locationModalOpen"
+    (close)="handleLocationModalClose()"
+    (locationChange)="handleLocationChange($event)"
+  ></app-location-modal>
+
+</div>
+
+

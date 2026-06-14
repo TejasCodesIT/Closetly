@@ -1,0 +1,74 @@
+<div class="auth-container">
+
+  <div class="auth-layout">
+
+    <!-- LEFT SAME -->
+    <div class="auth-left">
+      <img src="assets/images/loginpage/image.webp" />
+
+      <div class="overlay">
+        <h2>Join Closetly</h2>
+        <p>Sell, rent & discover fashion around you.</p>
+      </div>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="auth-right">
+
+      <div class="auth-box">
+
+        <h1>Create Account</h1>
+        <p class="subtitle">Start your journey</p>
+
+        <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+
+          <!-- NAME -->
+          <div class="field">
+            <label>Full Name</label>
+            <input type="text" formControlName="fullName" />
+          </div>
+
+          <!-- EMAIL -->
+          <div class="field">
+            <label>Email</label>
+            <input type="email" formControlName="email" />
+          </div>
+
+          <!-- PASSWORD -->
+          <div class="field">
+            <label>Password</label>
+            <div class="password-input">
+              <input [type]="showPassword ? 'text' : 'password'" formControlName="password" />
+              <span (click)="togglePasswordVisibility()">👁</span>
+            </div>
+          </div>
+
+          <!-- TERMS -->
+          <div class="terms">
+            <input type="checkbox" formControlName="termsAccepted" />
+            <span>I agree to Terms & Privacy</span>
+          </div>
+
+          <!-- BUTTON -->
+          <button class="primary-btn" [disabled]="loading">
+            {{ loading ? 'Creating...' : 'Create Account' }}
+          </button>
+
+          <!-- ERROR -->
+          <div class="error" *ngIf="errorMessage">
+            {{ errorMessage }}
+          </div>
+
+        </form>
+
+        <div class="bottom-link">
+          Already have account? <a routerLink="/login">Login</a>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

@@ -1,0 +1,220 @@
+<div class="app-shell">
+  <!-- ── Sidebar ── -->
+  <app-sidebar [pendingBookingRequests]="pendingRequestsCount"></app-sidebar>
+
+  <!-- ── Main + Right panel ── -->
+  <div class="main-wrap">
+
+    <!-- Toast -->
+    <div class="toast" *ngIf="toastMessage" [class.toast-success]="toastType === 'success'" [class.toast-error]="toastType === 'error'">
+      {{ toastMessage }}
+    </div>
+
+    <!-- Topbar -->
+    <header class="topbar">
+      <h1 class="topbar-title">User Dashboard</h1>
+      <div class="topbar-actions">
+        <img class="bell-icon" src="https://static.codia.ai/s/image_81acc932-632b-49aa-8329-4a5eb8f1475b.png" alt="Notifications bell" width="50" height="50" />
+        <button class="btn-list-new" (click)="listNewItem()"><span>List New Item</span></button>
+      </div>
+    </header>
+
+    <!-- Content body -->
+    <div class="content-body">
+      <div class="content-left">
+
+        <!-- Dashboard: Stats row -->
+        <div class="stats-row" *ngIf="activeSection === 'dashboard'">
+          <div class="stat-card">
+            <div class="stat-card-bg"></div>
+            <span class="stat-label">ACTIVE RENTALS</span>
+            <span class="stat-value">{{ activeRentals }}</span>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-bg" style="border-color:#2F0F3F;"></div>
+            <span class="stat-label">TOTALEARNINGS</span>
+            <span class="stat-value large">${{ totalEarnings }}</span>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-bg" style="border-color:#300F41;border-radius:10px;"></div>
+            <span class="stat-label">CLOSET VALUE</span>
+            <span class="stat-value large" style="color:#D1D4D9;">${{ closetValue }}k</span>
+          </div>
+        </div>
+
+        <!-- Dashboard: keep existing My Bookings card (do not delete) -->
+        <div class="bookings-card" *ngIf="activeSection === 'dashboard'">
+          <div class="bookings-card-bg"></div>
+          <div class="bookings-inner">
+            <!-- Header -->
+            <div class="bookings-header">
+              <h2 class="bookings-title">My Bookings</h2>
+              <div class="bookings-tabs">
+                <div class="tab-active" [class.active]="activeTab === 'active'" (click)="switchTab('active')">
+                  <div class="tab-active-bg"></div>
+                  <span>Active</span>
+                </div>
+                <span class="tab-history" [class.active]="activeTab === 'history'" (click)="switchTab('history')">History</span>
+              </div>
+            </div>
+
+            <!-- Table header -->
+            <div class="table-header-row">
+              <span class="th-cell">ITEM</span>
+              <span class="th-cell">DATE</span>
+              <span class="th-cell">STATUS</span>
+              <span class="th-cell">ACTION</span>
+            </div>
+
+            <!-- Booking rows (fallback to customer requests in overview) -->
+            <div class="booking-row" *ngFor="let booking of myRequests" [class.last]="booking === myRequests[myRequests.length - 1]">
+              <div class="booking-item-cell">
+                <img 
+                  class="booking-item-img" 
+                  [src]="bookingProductImage(booking)" 
+                  [alt]="bookingTitle(booking)"
+                  (error)="onImageError($event)"
+                  width="51" 
+                  height="60" 
+                />
+                <div class="booking-item-name">
+                  <span class="booking-name-line">{{ bookingTitle(booking) }}</span>
+                  <span class="booking-name-line dates">
+                    {{ booking.startDate | date:'MMM d' }} → {{ booking.endDate | date:'MMM d, y' }}
+                  </span>
+                  <span class="booking-name-line price" *ngIf="booking.totalPrice">
+                    ₹{{ booking.totalPrice }}
+                  </span>
+                </div>
+              </div>
+              <div class="booking-status">
+                <span class="badge" [ngClass]="{
+                  'badge-pending': booking.status === 'PENDING',
+                  'badge-approved': booking.status === 'APPROVED',
+                  'badge-rejected': booking.status === 'REJECTED'
+                }">{{ booking.status }}</span>
+              </div>
+              <div class="booking-action">
+                <button class="action-link" (click)="viewDetails(booking.id)">View Details</button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- My Bookings (Customer view) -->
+        <div class="bookings-card" *ngIf="activeSection === 'myBookings'">
+          <div class="bookings-card-bg"></div>
+          <div class="bookings-inner">
+            <div class="bookings-header">
+              <h2 class="bookings-title">My Bookings</h2>
+            </div>
+
+            <div class="table-header-row">
+              <span class="th-cell">ITEM</span>
+              <span class="th-cell">DATE</span>
+              <span class="th-cell">STATUS</span>
+              <span class="th-cell">ACTION</span>
+            </div>
+
+            <div class="booking-row" *ngFor="let booking of myRequests" [class.last]="booking === myRequests[myRequests.length - 1]">
+              <div class="booking-item-cell">
+                <img class="booking-item-img" [src]="bookingProductImage(booking)" [alt]="bookingTitle(booking)" (error)="onImageError($event)" width="51" height="60" />
+                <div class="booking-item-name">
+                  <span class="booking-name-line">{{ bookingTitle(booking) }}</span>
+                  <span class="booking-name-line dates">
+                    {{ booking.startDate | date:'MMM d' }} → {{ booking.endDate | date:'MMM d, y' }}
+                  </span>
+                  <span class="booking-name-line price" *ngIf="booking.totalPrice">
+                    ₹{{ booking.totalPrice }}
+                  </span>
+                </div>
+              </div>
+              <div class="booking-status">
+                <span [class]="getStatusBadgeClass(booking.status)">{{ booking.status }}</span>
+              </div>
+              <div class="booking-action">
+                <button class="action-link" (click)="viewDetails(booking.id)">View Details</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Booking Requests (Seller view) -->
+        <div class="bookings-card" *ngIf="activeSection === 'bookingRequests'">
+          <div class="bookings-card-bg"></div>
+          <div class="bookings-inner">
+            <div class="bookings-header">
+              <h2 class="bookings-title">Booking Requests</h2>
+            </div>
+
+            <div class="table-header-row">
+              <span class="th-cell">ITEM</span>
+              <span class="th-cell">DATE</span>
+              <span class="th-cell">STATUS</span>
+              <span class="th-cell">ACTION</span>
+            </div>
+
+            <div class="booking-row" *ngFor="let booking of myProductBookings" [class.last]="booking === myProductBookings[myProductBookings.length - 1]">
+              <div class="booking-item-cell">
+                <div class="booking-item-name">
+                  <span class="booking-name-line">{{ bookingTitle(booking) }}</span>
+                  <span class="booking-name-line">{{ bookingCustomerName(booking) }}</span>
+                  <span class="booking-name-line dates">
+                    {{ booking.startDate | date:'MMM d' }} → {{ booking.endDate | date:'MMM d, y' }}
+                  </span>
+                  <span class="booking-name-line price" *ngIf="booking.totalPrice">
+                    ₹{{ booking.totalPrice }}
+                  </span>
+                </div>
+              </div>
+              <div class="booking-status">
+                <span [class]="getStatusBadgeClass(booking.status)">{{ booking.status }}</span>
+              </div>
+              <div class="booking-action">
+                <div class="action-link-stack" *ngIf="booking.status === 'PENDING'; else notPending">
+                  <button class="action-link large" (click)="approveBooking(booking.id)" [disabled]="isBookingActionLoading(booking.id)">
+                    {{ isBookingActionLoading(booking.id) ? 'Approving...' : 'Approve' }}
+                  </button>
+                  <button class="action-link large" (click)="rejectBooking(booking.id)" [disabled]="isBookingActionLoading(booking.id)">
+                    {{ isBookingActionLoading(booking.id) ? 'Rejecting...' : 'Reject' }}
+                  </button>
+                </div>
+                <ng-template #notPending>
+                  <button class="action-link" (click)="viewDetails(booking.id)">View Details</button>
+                </ng-template>
+              </div>
+            </div>
+
+            <div class="empty-state" *ngIf="myProductBookings.length === 0">
+              No booking requests found.
+            </div>
+          </div>
+        </div>
+      </div><!-- /content-left -->
+
+      <!-- Wishlist Section -->
+      <div class="wishlist-section" *ngIf="activeSection === 'dashboard' && wishlistItems.length > 0">
+        <h2 class="section-title">My Wishlist</h2>
+        <div class="wishlist-grid">
+          <div class="wishlist-item" *ngFor="let item of wishlistItems">
+            <div class="wishlist-item-image" *ngIf="item.productImages && item.productImages[0]">
+              <img [src]="item.productImages[0]" [alt]="item.productTitle" />
+            </div>
+            <div class="wishlist-item-content">
+              <h4 class="wishlist-item-title">{{ item.productTitle }}</h4>
+              <p class="wishlist-item-price" *ngIf="item.productSalePrice">${{ item.productSalePrice }}</p>
+              <p class="wishlist-item-price" *ngIf="item.productRentPrice && !item.productSalePrice">${{ item.productRentPrice }}/day</p>
+              <div class="wishlist-item-actions">
+                <button class="btn-view" (click)="viewProduct(item.productId)">View</button>
+                <button class="btn-remove" (click)="removeFromWishlist(item.productId)">Remove</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+     
+    </div><!-- /content-body -->
+  </div><!-- /main-wrap -->
+</div><!-- /app-shell -->

@@ -1,0 +1,78 @@
+<header class="auth-header">
+  <a routerLink="/home" class="auth-logo">
+    <!-- <span class="auth-logo-text">Closetly</span> -->
+  </a>
+<div class="auth-container">
+
+  <div class="auth-layout">
+
+
+    <!-- LEFT PANEL -->
+    <div class="auth-left">
+      <img src="assets/images/loginpage/image.webp" />
+
+      <div class="overlay">
+        <h2>Access premium fashion</h2>
+        <p>Rent or buy luxury outfits from people around you.</p>
+      </div>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="auth-right">
+
+      <!-- SUCCESS BANNER -->
+      <div class="success-banner" *ngIf="showBanner">
+        <div class="banner-content">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12Z" stroke="#10B981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M8 12L11 15L16 9" stroke="#10B981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Account created successfully. Please verify your email before logging in.</span>
+        </div>
+      </div>
+
+      <div class="auth-box">
+
+        <h1>Welcome Back</h1>
+        <p class="subtitle">Login to continue</p>
+
+        <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+
+          <!-- EMAIL -->
+          <div class="field">
+            <label>Email</label>
+            <input type="email" formControlName="email" placeholder="Enter email" />
+          </div>
+
+          <!-- PASSWORD -->
+          <div class="field">
+            <label>Password</label>
+            <div class="password-input">
+              <input [type]="showPassword ? 'text' : 'password'" formControlName="password" />
+              <span (click)="togglePasswordVisibility()">👁</span>
+            </div>
+          </div>
+
+          <!-- BUTTON -->
+          <button class="primary-btn" [disabled]="loading">
+            {{ loading ? 'Signing In...' : 'Sign In' }}
+          </button>
+
+          <!-- ERROR -->
+          <div class="error" *ngIf="loginError">
+            {{ loginError }}
+          </div>
+
+        </form>
+
+        <div class="bottom-link">
+          New user? <a routerLink="/register">Create account</a>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

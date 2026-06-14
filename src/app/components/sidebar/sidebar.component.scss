@@ -1,0 +1,920 @@
+// ============================================================
+// CLOSETLY — SIDEBAR STYLES
+// Tokens aligned with header + homepage
+// ============================================================
+
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500;600;700&display=swap');
+
+// ── Tokens ───────────────────────────────────────────────────
+:root {
+  --gold:           #c9a84c;
+  --gold-light:     #e8c97a;
+  --purple:         #9333ea;
+  --purple-dim:     rgba(147, 51, 234, 0.14);
+  --purple-glow:    rgba(147, 51, 234, 0.35);
+
+  --sidebar-bg:     #0b0b16;
+  --sidebar-width:  240px;
+  --sidebar-collapsed: 64px;
+
+  --text-primary:   #f0ece6;
+  --text-secondary: rgba(240, 236, 230, 0.52);
+  --text-muted:     rgba(240, 236, 230, 0.28);
+
+  --surface:        #0e0e1a;
+  --surface-2:      #13131f;
+  --border:         rgba(255, 255, 255, 0.07);
+  --border-hi:      rgba(168, 85, 247, 0.28);
+
+  --font-display:   'Playfair Display', Georgia, serif;
+  --font-body:      'DM Sans', system-ui, sans-serif;
+  --transition:     0.3s cubic-bezier(0.34, 1.56, 0.64, 1); // Smooth with bounce
+}
+
+// ── Shell ─────────────────────────────────────────────────────
+.sidebar {
+  width: var(--sidebar-width);
+  min-width: var(--sidebar-width);
+  min-height: 100%;
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  padding: 0 10px 20px;
+  background: var(--sidebar-bg);
+  border-right: 1px solid var(--border);
+  font-family: var(--font-body);
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1000;
+  transition: all var(--transition);
+  overflow: hidden;
+  box-sizing: border-box;
+
+  // Pinned state: stays visible
+  &.pinned {
+    position: relative;
+    left: 0;
+  }
+
+  // Unpinned state: can hide
+  &:not(.open) {
+    transform: translateX(-100%);
+  }
+
+  // Collapsed (icons only)
+  &.collapsed {
+    width: var(--sidebar-collapsed);
+    min-width: var(--sidebar-collapsed);
+  }
+}
+
+// ── Overlay (for mobile and unpinned states) ──────────────────
+.sidebar-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 999;
+  opacity: 1;
+  transition: opacity var(--transition);
+
+  &.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+// ── Top brand block ───────────────────────────────────────────
+.sidebar-top {
+  padding: 20px 6px 16px;
+  flex-shrink: 0;
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  overflow: hidden;
+}
+
+.brand-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--gold) 0%, #8a5a1a 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  color: #080810;
+  flex-shrink: 0;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.brand-name {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--gold);
+  white-space: nowrap;
+  line-height: 1.2;
+}
+
+.brand-tag {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  white-space: nowrap;
+  text-transform: uppercase;
+}
+
+// ── Sidebar Header with Controls ───────────────────────────────
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 16px 10px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.sidebar-title {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--gold);
+  margin: 0;
+  white-space: nowrap;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+// Icon buttons (Pin and Close)
+.sidebar-icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all var(--transition);
+  padding: 0;
+  flex-shrink: 0;
+
+  &:hover {
+    background: rgba(147, 51, 234, 0.12);
+    border-color: var(--purple);
+    color: var(--text-primary);
+    transform: scale(1.05);
+  }
+
+  &:active {
+    transform: scale(0.95);
+  }
+
+  .icon {
+    width: 16px;
+    height: 16px;
+  }
+
+  &.pin-btn {
+    &:hover {
+      color: var(--gold);
+      border-color: var(--gold);
+      background: rgba(201, 168, 76, 0.08);
+    }
+  }
+
+  &.close-btn {
+    &:hover {
+      color: #f87171;
+      border-color: #f87171;
+      background: rgba(248, 113, 113, 0.08);
+    }
+  }
+}
+
+// ── Divider ───────────────────────────────────────────────────
+.sidebar-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 8px 2px;
+  flex-shrink: 0;
+}
+
+// ── Section labels ────────────────────────────────────────────
+.nav-section-label {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding: 10px 10px 4px;
+  margin: 0;
+  white-space: nowrap;
+}
+
+// ── Nav links ─────────────────────────────────────────────────
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 10px;
+  border-radius: 10px;
+  text-decoration: none;
+  color: var(--text-secondary);
+  font-size: 13.5px;
+  font-weight: 500;
+  transition: background var(--transition), color var(--transition), transform var(--transition);
+  position: relative;
+  white-space: nowrap;
+  overflow: hidden;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  width: 100%;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-primary);
+  }
+
+  &.active {
+    background: rgba(147, 51, 234, 0.12);
+    color: var(--text-primary);
+    font-weight: 600;
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 20%;
+      bottom: 20%;
+      width: 3px;
+      border-radius: 0 3px 3px 0;
+      background: var(--purple);
+      box-shadow: 0 0 8px var(--purple-glow);
+    }
+
+    .nav-icon {
+      color: #c084fc;
+    }
+  }
+}
+
+// Gold-accented highlight link (Publish, Sign Up)
+.nav-link-highlight {
+  color: var(--gold);
+
+  .nav-icon { color: var(--gold); }
+
+  &:hover {
+    background: rgba(201, 168, 76, 0.08);
+    color: var(--gold-light);
+    .nav-icon { color: var(--gold-light); }
+  }
+
+  &.active {
+    background: rgba(201, 168, 76, 0.1);
+    color: var(--gold-light);
+
+    &::before { background: var(--gold); box-shadow: 0 0 8px rgba(201,168,76,0.4); }
+    .nav-icon { color: var(--gold-light); }
+  }
+}
+
+// Icon wrapper
+.nav-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  color: inherit;
+  transition: color var(--transition);
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+// Text label
+.nav-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+// ── Pending badge ─────────────────────────────────────────────
+.count-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  background: var(--purple);
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.collapsed-badge {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  min-width: 14px;
+  height: 14px;
+  font-size: 9px;
+  padding: 0 3px;
+}
+
+// ── Admin link ────────────────────────────────────────────────
+.admin-link {
+  color: #d4a5ff;
+  margin-top: 4px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  padding-top: 12px;
+
+  .nav-icon { color: #d4a5ff; }
+
+  &:hover {
+    background: rgba(213, 88, 238, 0.08);
+    color: #f0d9ff;
+    .nav-icon { color: #f0d9ff; }
+  }
+
+  &.active {
+    background: rgba(213, 88, 238, 0.13);
+    color: #f0d9ff;
+    &::before { background: #d558ee; box-shadow: 0 0 8px rgba(213,88,238,0.4); }
+    .nav-icon { color: #f0d9ff; }
+  }
+}
+
+// ── Spacer ────────────────────────────────────────────────────
+.sidebar-spacer {
+  flex: 1;
+  min-height: 16px;
+}
+
+// ── Help card ─────────────────────────────────────────────────
+.sidebar-help {
+  margin: 0 2px 12px;
+  padding: 14px;
+  background: rgba(147, 51, 234, 0.07);
+  border: 1px solid rgba(147, 51, 234, 0.18);
+  border-radius: 14px;
+  flex-shrink: 0;
+}
+
+.help-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.help-icon-wrap {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: rgba(201, 168, 76, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--gold);
+
+  svg { width: 17px; height: 17px; }
+}
+
+.help-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0 0 2px;
+  line-height: 1.2;
+}
+
+.help-sub {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin: 0;
+  line-height: 1.4;
+}
+
+.help-btn {
+  display: block;
+  width: 100%;
+  padding: 8px;
+  background: rgba(201, 168, 76, 0.1);
+  border: 1px solid rgba(201, 168, 76, 0.25);
+  border-radius: 8px;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--gold);
+  text-decoration: none;
+  text-align: center;
+  letter-spacing: 0.02em;
+  transition: all var(--transition);
+
+  &:hover {
+    background: rgba(201, 168, 76, 0.16);
+    border-color: rgba(201, 168, 76, 0.4);
+    color: var(--gold-light);
+  }
+}
+
+// ── Logout ────────────────────────────────────────────────────
+.logout-wrapper {
+  padding: 4px 0 0;
+  flex-shrink: 0;
+}
+
+.logout-btn {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 10px 10px;
+  background: transparent;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  font-family: var(--font-body);
+  transition: background var(--transition);
+
+  .nav-icon {
+    color: #f87171;
+    svg { width: 17px; height: 17px; }
+  }
+
+  &:hover {
+    background: rgba(248, 113, 113, 0.08);
+  }
+}
+
+.logout-label {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #f87171;
+}
+
+// ── Collapsed overrides ───────────────────────────────────────
+.sidebar.collapsed {
+
+  .nav-section-label { display: none; }
+
+  .sidebar-divider { margin: 6px 4px; }
+
+  .nav-link {
+    justify-content: center;
+    padding: 10px;
+  }
+
+  .logout-btn {
+    justify-content: center;
+    padding: 10px;
+  }
+
+  .nav-label,
+  .logout-label { display: none; }
+
+  .brand-text { display: none; }
+
+  .sidebar-top { padding: 16px 4px 12px; }
+
+  .brand-avatar { margin: 0 auto; }
+
+  .sidebar-title { display: none; }
+}
+
+// ── Responsive ────────────────────────────────────────────────
+@media (max-width: 768px) {
+  .sidebar {
+    position: fixed;
+    // top: 10px;
+    left: 0;
+    // height: calc(100vh - 64px);
+    // width: 100%;
+    // width: var(--sidebar-width);
+    z-index: 999;
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    overflow-x: hidden;
+    background: var(--sidebar-bg);
+
+    // Mobile: sidebar closed by default (unpinned)
+    &:not(.pinned) {
+      transform: translateX(-100%);
+    }
+
+    // Mobile: pinned sidebar stays visible
+    &.pinned {
+      transform: translateX(0);
+    }
+
+    &.open {
+      transform: translateX(0);
+    }
+
+    // Collapsed on mobile
+    &.collapsed {
+      width: var(--sidebar-collapsed);
+    }
+  }
+
+  // Mobile overlay for unpinned sidebar
+  .sidebar-overlay {
+    display: none;
+    position: fixed;
+    top: 64px;
+    left: 0;
+    width: 100%;
+    height: calc(100vh - 64px);
+    z-index: 998;
+
+    &.open {
+      display: block;
+    }
+  }
+
+  .sidebar-header {
+    padding: 12px 10px;
+    margin-bottom: 4px;
+  }
+
+  .sidebar-title {
+    font-size: 16px;
+  }
+
+  .sidebar-icon-btn {
+    width: 28px;
+    height: 28px;
+
+    .icon {
+      width: 14px;
+      height: 14px;
+    }
+  }
+
+  .sidebar-top {
+    padding: 16px 10px;
+  }
+
+  .sidebar-divider {
+    margin: 6px 0;
+  }
+
+  .nav-section-label {
+    padding: 10px 10px 4px;
+  }
+
+  .nav-link,
+  .logout-btn {
+    padding: 10px 10px;
+  }
+
+  .sidebar-help {
+    margin: 0 2px 12px;
+    padding: 12px;
+  }
+
+  .help-btn {
+    font-size: 11px;
+    padding: 6px;
+  }
+}
+
+// ── Extra Small Screens ────────────────────────────────────────
+@media (max-width: 480px) {
+ 
+
+
+  .sidebar-header {
+    padding: 10px 8px;
+  }
+
+  .sidebar-title {
+    font-size: 14px;
+  }
+
+  .sidebar-icon-btn {
+    width: 26px;
+    height: 26px;
+  }
+}
+
+// ── Desktop Pinned State ───────────────────────────────────────
+@media (min-width: 769px) {
+  .sidebar {
+    position: relative;
+    left: 0;
+    height: auto;
+    width: var(--sidebar-width);
+
+    // Unpinned on desktop: can slide out
+    &:not(.pinned) {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 100vh;
+      z-index: 999;
+
+      &:not(.open) {
+        transform: translateX(-100%);
+      }
+    }
+
+    // Pinned: always visible
+    &.pinned {
+      position: relative;
+      z-index: 2;
+    }
+  }
+
+  .sidebar-overlay {
+    display: none;
+
+    &.open {
+      display: block;
+    }
+  }
+}
+// ── RESPONSIVE MEDIA QUERIES ─────────────────────────────────
+
+// Large Laptop
+@media (max-width: 1400px) {
+
+  .sidebar {
+    width: 230px;
+    min-width: 230px;
+  }
+
+  .nav-link,
+  .logout-btn {
+    padding: 10px 11px;
+    font-size: 13px;
+  }
+
+  .sidebar-title {
+    font-size: 17px;
+  }
+}
+
+// Laptop / Tablet Landscape
+@media (max-width: 1100px) {
+
+  .sidebar {
+    width: 220px;
+    min-width: 220px;
+    padding: 0 8px 14px;
+  }
+
+  .sidebar-top {
+    padding: 18px 6px 14px;
+  }
+
+  .brand-avatar {
+    width: 36px;
+    height: 36px;
+    font-size: 16px;
+  }
+
+  .brand-name {
+    font-size: 16px;
+  }
+
+  .brand-tag {
+    font-size: 8px;
+  }
+
+  .sidebar-header {
+    padding: 12px 8px;
+  }
+
+  .sidebar-title {
+    font-size: 16px;
+  }
+
+  .nav-link,
+  .logout-btn {
+    gap: 10px;
+    padding: 10px;
+    font-size: 12.8px;
+    border-radius: 10px;
+  }
+
+  .nav-icon {
+    width: 18px;
+    height: 18px;
+
+    svg {
+      width: 16px;
+      height: 16px;
+    }
+  }
+
+  .count-badge {
+    min-width: 16px;
+    height: 16px;
+    font-size: 9px;
+  }
+}
+
+// Tablet
+@media (max-width: 768px) {
+
+  .sidebar {
+    width: 250px;
+    min-width: 250px;
+    padding-bottom: 20px;
+  }
+
+  .sidebar-top {
+    padding: 16px 8px 12px;
+  }
+
+  .brand-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+  }
+
+  .brand-name {
+    font-size: 15px;
+  }
+
+  .sidebar-header {
+    padding: 12px 8px;
+    margin-bottom: 6px;
+  }
+
+  .sidebar-title {
+    font-size: 15px;
+  }
+
+  .sidebar-icon-btn {
+    width: 30px;
+    height: 30px;
+
+    .icon {
+      width: 14px;
+      height: 14px;
+    }
+  }
+
+  .nav-section-label {
+    padding: 8px 10px 4px;
+    font-size: 8px;
+  }
+
+  .nav-link,
+  .logout-btn {
+    padding: 10px;
+    font-size: 12.5px;
+    gap: 10px;
+  }
+
+  .sidebar-help {
+    padding: 12px;
+    border-radius: 14px;
+  }
+
+  .help-title {
+    font-size: 12px;
+  }
+
+  .help-sub {
+    font-size: 10px;
+  }
+
+  .help-btn {
+    padding: 8px;
+    font-size: 11px;
+  }
+}
+
+// Mobile
+@media (max-width: 480px) {
+
+  .sidebar {
+    width: 86%;
+    min-width: 86%;
+    padding: 0 6px 14px;
+  }
+
+  .sidebar-top {
+    padding: 14px 6px 10px;
+  }
+
+  .brand-avatar {
+    width: 32px;
+    height: 32px;
+    font-size: 15px;
+    border-radius: 9px;
+  }
+
+  .brand-name {
+    font-size: 14px;
+  }
+
+  .brand-tag {
+    font-size: 7px;
+    letter-spacing: 0.14em;
+  }
+
+  .sidebar-header {
+    padding: 10px 6px;
+  }
+
+  .sidebar-title {
+    font-size: 14px;
+  }
+
+  .sidebar-icon-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+  }
+
+  .nav-link,
+  .logout-btn {
+    padding: 9px;
+    font-size: 12px;
+    border-radius: 9px;
+  }
+
+  .nav-icon {
+    width: 17px;
+    height: 17px;
+
+    svg {
+      width: 15px;
+      height: 15px;
+    }
+  }
+
+  .count-badge {
+    min-width: 15px;
+    height: 15px;
+    font-size: 8px;
+  }
+
+  .sidebar-help {
+    padding: 10px;
+    margin-bottom: 10px;
+  }
+
+  .help-icon-wrap {
+    width: 30px;
+    height: 30px;
+  }
+
+  .help-title {
+    font-size: 11px;
+  }
+
+  .help-sub {
+    font-size: 9px;
+  }
+
+  .help-btn {
+    font-size: 10px;
+    padding: 7px;
+  }
+
+  .logout-label {
+    font-size: 12px;
+  }
+}

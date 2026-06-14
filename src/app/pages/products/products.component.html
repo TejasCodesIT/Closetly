@@ -1,0 +1,111 @@
+<div class="products-page">
+  <!-- Main Content -->
+  <div class="products-container">
+    <div class="container">
+      <!-- Top Controls: Filter Button and Sort -->
+     <div class="top-controls">
+
+  <button class="filter-button" (click)="openFilterPanel()">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+    </svg>
+    Filters
+  </button>
+
+  <div class="results-info" *ngIf="!loading && products.length > 0">
+    Showing {{ products.length }} of {{ totalElements }} products
+  </div>
+
+</div>
+
+      <!-- Loading State -->
+      <div class="loading-state" *ngIf="loading">
+  <div class="loading-skeleton">
+
+    <div class="skeleton-card" *ngFor="let i of [1,2,3,4,5,6,7,8]">
+
+      <div class="skeleton-image"></div>
+
+      <div class="skeleton-content">
+        <div class="skeleton-line sm"></div>
+        <div class="skeleton-line md"></div>
+        <div class="skeleton-line lg"></div>
+
+        <div class="skeleton-line price"></div>
+
+        <div class="skeleton-line btn"></div>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+      <!-- Empty State -->
+      <div class="empty-state glass-card" *ngIf="!loading && products.length === 0">
+        <div class="empty-icon">📦</div>
+        <h3>No products found</h3>
+        <p>Try adjusting your search or filters</p>
+        <a routerLink="/" class="btn-primary">Back to Home</a>
+      </div>
+
+      <!-- Products Grid -->
+      <div class="products-grid" *ngIf="!loading && products.length > 0">
+        <app-product-card *ngFor="let product of products" [product]="product"></app-product-card>
+      </div>
+
+      <!-- Pagination -->
+      <div class="pagination" *ngIf="!loading && totalElements > 0 && totalPages > 1">
+        <button
+          [disabled]="isFirstPage"
+          (click)="previousPage()"
+          class="btn-pagination"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+          Previous
+        </button>
+
+        <div class="pagination-info">
+          <span class="page-current">{{ currentPage + 1 }}</span>
+          <span class="page-separator">/</span>
+          <span class="page-total">{{ totalPages }}</span>
+        </div>
+
+        <button
+          [disabled]="isLastPage"
+          (click)="nextPage()"
+          class="btn-pagination"
+        >
+          Next
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Filter Panel -->
+  <app-mobile-filter-panel
+  *ngIf="isFilterPanelOpen"
+  [sortBy]="sortBy"
+  [filterType]="filterType"
+  [filterBrand]="filterBrand"
+  [filterCategory]="filterCategory"
+  [filterSize]="filterSize"
+  [filterCondition]="filterCondition"
+  [priceMin]="priceMin"
+  [priceMax]="priceMax"
+  [sortOptions]="sortOptions"
+  [filterTypes]="filterTypes"
+  [brandOptions]="brandOptions"
+  [sizeOptions]="sizeOptions"
+  [conditionOptions]="conditionOptions"
+  [categoryOptions]="categoryOptions"
+  (closePanel)="closeFilterPanel()"
+  (applyFilters)="applyFilters($event)"
+  (clearFilters)="clearFilters()">
+</app-mobile-filter-panel>
+</div>

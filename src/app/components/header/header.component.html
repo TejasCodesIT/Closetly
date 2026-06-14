@@ -1,0 +1,121 @@
+<!-- ══════════════════════════════════════════
+     CLOSETLY NAVBAR
+     Desktop: Logo | Search | Location | Icons | Auth
+     Mobile:  Hamburger | Logo | Search Icon | Icons
+     ══════════════════════════════════════════ -->
+
+<nav class="nav" [class.scrolled]="isScrolled">
+  <div class="nav-inner">
+
+    <!-- ── LEFT: Hamburger + Logo ─────────────── -->
+    <div class="nav-left">
+      <button *ngIf="!isAuthPage()" type="button" class="hamburger" (click)="toggleSidebar(); $event.stopPropagation()" aria-label="Open menu">
+        <span></span><span></span><span></span>
+      </button>
+
+      <a routerLink="/home" class="logo">
+        <img src="https://static.codia.ai/s/image_20fd8944-c1ee-4ac4-a4ca-5560cb6ccc37.png" alt="Closetly" class="logo-icon" />
+        <span class="logo-text">Closetly</span>
+      </a>
+    </div>
+
+    <!-- ── CENTER: Search ─────────────────────── -->
+    <div class="nav-search" [class.open]="isSearchOpen">
+      <span class="search-icon-static">
+        <svg viewBox="0 0 20 20" fill="none"><circle cx="8.5" cy="8.5" r="5.5" stroke="currentColor" stroke-width="1.6"/><path d="m13 13 3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </span>
+      <input
+        type="text"
+        class="search-input"
+        placeholder="Search styles, brands, occasions…"
+        [formControl]="searchControl"
+        (keydown.enter)="submitSearch()"
+        (focus)="onSearchFocus()"
+        (blur)="onSearchBlur()"
+      />
+      <button type="button" class="search-clear" *ngIf="searchControl.value" (click)="clearSearch()" aria-label="Clear">
+        <svg viewBox="0 0 16 16" fill="none"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+
+      <!-- Dropdown -->
+      <div class="search-dropdown" *ngIf="isSearchOpen && showSearchDropdown">
+        <p class="dropdown-label">Recent Searches</p>
+        <button class="dropdown-item" *ngFor="let q of recentSearches" (mousedown)="selectRecent(q)">
+          <svg class="item-clock" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.4"/><path d="M8 5v3l2 2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          {{ q }}
+        </button>
+        <p class="dropdown-empty" *ngIf="recentSearches.length === 0">No recent searches</p>
+      </div>
+    </div>
+
+    <!-- ── RIGHT: Actions ─────────────────────── -->
+    <div class="nav-right">
+
+      <!-- Mobile search toggle -->
+      <button type="button" class="icon-btn mobile-search-btn" (click)="toggleSearch()" aria-label="Search">
+        <svg viewBox="0 0 20 20" fill="none"><circle cx="8.5" cy="8.5" r="5.5" stroke="currentColor" stroke-width="1.6"/><path d="m13 13 3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+
+      <!-- Location — desktop only -->
+      <button type="button" class="location-btn" (click)="toggleLocationModal()">
+        <svg class="pin-icon" viewBox="0 0 16 20" fill="none"><path d="M8 1C5.24 1 3 3.24 3 6c0 3.75 5 13 5 13s5-9.25 5-13c0-2.76-2.24-5-5-5Z" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="6" r="2" stroke="currentColor" stroke-width="1.5"/></svg>
+        <span class="location-text">{{ selectedLocation?.city || 'Location' }}</span>
+        <svg class="chevron" viewBox="0 0 10 6" fill="none"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      </button>
+
+      <!-- Wishlist -->
+      <button type="button" class="icon-btn" (click)="handleWishlist()" aria-label="Wishlist" >
+        <svg viewBox="0 0 22 20" fill="none"><path d="M11 17.5S2 12 2 6.5A4.5 4.5 0 0 1 11 4a4.5 4.5 0 0 1 9 2c0 5.5-9 11-9 11Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      </button>
+
+      <!-- Bag -->
+      <button type="button" class="icon-btn" (click)="handleBag()" aria-label="Cart" *ngIf="isAuthenticated">
+        <svg viewBox="0 0 22 22" fill="none"><path d="M16 9V6a5 5 0 0 0-10 0v3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><rect x="3" y="9" width="16" height="11" rx="2" stroke="currentColor" stroke-width="1.6"/></svg>
+      </button>
+
+      <!-- Authenticated user -->
+      <div class="user-menu" *ngIf="isAuthenticated">
+        <button type="button" class="avatar-btn" (click)="toggleMenu()" aria-label="Account">
+          <img [src]="profileImageUrl" alt="Profile" />
+        </button>
+        <div class="user-dropdown" *ngIf="showMenu">
+          <button class="menu-item logout-item" (click)="logout()">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M16 17l5-5-5-5M21 12H9M13 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Logout
+          </button>
+        </div>
+      </div>
+
+      <!-- Guest auth -->
+      <div class="auth-btns" *ngIf="!isAuthenticated">
+        <a routerLink="/login" class="btn-login">Login</a>
+        <a routerLink="/register" class="btn-register">Sign Up</a>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Mobile search bar (slides down) -->
+  <div class="mobile-search-bar" [class.visible]="isSearchOpen">
+    <span class="search-icon-static">
+      <svg viewBox="0 0 20 20" fill="none"><circle cx="8.5" cy="8.5" r="5.5" stroke="currentColor" stroke-width="1.6"/><path d="m13 13 3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </span>
+    <input
+      type="text"
+      placeholder="Search styles, brands…"
+      [formControl]="searchControl"
+      (keydown.enter)="submitSearch()"
+    />
+    <button type="button" *ngIf="searchControl.value" (click)="clearSearch()" class="search-clear">
+      <svg viewBox="0 0 16 16" fill="none"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</nav>
+
+<!-- ── LOCATION MODAL ─────────────────────────── -->
+<app-location-modal
+  [open]="locationModalOpen"
+  (close)="toggleLocationModal()"
+></app-location-modal>
+
+<!-- ── MOBILE DRAWER ───────────────────────────── -->

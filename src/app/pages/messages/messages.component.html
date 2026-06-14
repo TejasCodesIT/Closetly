@@ -1,0 +1,143 @@
+<div class="page-layout">
+  <main class="main">
+    <header class="header">
+      <div>        <h1>Messages</h1>
+        <!-- <p class="subtitle">Chat with renters and owners</p> -->
+      </div>
+    </header>
+
+    <div class="messages-container">
+
+      <!-- 🔹 CHAT LIST -->
+       
+      <aside class="chat-list">
+        <div class="chat-list-header" *ngIf="!isMobileView || !selectedChat">Chats</div>
+
+        <div class="chat-empty" *ngIf="chats.length === 0">
+          No messages yet. Start conversation
+        </div>
+
+        <button
+          class="chat-item"
+          type="button"
+          *ngFor="let chat of chats"
+          (click)="selectChat(chat)"
+          [class.active]="selectedChat?.id === chat.id"
+        >
+          <div class="chat-item-top">
+            <h4>{{ chats.length > 0 ? chat.name : 'Conversation' }}</h4>
+            <span class="time">
+              {{ chat?.time ? (chat.time | date:'shortTime') : '' }}
+            </span>
+          </div>
+          <p class="preview">{{ chat?.lastMessage || 'No messages yet' }}</p>
+          <span class="online-dot" *ngIf="chat.online" aria-label="Online"></span>
+        </button>
+      </aside>
+
+      <!-- 🔹 CHAT WINDOW -->
+      <section class="chat-window" 
+  *ngIf="selectedChat && (!isMobileView || selectedChat)">
+
+        <!-- HEADER -->
+        <div class="chat-window-header">
+
+  <!-- 🔙 BACK BUTTON (only mobile) -->
+  <button 
+    *ngIf="isMobileView"
+    class="back-btn"
+    (click)="closeChat()"
+  >
+    ←
+  </button>
+
+  <h3>{{ selectedChat.name || 'Conversation' }}</h3>
+
+  <span class="status">
+    {{ connectionState === 'connected' ? 'Connected' : (connectionState === 'connecting' ? 'Connecting...' : 'Disconnected') }}
+  </span>
+</div>
+
+        <!-- 🔥 MESSAGES (DYNAMIC) -->
+        <div class="messages">
+
+          <!-- LOADING -->
+          <div *ngIf="messagesLoading" class="messages-loading">
+
+            <div class="msg-skeleton left shimmer"></div>
+            <div class="msg-skeleton right shimmer"></div>
+            <div class="msg-skeleton left shimmer"></div>
+            <div class="msg-skeleton right shimmer"></div>
+            <div class="msg-skeleton left shimmer"></div>
+
+          </div>
+
+          <!-- REAL MESSAGES -->
+          <ng-container *ngIf="!messagesLoading">
+
+            <div
+              *ngFor="let msg of messages"
+              class="message"
+              [ngClass]="msg.senderId === currentUserId ? 'sent' : 'received'"
+            >
+
+              <div class="message-meta">
+
+                <span class="sender">
+                  {{ msg.senderId === currentUserId ? 'You' : msg.senderName }}
+                </span>
+
+                <span class="timestamp">
+                  {{ msg.sentAt ? (msg.sentAt | date:'shortTime') : '' }}
+                </span>
+
+              </div>
+
+              <div class="message-content">
+                {{ msg.content }}
+              </div>
+
+            </div>
+
+            <!-- EMPTY -->
+            <div *ngIf="messages.length === 0" class="chat-empty">
+              No messages yet. Start conversation
+            </div>
+
+          </ng-container>
+
+          <div #scrollAnchor></div>
+
+        </div>
+
+        <!-- 🔹 COMPOSER -->
+        <div class="composer">
+          <input
+            class="input"
+            [(ngModel)]="newMessage"
+            placeholder="Type message..."
+            (keyup.enter)="sendMessage()"
+          />
+
+          <button
+            class="btn primary"
+            type="button"
+            (click)="sendMessage()"
+            [disabled]="connectionState !== 'connected' || sending || !newMessage.trim()"
+          >
+            {{ sending ? 'Sending...' : 'Send' }}
+          </button>
+        </div>
+
+      </section>
+
+      <!-- 🔹 NO CHAT SELECTED -->
+      <ng-template #noChat>
+        <section class="chat-window empty">
+          Select a chat to start.
+        </section>
+      </ng-template>
+
+    </div>
+  </main>
+</div>

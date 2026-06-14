@@ -1,0 +1,82 @@
+<div class="filter-panel-overlay" (click)="onClose()">
+  <div class="filter-panel" (click)="$event.stopPropagation()">
+    <div class="filter-header">
+      <h3>Filters</h3>
+      <button class="close-btn" (click)="onClose()">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div class="filter-content">
+      <div class="filter-group">
+        <label>Sort By</label>
+        <select [(ngModel)]="sortBy" class="filter-select">
+          <option *ngFor="let option of sortOptions" [value]="option.value">
+            {{ option.label }}
+          </option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label>Type</label>
+        <select [(ngModel)]="filterType" class="filter-select">
+  <option *ngFor="let type of filterTypes" [value]="type.value">
+    {{ type.label }}
+  </option>
+</select>
+      </div>
+
+      <div class="filter-group">
+        <label>Category</label>
+        <select [(ngModel)]="filterCategory" class="filter-select">
+          <option *ngFor="let category of categoryOptions" [value]="category.value">
+            {{ category.label }}
+          </option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label>Brand</label>
+        <select [(ngModel)]="filterBrand" class="filter-select">
+          <option *ngFor="let brand of brandOptions" [value]="brand.value">
+            {{ brand.label }}
+          </option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label>Size</label>
+        <select [(ngModel)]="filterSize" class="filter-select">
+          <option *ngFor="let size of sizeOptions" [value]="size.value">
+            {{ size.label }}
+          </option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label>Condition</label>
+        <select [(ngModel)]="filterCondition" class="filter-select">
+          <option *ngFor="let condition of conditionOptions" [value]="condition.value">
+            {{ condition.label }}
+          </option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label>Price Range</label>
+        <div class="price-inputs">
+          <input type="number" [(ngModel)]="priceMin" placeholder="Min" class="price-input">
+<input type="number" [(ngModel)]="priceMax" placeholder="Max" class="price-input">
+        </div>
+      </div>
+    </div>
+
+    <div class="filter-footer">
+      <button class="btn-clear" (click)="onClear()">Clear Filters</button>
+      <button class="btn-apply" (click)="onApply()">Apply Filters</button>
+    </div>
+  </div>
+</div>

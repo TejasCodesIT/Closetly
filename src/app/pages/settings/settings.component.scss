@@ -1,0 +1,41 @@
+.page-header h1 {
+  margin: 0;
+  color: #efeef1;
+  font-size: 28px;
+}
+
+.subtitle {
+  margin: 6px 0 0;
+  color: rgba(239, 238, 241, 0.62);
+}
+
+.card {
+  margin-top: 14px;
+  background: rgba(27, 16, 33, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+  padding: 14px;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.row:first-child {
+  border-top: none;
+}
+
+.label {
+  color: rgba(239, 238, 241, 0.62);
+  font-weight: 800;
+}
+
+.value {
+  color: #efeef1;
+  font-weight: 900;
+}
+

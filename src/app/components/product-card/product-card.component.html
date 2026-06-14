@@ -1,0 +1,121 @@
+<div class="product-card" [routerLink]="['/products', product.id]">
+
+  <!-- IMAGE -->
+  <div class="product-image" *ngIf="product.images?.length">
+
+    <img 
+      [src]="product.images?.[0] || 'https://via.placeholder.com/300x400'" 
+      alt="Product: {{ product.title }}" 
+    />
+
+    <!-- BADGES -->
+    <div class="badges">
+      <span *ngIf="canBuy" class="badge sale">Buy</span>
+      <span *ngIf="canRent" class="badge rent">Rent</span>
+    </div>
+
+    <!-- WISHLIST -->
+    <button
+  *ngIf="showWishlistButton"
+  class="wishlist-btn"
+  [class.active]="isInWishlist()"
+  [disabled]="wishlistLoading"
+  (click)="handleWishlistClick(); $event.stopPropagation()">
+
+  <!-- LOADING -->
+  <ng-container *ngIf="wishlistLoading; else normalIcon">
+    <span class="spinner"></span>
+  </ng-container>
+
+  <!-- NORMAL ICON -->
+  <ng-template #normalIcon>
+    <ng-container *ngIf="wishlistMode === 'add'">
+      <svg viewBox="0 0 24 24">
+        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 
+        2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 
+        4.5 2.09C13.09 3.81 14.76 3 
+        16.5 3 19.58 3 22 5.42 
+        22 8.5c0 3.78-3.4 6.86-8.55 
+        11.54L12 21.35z"/>
+      </svg>
+    </ng-container>
+
+    <ng-container *ngIf="wishlistMode === 'remove'">
+      <svg viewBox="0 0 24 24">
+        <path d="M6 6L18 18M18 6L6 18"/>
+      </svg>
+    </ng-container>
+  </ng-template>
+
+</button>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="product-content">
+
+    <p class="brand" *ngIf="product.brand">{{ product.brand }}</p>
+    
+    <!-- LOCATION INFO -->
+    <div class="location-info" *ngIf="product.city || product.distance !== undefined">
+      <span class="city" *ngIf="product.city">{{ product.city }}</span>
+      <span class="distance" *ngIf="product.distance !== undefined && product.distance !== null"> • {{ product.distance | number:'1.1-1' }} km away</span>
+    </div>
+
+    <!-- PRICE -->
+    <div class="price-box">
+  <span 
+    *ngIf="canBuy" 
+    class="price buy">
+    ₹{{ product.buyPrice ?? product.salePrice }}
+  </span>
+
+  <span 
+    *ngIf="canRent" 
+    class="price rent">
+    ₹{{ product.rentPrice }}/day
+  </span>
+</div>
+
+<div *ngIf="showAddToBagButton && hasAnyAction" class="action-buttons">
+  <button
+    *ngIf="canBuy && canRent"
+    class="bag-btn buy"
+    (click)="handleAddToBag('BUY'); $event.stopPropagation()">
+    Buy
+  </button>
+
+  <button
+    *ngIf="canBuy && canRent"
+    class="bag-btn rent"
+    (click)="handleAddToBag('RENT'); $event.stopPropagation()">
+    Rent
+  </button>
+
+  <button
+    *ngIf="!(canBuy && canRent)"
+    class="bag-btn"
+    [disabled]="!hasAnyAction"
+    (click)="handleAddToBag(); $event.stopPropagation()">
+    {{ addToBagLabel }}
+  </button>
+</div>
+
+    <!-- VIEW DETAILS BUTTON -->
+    <button 
+      *ngIf="showViewButton && !showEditButton"
+      class="view-btn"
+      (click)="goToDetails(); $event.stopPropagation()">
+      View Details
+    </button>
+
+    <!-- EDIT BUTTON -->
+    <button 
+      *ngIf="showEditButton"
+      class="edit-btn"
+      (click)="onEdit(); $event.stopPropagation()">
+      Edit
+    </button>
+
+  </div>
+
+</div>

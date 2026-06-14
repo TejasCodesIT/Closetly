@@ -1,0 +1,29 @@
+<div class="main-layout">
+  <app-header></app-header>
+
+  <div class="layout-body">
+
+   
+    <div class="sidebar-backdrop" *ngIf="layout.sidebarOpen" (click)="layout.closeSidebar()" aria-hidden="true"></div>
+
+    <aside 
+      class="sidebar-wrapper"
+      [class.open]="layout.sidebarOpen"
+      (click)="layout.closeSidebar()"
+    >
+      <div class="sidebar-inner" (click)="$event.stopPropagation()">
+        <app-sidebar 
+          [pendingBookingRequests]="pendingRequestsCount"
+          (close)="layout.closeSidebar()">
+        </app-sidebar>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main-content">
+      <router-outlet></router-outlet>
+    </main>
+
+  </div>
+  <app-footer></app-footer>
+</div>

@@ -1,0 +1,265 @@
+<!-- LOADING SKELETON -->
+<section class="list skeleton-list" *ngIf="loading">
+
+
+  <article class="card booking skeleton-card" *ngFor="let item of [1,2,3,4]">
+
+    <!-- HEADER -->
+    <div class="booking-header">
+      
+      <div class="skeleton-line title"></div>
+      <div class="skeleton-badge"></div>
+    </div>
+
+    <!-- ITEM -->
+    <div class="booking-item">
+
+      <div class="skeleton-image"></div>
+
+      <div class="item-details">
+        <div class="skeleton-line item-title"></div>
+
+        <div class="skeleton-line small"></div>
+
+        <div class="skeleton-line price"></div>
+      </div>
+
+    </div>
+
+    <!-- FOOTER -->
+    <div class="booking-footer">
+
+      <div class="skeleton-line button"></div>
+
+      <div class="skeleton-line button small-btn"></div>
+
+    </div>
+
+  </article>
+
+</section>
+
+<div class="page-header">
+  <div>
+    <h1>My Booking</h1>
+    <p class="subtitle">Status of product that you have booked</p>
+  </div>
+</div>
+<!-- TABS -->
+<nav class="tabs">
+
+  <button
+    class="tab"
+    [class.active]="tab === 'all'"
+    (click)="setTab('all')">
+
+    All
+
+  </button>
+
+  <button
+    class="tab"
+    [class.active]="tab === 'pending'"
+    (click)="setTab('pending')">
+
+    Pending
+
+  </button>
+
+  <button
+    class="tab"
+    [class.active]="tab === 'approved'"
+    (click)="setTab('approved')">
+
+    Approved
+
+  </button>
+
+  <button
+    class="tab"
+    [class.active]="tab === 'cancelled'"
+    (click)="setTab('cancelled')">
+
+    Cancelled
+
+  </button>
+
+</nav>
+
+
+
+<div class="state" *ngIf="!loading && filtered().length === 0">
+  No bookings found.
+</div>
+
+<!-- LIST -->
+<section class="list" *ngIf="!loading && filtered().length > 0">
+
+  <article class="card booking" *ngFor="let b of filtered()">
+
+    <!-- HEADER -->
+    <div class="booking-header">
+
+      <div>
+        <div
+          class="name"
+          [routerLink]="['/product', b.productId]">
+
+          {{ b.productTitle }}
+        </div>
+
+        <div class="meta">
+          <span *ngIf="b.sellerName">
+            Seller: {{ b.sellerName }}
+          </span>
+
+          <span class="dot">•</span>
+
+          <span>
+            {{ b.startDate | date:'MMM dd, yyyy' }}
+            →
+            {{ b.endDate | date:'MMM dd, yyyy' }}
+          </span>
+        </div>
+      </div>
+
+      <span [class]="badgeClass(b.status)">
+        {{ b.status }}
+      </span>
+
+    </div>
+
+    <!-- BOOKING ITEM -->
+    <div class="booking-item">
+
+      <img
+        class="img"
+        [src]="b.productImageUrl || b.productImage || 'https://via.placeholder.com/80x100'"
+        [alt]="titleFor(b)"
+        (error)="onImageError($event)"
+      />
+
+      <div class="item-details">
+
+        <div
+          class="item-title"
+          [routerLink]="['/product', b.productId]">
+
+          <!-- {{ titleFor(b) }} -->
+        </div>
+
+        <div class="meta">
+          <span *ngIf="b.productBrand">
+            {{ b.productBrand }}
+          </span>
+
+          <span>
+            {{ b.startDate | date:'MMM dd' }}
+            →
+            {{ b.endDate | date:'MMM dd' }}
+          </span>
+        </div>
+
+        <div class="total" *ngIf="b.totalPrice">
+          ₹{{ b.totalPrice }}
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- CANCELLATION DETAILS -->
+    <div
+      class="cancellation-details"
+      *ngIf="isCancelled(b)">
+
+      <div class="cancel-info">
+        <span class="cancel-label">Cancelled by</span>
+        <span class="cancel-value">
+          {{ getCancelledByText(b) }}
+        </span>
+      </div>
+
+      <div
+        class="cancel-info"
+        *ngIf="b.cancelReason"> 
+
+        <span class="cancel-label">Reason</span>
+
+        <span class="cancel-value">
+          {{ b.cancelReason }}
+        </span>
+      </div>
+
+      <div
+        class="cancel-info"
+        *ngIf="b.cancelledAt">
+
+        <span class="cancel-label">Cancelled on</span>
+
+        <span class="cancel-value">
+          {{ b.cancelledAt | date:'MMM dd, yyyy' }}
+          {{ b.cancelledAt | date:'shortTime' }}
+        </span>
+      </div>
+
+    </div>
+
+    <!-- FOOTER -->
+    <div class="booking-footer">
+
+      <!-- CANCEL -->
+      <div
+        class="cancel-box"
+        *ngIf="canCancel(b)">
+
+        <div class="cancel-row">
+
+          <select
+            class="reason-select"
+            [value]="getCancelReason(b.id)"
+            (change)="updateCancelReason(b.id, $any($event.target).value)">
+
+            <option
+              *ngFor="let reason of bookingCancelReasons"
+              [value]="reason">
+
+              {{ reason }}
+            </option>
+
+          </select>
+
+          <button
+            class="btn cancel"
+            type="button"
+            [disabled]="isCancelLoading(b.id)"
+            (click)="cancelBooking(b)">
+
+            {{
+              isCancelLoading(b.id)
+                ? 'Cancelling…'
+                : 'Cancel Booking'
+            }}
+
+          </button>
+
+        </div>
+
+      </div>
+
+      <!-- CHAT -->
+      <button
+        *ngIf="b.status === 'APPROVED'"
+        class="btn chat"
+        type="button"
+        (click)="openChatForBooking(b)">
+
+        Chat with Seller
+
+      </button>
+
+    </div>
+
+  </article>
+
+</section>

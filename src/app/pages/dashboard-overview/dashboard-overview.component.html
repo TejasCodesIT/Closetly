@@ -1,0 +1,107 @@
+<header class="page-header">
+  <div>
+    <h1>Dashboard</h1>
+    <p class="subtitle">A quick overview of your rentals and requests.</p>
+  </div>
+
+  <div class="quick-actions">
+    <a class="btn secondary" routerLink="/bookings">View All Bookings</a>
+    <a class="btn primary" routerLink="/requests">Go to Requests</a>
+  </div>
+</header>
+
+<section class="grid">
+  <div class="card metric">
+    <div class="label">Total bookings made</div>
+    <div class="value">{{ totalMade }}</div>
+  </div>
+
+  <div class="card metric">
+    <div class="label">Total bookings received</div>
+    <div class="value">{{ totalReceived }}</div>
+  </div>
+
+  <div class="card metric">
+    <div class="label">Pending requests</div>
+    <div class="value">{{ pendingReceived }}</div>
+  </div>
+</section>
+
+<section class="card activity">
+  <div class="card-head">
+    <h2>Recent activity</h2>
+    <span class="hint">Last 3–5 updates</span>
+  </div>
+
+<!-- LOADING -->
+<section class="dashboard-loading" *ngIf="loading">
+
+  <!-- METRIC LOADING -->
+  <div class="loading-grid">
+
+    <div class="loading-metric-card" *ngFor="let item of [1,2,3]">
+
+      <div class="loading-label shimmer"></div>
+
+      <div class="loading-value shimmer"></div>
+
+    </div>
+
+  </div>
+
+  <!-- ACTIVITY LOADING -->
+  <div class="loading-activity">
+
+    <div class="loading-head">
+      <div class="loading-title shimmer"></div>
+      <div class="loading-hint shimmer"></div>
+    </div>
+
+    <div
+      class="loading-item"
+      *ngFor="let item of [1,2,3,4]">
+
+      <!-- IMAGE -->
+      <div class="loading-img shimmer"></div>
+
+      <!-- CONTENT -->
+      <div class="loading-content">
+
+        <div class="loading-top">
+          <div class="loading-what shimmer"></div>
+          <div class="loading-badge shimmer"></div>
+        </div>
+
+        <div class="loading-name shimmer"></div>
+
+        <div class="loading-meta shimmer"></div>
+
+        <div class="loading-price shimmer"></div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+
+<div class="state" *ngIf="!loading && recent.length === 0">No activity yet.</div>
+
+  <div class="list" *ngIf="!loading && recent.length > 0">
+    <div class="item" *ngFor="let r of recent">
+      <img class="img" [src]="r.booking.productImageUrl || r.booking.productImage || 'https://via.placeholder.com/80x100'" [alt]="titleFor(r.booking)" (error)="onImageError($event)" />
+      <div class="info">
+        <div class="top">
+          <span class="what">{{ r.label }}</span>
+          <span [class]="badgeClass(r.booking.status)">{{ r.booking.status }}</span>
+        </div>
+        <div class="name">{{ titleFor(r.booking) }}</div>
+        <div class="meta">{{ r.booking.startDate | date:'MMM dd' }} → {{ r.booking.endDate | date:'MMM dd, yyyy' }}</div>
+        <div class="price" *ngIf="r.booking.totalPrice">₹{{ r.booking.totalPrice }}</div>
+      </div>
+    </div>
+  </div>
+</section>
+

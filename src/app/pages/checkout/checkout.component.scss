@@ -1,0 +1,289 @@
+$bg: #120b16;
+$card: #2a1040;
+$hover: #34124f;
+
+$text: #ffffff;
+$muted: #b8bcc7;
+
+$accent: #8f2fff;
+$accent2: #6a1b9a;
+
+$border: #3a1a55;
+$danger: #ff4d4f;
+
+/* PAGE */
+.checkout-page {
+  min-height: 100vh;
+  padding: 24px;
+  color: $text;
+  background: $bg;
+
+  @media (max-width: 768px) {
+    padding: 16px;
+    padding-top: 50px;
+  }
+}
+
+/* HEADER */
+.page-header {
+  margin-bottom: 24px;
+
+  h1 {
+    font-size: 32px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .subtitle {
+    color: $muted;
+    font-size: 14px;
+  }
+}
+
+/* LAYOUT */
+.checkout-layout {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 24px;
+
+  @media (max-width: 900px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ITEMS */
+.checkout-items {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* CARD */
+.checkout-item {
+  position: relative;
+
+  display: grid;
+  grid-template-columns: 100px 1fr;
+  gap: 18px;
+
+  background: $card;
+  border: 1px solid $border;
+  border-radius: 18px;
+
+  padding: 18px;
+
+  transition: 0.3s;
+
+  &:hover {
+    background: $hover;
+    transform: translateY(-2px);
+  }
+
+  @media (max-width: 768px) {
+    grid-template-columns: 80px 1fr;
+    padding: 14px;
+  }
+}
+
+/* IMAGE */
+.item-image img {
+  width: 100px;
+  height: 130px;
+  border-radius: 14px;
+  object-fit: cover;
+
+  @media (max-width: 768px) {
+    width: 80px;
+    height: 105px;
+  }
+}
+
+/* CONTENT */
+.item-content {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+
+  @media (max-width: 768px) {
+    flex-direction: column;
+  }
+}
+
+/* INFO */
+.item-info {
+
+  .brand {
+    color: $muted;
+    font-size: 11px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  h3 {
+    font-size: 17px;
+    font-weight: 600;
+    margin-bottom: 10px;
+    line-height: 1.4;
+  }
+
+  .meta {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+
+    span {
+      font-size: 12px;
+      color: $muted;
+    }
+
+    .badge {
+      color: #fff;
+      background: rgba(143, 47, 255, 0.2);
+      border: 1px solid rgba(143, 47, 255, 0.4);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+  }
+}
+
+/* PRICE */
+.item-price {
+  padding-top: 20px;
+  font-size: 20px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* REMOVE */
+.remove-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+
+  width: 32px;
+  height: 32px;
+
+  border: none;
+  border-radius: 50%;
+
+  background: rgba(0,0,0,0.4);
+  color: white;
+
+  cursor: pointer;
+  transition: 0.2s;
+
+  &:hover {
+    background: $danger;
+  }
+}
+
+/* SUMMARY */
+.summary-card {
+  background: $card;
+  border: 1px solid $border;
+
+  border-radius: 18px;
+  padding: 20px;
+
+  position: sticky;
+  top: 20px;
+
+  h3 {
+    margin-bottom: 18px;
+    font-size: 20px;
+  }
+
+  @media (max-width: 900px) {
+    position: static;
+  }
+}
+
+/* SUMMARY ROW */
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+
+  padding: 12px 0;
+
+  color: $muted;
+  border-bottom: 1px solid $border;
+
+  &.total {
+    color: white;
+    font-weight: 700;
+    border-bottom: none;
+    padding-top: 18px;
+  }
+}
+
+/* BUTTON */
+.checkout-btn,
+.primary-btn {
+  width: 100%;
+  margin-top: 18px;
+
+  padding: 14px;
+
+  border: none;
+  border-radius: 12px;
+
+  background: linear-gradient(135deg, $accent, $accent2);
+
+  color: white;
+  font-weight: 600;
+
+  cursor: pointer;
+  transition: 0.3s;
+
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(143, 47, 255, 0.35);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+/* EMPTY */
+.empty-state {
+  display: flex;
+  justify-content: center;
+  padding: 60px 20px;
+}
+
+.empty-card {
+  width: 100%;
+  max-width: 420px;
+
+  background: rgba(42, 16, 64, 0.75);
+  border: 1px solid rgba(255,255,255,0.08);
+
+  backdrop-filter: blur(12px);
+
+  border-radius: 24px;
+
+  padding: 40px 30px;
+
+  text-align: center;
+
+  .empty-icon {
+    font-size: 52px;
+    margin-bottom: 16px;
+  }
+
+  h2 {
+    margin-bottom: 10px;
+  }
+
+  p {
+    color: $muted;
+    line-height: 1.6;
+  }
+}

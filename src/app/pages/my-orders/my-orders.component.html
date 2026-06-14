@@ -1,0 +1,159 @@
+
+<div class="page-header">
+  <div>
+    <h1>My Orders</h1>
+    <p class="subtitle">Track and manage your placed orders.</p>
+  </div>
+</div>
+
+<!-- TABS -->
+<nav class="tabs">
+  <button class="tab" [class.active]="tab === 'all'" (click)="setTab('all')">All</button>
+  <button class="tab" [class.active]="tab === 'placed'" (click)="setTab('placed')">Pending</button>
+  <button class="tab" [class.active]="tab === 'approved'" (click)="setTab('approved')">Approved</button>
+  <!-- <button class="tab" [class.active]="tab === 'delivered'" (click)="setTab('delivered')">Delivered</button> -->
+  <!-- <button class="tab" [class.active]="tab === 'rejected'" (click)="setTab('rejected')">Rejected</button> -->
+  <button class="tab" [class.active]="tab === 'cancelled'" (click)="setTab('cancelled')">Cancelled</button>
+</nav>
+
+
+<!-- LOADING STATE -->
+<section class="list" *ngIf="loading">
+
+  <article class="card order skeleton-card" *ngFor="let item of [1,2,3]">
+
+    <!-- HEADER -->
+    <div class="order-header">
+      <div class="skeleton skeleton-title"></div>
+      <div class="skeleton skeleton-badge"></div>
+    </div>
+
+    <!-- ITEM -->
+    <div class="item skeleton-item">
+
+      <div class="skeleton skeleton-img"></div>
+
+      <div class="item-details">
+        <div class="skeleton skeleton-line large"></div>
+        <div class="skeleton skeleton-line"></div>
+        <div class="skeleton skeleton-line small"></div>
+      </div>
+
+    </div>
+
+    <!-- FOOTER -->
+    <div class="order-footer">
+      <div class="skeleton skeleton-btn"></div>
+      <div class="skeleton skeleton-btn"></div>
+    </div>
+
+  </article>
+
+</section>
+ <div class="state" *ngIf="!loading && filteredOrders.length === 0">
+  No orders found.
+</div>
+
+<!-- LIST -->
+<section class="list" *ngIf="!loading && filteredOrders.length > 0">
+
+  <article class="card order" *ngFor="let order of filteredOrders">
+
+    <!-- HEADER -->
+    <div class="order-header">
+      <div>
+        <div class="name">Order #{{ order.id }}</div>
+        <div class="meta">
+          <span>Seller: {{ order.sellerName }}</span>
+          <span class="dot">•</span>
+          <span>{{ order.createdAt | date:'MMM dd, yyyy' }}</span>
+        </div>
+      </div>
+
+      <span [class]="'badge ' + getStatusBadgeClass(order.status)">
+        {{ getStatusText(order.status) }}
+      </span>
+    </div>
+
+    <!-- ITEMS -->
+    <div class="order-items">
+      <div class="item" *ngFor="let item of order.orderItems">
+
+        <img 
+          *ngIf="item.productImage"
+          [src]="item.productImage"
+          (click)="viewProduct(item.productId)"
+        />
+
+        <div class="item-details">
+          <div class="item-title" (click)="viewProduct(item.productId)">
+            {{ item.productTitle }}
+          </div>
+
+          <div class="meta">
+            <span *ngIf="item.productBrand">{{ item.productBrand }}</span>
+            <span>Qty: {{ item.quantity }}</span>
+            <span>{{ item.type }}</span>
+          </div>
+
+          <div class="meta" *ngIf="item.startDate && item.endDate">
+            {{ item.startDate | date }} → {{ item.endDate | date }}
+            ({{ item.rentalDays }} days)
+          </div>
+
+          <div class="total">₹{{ item.totalPrice }}</div>
+        </div>
+      </div>
+    </div>
+
+   
+
+    <!-- TOTAL + ACTION -->
+    <div class="order-footer">
+      <!-- <div class="total">Total: ₹{{ order.totalAmount }}</div> -->
+
+  
+
+      <button 
+        *ngIf="canChat(order)" 
+        class="btn chat"
+        (click)="openChat(order)">
+        Chat with Seller
+      </button>
+
+      <button 
+        *ngIf="!canChat(order)" 
+        class="btn disabled"
+        disabled>
+        Chat after approval
+      </button>
+
+
+          <div class="cancel-box" *ngIf="canCancel(order)">
+
+  <div class="cancel-row">
+    <select
+      class="reason-select"
+      [value]="getCancelReason(order.id)"
+      (change)="updateCancelReason(order.id, $any($event.target).value)">
+      <option *ngFor="let reason of orderCancelReasons" [value]="reason">
+        {{ reason }}
+      </option>
+    </select>
+
+    <button
+      class="btn cancel"
+      type="button"
+      [disabled]="isCancelLoading(order.id)"
+      (click)="cancelOrder(order)">
+      {{ isCancelLoading(order.id) ? 'Cancelling…' : 'Cancel Order' }}
+    </button>
+
+  </div>
+
+</div>
+    </div>
+
+  </article>
+
+</section>
