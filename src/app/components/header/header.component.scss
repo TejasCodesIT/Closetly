@@ -330,6 +330,47 @@
   }
 }
 
+.location-mobile-btn {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0 10px;
+  height: 34px;
+  cursor: pointer;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  transition: all var(--transition);
+  flex-shrink: 0;
+  min-width: 0;
+
+  svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+
+  .location-mobile-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 78px;
+    display: inline-block;
+    vertical-align: middle;
+  }
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text-primary);
+  }
+
+  @media (max-width: 899px) { display: flex; }
+}
+
 // User avatar
 .user-menu { position: relative; }
 
@@ -738,6 +779,12 @@
     height: 34px;
   }
 
+  .location-mobile-btn {
+    .location-mobile-text {
+      max-width: 64px;
+    }
+  }
+
   .avatar-btn {
     width: 32px;
     height: 32px;
@@ -762,6 +809,10 @@
     grid-template-columns: auto 1fr auto;
     padding: 0 12px;
     gap: 8px;
+  }
+
+  .location-mobile-btn {
+    border-color: rgba(255, 255, 255, 0.08);
   }
 
   .hamburger {
@@ -894,6 +945,14 @@
   }
 
   .btn-register {
+    display: none;
+  }
+
+  .location-mobile-btn {
+    padding: 0 8px;
+  }
+
+  .location-mobile-btn .location-mobile-text {
     display: none;
   }
 

@@ -56,6 +56,18 @@
         <svg viewBox="0 0 20 20" fill="none"><circle cx="8.5" cy="8.5" r="5.5" stroke="currentColor" stroke-width="1.6"/><path d="m13 13 3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
       </button>
 
+      <!-- Mobile location action -->
+      <button
+        type="button"
+        class="icon-btn location-mobile-btn"
+        (click)="toggleLocationModal()"
+        [attr.aria-label]="mobileLocationButtonAriaLabel"
+        [attr.title]="mobileLocationButtonAriaLabel"
+      >
+        <svg viewBox="0 0 16 20" fill="none"><path d="M8 1C5.24 1 3 3.24 3 6c0 3.75 5 13 5 13s5-9.25 5-13c0-2.76-2.24-5-5-5Z" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="6" r="2" stroke="currentColor" stroke-width="1.5"/></svg>
+        <span class="location-mobile-text">{{ selectedLocation?.city || 'Location' }}</span>
+      </button>
+
       <!-- Location — desktop only -->
       <button type="button" class="location-btn" (click)="toggleLocationModal()">
         <svg class="pin-icon" viewBox="0 0 16 20" fill="none"><path d="M8 1C5.24 1 3 3.24 3 6c0 3.75 5 13 5 13s5-9.25 5-13c0-2.76-2.24-5-5-5Z" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="6" r="2" stroke="currentColor" stroke-width="1.5"/></svg>
