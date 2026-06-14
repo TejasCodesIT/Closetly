@@ -2,6 +2,9 @@
   "name": "closetly",
   "version": "0.0.0",
   "private": true,
+  "engines": {
+  "node": "20.x"
+  },
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
