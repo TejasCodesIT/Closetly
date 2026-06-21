@@ -80,15 +80,15 @@
         <svg viewBox="0 0 22 20" fill="none"><path d="M11 17.5S2 12 2 6.5A4.5 4.5 0 0 1 11 4a4.5 4.5 0 0 1 9 2c0 5.5-9 11-9 11Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
       </button>
 
-      <!-- Bag -->
-      <button type="button" class="icon-btn" (click)="handleBag()" aria-label="Cart" *ngIf="isAuthenticated">
+      <!-- Bag (only show when auth is ready and authenticated) -->
+      <button type="button" class="icon-btn" (click)="handleBag()" aria-label="Cart" *ngIf="authReady() && isAuthenticated()">
         <svg viewBox="0 0 22 22" fill="none"><path d="M16 9V6a5 5 0 0 0-10 0v3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><rect x="3" y="9" width="16" height="11" rx="2" stroke="currentColor" stroke-width="1.6"/></svg>
       </button>
 
-      <!-- Authenticated user -->
-      <div class="user-menu" *ngIf="isAuthenticated">
+      <!-- Authenticated user (only show when auth is ready and authenticated) -->
+      <div class="user-menu" *ngIf="isAuthenticated()">
         <button type="button" class="avatar-btn" (click)="toggleMenu()" aria-label="Account">
-          <img [src]="profileImageUrl" alt="Profile" />
+          <img [src]="profileImageUrl()" alt="Profile" />
         </button>
         <div class="user-dropdown" *ngIf="showMenu">
           <button class="menu-item logout-item" (click)="logout()">
@@ -98,8 +98,8 @@
         </div>
       </div>
 
-      <!-- Guest auth -->
-      <div class="auth-btns" *ngIf="!isAuthenticated">
+      <!-- Guest auth (only show when auth is ready and not authenticated) -->
+      <div class="auth-btns" *ngIf="authReady() && !isAuthenticated()">
         <a routerLink="/login" class="btn-login">Login</a>
         <a routerLink="/register" class="btn-register">Sign Up</a>
       </div>

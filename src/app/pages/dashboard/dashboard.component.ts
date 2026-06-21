@@ -46,8 +46,7 @@ export class DashboardComponent implements OnInit {
         this.loadingRequests = false;
       },
       error: (err) => {
-        console.error('Error loading my requests:', err);
-        this.myRequests = [];
+this.myRequests = [];
         this.loadingRequests = false;
       }
     });
@@ -61,8 +60,7 @@ export class DashboardComponent implements OnInit {
         this.loadingProductBookings = false;
       },
       error: (err) => {
-        console.error('Error loading my product bookings:', err);
-        this.myProductBookings = [];
+this.myProductBookings = [];
         this.loadingProductBookings = false;
       }
     });
@@ -85,8 +83,7 @@ export class DashboardComponent implements OnInit {
         this.myProductBookings = this.myProductBookings.map(b => (b.id === updated.id ? updated : b));
       },
       error: (err) => {
-        console.error('Error approving booking:', err);
-        this.toastService.error('Could not approve booking. Please try again.');
+this.toastService.error('Could not approve booking. Please try again.');
       }
     });
   }
@@ -97,8 +94,7 @@ export class DashboardComponent implements OnInit {
         this.myProductBookings = this.myProductBookings.map(b => (b.id === updated.id ? updated : b));
       },
       error: (err) => {
-        console.error('Error rejecting booking:', err);
-        this.toastService.error('Could not reject booking. Please try again.');
+this.toastService.error('Could not reject booking. Please try again.');
       }
     });
   }

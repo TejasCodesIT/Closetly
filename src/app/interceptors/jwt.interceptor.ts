@@ -25,25 +25,20 @@ export class JwtInterceptor implements HttpInterceptor {
     const runningOnServer = !isPlatformBrowser(this.platformId);
     if (runningOnServer) {
       try {
-        console.log('[JwtInterceptor] SSR outgoing request:', request.method, request.url);
-      } catch (e) {}
+} catch (e) {}
       return next.handle(request);
     }
 
     // Add Authorization header with JWT token from localStorage
     const token = this.authService.getToken();
-    console.log('[AUTH INTERCEPTOR]', 'token exists:', !!token, 'for URL:', request.url);
-
-    if (token) {
+if (token) {
       request = request.clone({
         setHeaders: {
           Authorization: `Bearer ${token}`
         }
       });
-      console.log('[AUTH INTERCEPTOR]', 'Authorization header added');
-    } else {
-      console.log('[AUTH INTERCEPTOR]', 'No token found, request will proceed without Authorization header');
-    }
+} else {
+}
 
     return next.handle(request).pipe(
       catchError((error: HttpErrorResponse) => {
@@ -59,12 +54,10 @@ export class JwtInterceptor implements HttpInterceptor {
 
           // Only navigate on browser, not during SSR
           if (!isAuthEndpoint && isPlatformBrowser(this.platformId)) {
-            console.log('[AUTH INTERCEPTOR]', '401/403 error. URL:', url, 'Is auth endpoint:', isAuthEndpoint);
-            console.log('[AUTH INTERCEPTOR]', 'Authentication expired or invalid. Logging out automatically...');
             this.authService.logout();
             this.router.navigate(['/login']);
           } else if (isAuthEndpoint) {
-            console.log('[AUTH INTERCEPTOR]', '401/403 on auth endpoint (', url, ') - not auto-logging out to allow session validation');
+            // Don't log out for auth endpoint validation requests
           }
         }
         return throwError(() => error);

@@ -128,8 +128,7 @@ export class ListNewItemComponent implements OnInit {
           this.locationService.setLocation(location);
         })
         .catch(error => {
-          console.warn('[Location] Could not get browser location', error);
-          this.locationError = 'Please select location manually';
+this.locationError = 'Please select location manually';
         });
     }
   }
@@ -320,8 +319,7 @@ export class ListNewItemComponent implements OnInit {
     rentControl?.updateValueAndValidity();
     saleControl?.updateValueAndValidity();
 
-    console.log(`[Listing Type] Changed to: ${type} | Rent required: ${type === 'RENT' || type === 'BOTH'} | Buy required: ${type === 'BUY' || type === 'BOTH'}`);
-  }
+}
 
   getEstimatedMonthlyEarnings(): number {
     const rentPrice = this.pricingForm.get('rentPrice')?.value;
@@ -387,20 +385,17 @@ export class ListNewItemComponent implements OnInit {
         image.uploadProgress = 0;
 
         try {
-          console.log(`[Image Upload] Uploading image ${i + 1}/${this.images.length}: ${image.file.name}`);
-          const uploadResult = await firstValueFrom(this.productService.uploadImage(image.file));
+const uploadResult = await firstValueFrom(this.productService.uploadImage(image.file));
           image.uploadedUrl = uploadResult;
           image.isUploading = false;
           image.uploadProgress = 100;
           imageUrls.push(uploadResult.url);
           imagePublicIds.push(uploadResult.publicId);
           this.uploadedImagesCount++;
-          console.log(`[Image Upload] Image ${i + 1} uploaded successfully: ${uploadResult.url}`);
-        } catch (error) {
+} catch (error) {
           image.isUploading = false;
           image.error = 'Upload failed';
-          console.error(`[Image Upload] Failed to upload image ${i + 1}:`, error);
-          throw new Error(`Failed to upload image: ${image.file.name}`);
+throw new Error(`Failed to upload image: ${image.file.name}`);
         }
       }
 
@@ -439,13 +434,11 @@ export class ListNewItemComponent implements OnInit {
       // Submit product
       await firstValueFrom(this.productService.createProduct(productRequest));
 
-      console.log('[Product Creation] Product created successfully');
-      this.toast.success('Item listed successfully!');
+this.toast.success('Item listed successfully!');
       this.router.navigate(['/dashboard/my-products']);
 
     } catch (error) {
-      console.error('[Product Creation] Error:', error);
-      this.isUploadingImages = false;
+this.isUploadingImages = false;
       this.toast.error(getErrorMessage(error, 'Something went wrong, please try again later.'));
     } finally {
       this.isSubmitting = false;

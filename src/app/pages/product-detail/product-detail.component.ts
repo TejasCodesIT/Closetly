@@ -298,14 +298,18 @@ export class ProductDetailComponent implements OnInit {
         .pipe(finalize(() => (this.isWishlistLoading = false)))
         .subscribe({
           next: () => (this.isWishlisted = false),
-          error: (err: any) => console.error(err)
+          error: (_err: any) => {
+            // Handle wishlist removal error
+          }
         });
     } else {
       this.wishlistService.addToWishlist(this.product.id)
         .pipe(finalize(() => (this.isWishlistLoading = false)))
         .subscribe({
           next: () => (this.isWishlisted = true),
-          error: (err: any) => console.error(err)
+          error: (_err: any) => {
+            // Handle add-to-wishlist error
+          }
         });
     }
   }

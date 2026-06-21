@@ -75,7 +75,6 @@ export class AdminService extends ApiBaseService {
     return this.get<any>(`${AdminService.ADMIN}/summary`).pipe(
       // Transform backend response to expected format
       map(response => {
-        console.log('[AdminService] loadSummary() RAW response:', response);
         // Backend returns DashboardOverviewDTO directly, not wrapped
         // Convert it to AdminStatsResponse format
         return {
@@ -84,8 +83,7 @@ export class AdminService extends ApiBaseService {
         };
       }),
       tap(response => {
-        console.log('[AdminService] loadSummary() TRANSFORMED response:', response);
-        console.log('[AdminService] loadSummary() SUCCESS - Updating BehaviorSubject with summary data');
+        // Updated summary data
         this.summarySubject.next(response.data);
         this.loadingSubject.next(false);
       }),
@@ -122,7 +120,6 @@ export class AdminService extends ApiBaseService {
     return this.get<any>(`${AdminService.ADMIN}/reported-products`, httpParams).pipe(
       // Transform Spring Data Page to ReportedProductsResponse
       map(response => {
-        console.log('[AdminService] loadReportedProducts() RAW response:', response);
         const dataArray = response.content || response.data || [];
         return {
           data: dataArray,
@@ -131,7 +128,7 @@ export class AdminService extends ApiBaseService {
         };
       }),
       tap(response => {
-        console.log('[AdminService] loadReportedProducts() SUCCESS - Updating BehaviorSubject with', response.data.length, 'reported products');
+        // Updated reported products data
         this.reportedProductsSubject.next(response.data);
         this.loadingSubject.next(false);
       }),
@@ -164,7 +161,6 @@ export class AdminService extends ApiBaseService {
     return this.get<any>(`${AdminService.ADMIN}/reviews`, httpParams).pipe(
       // Transform Spring Data Page to ReviewModerationResponse
       map(response => {
-        console.log('[AdminService] loadReviewModerations() RAW response:', response);
         const dataArray = response.content || response.data || [];
         return {
           data: dataArray,
@@ -173,7 +169,7 @@ export class AdminService extends ApiBaseService {
         };
       }),
       tap(response => {
-        console.log('[AdminService] loadReviewModerations() SUCCESS - Updating BehaviorSubject with', response.data.length, 'reviews');
+        // Updated reviews data
         this.reviewModerationSubject.next(response.data);
         this.loadingSubject.next(false);
       }),
@@ -207,14 +203,13 @@ export class AdminService extends ApiBaseService {
     return this.get<any>(`${AdminService.ADMIN}/logs`, httpParams).pipe(
       // Transform Spring Data Page to SystemLogsResponse
       map(response => {
-        console.log('[AdminService] loadSystemLogs() RAW response:', response);
         return {
           data: response.content || response.data || [],
           total: response.totalElements || response.total || 0
         };
       }),
       tap(response => {
-        console.log('[AdminService] loadSystemLogs() SUCCESS - Updating BehaviorSubject with', response.data.length, 'logs');
+        // Updated logs data
         this.systemLogsSubject.next(response.data);
         this.loadingSubject.next(false);
       }),
@@ -316,14 +311,7 @@ export class AdminService extends ApiBaseService {
     const errorMessage = error?.error?.message || error?.message || 'An error occurred. Please try again.';
     this.errorSubject.next(errorMessage);
     this.loadingSubject.next(false);
-    console.error('[AdminService] ERROR:', {
-      message: errorMessage,
-      status: error?.status,
-      statusText: error?.statusText,
-      url: error?.url,
-      fullError: error
-    });
-  }
+}
 
   /**
    * Get all users
@@ -338,7 +326,6 @@ export class AdminService extends ApiBaseService {
     return this.get<any>(`${AdminService.ADMIN}/users`, httpParams).pipe(
       // Transform Spring Data Page to PaginatedResponse
       map(response => {
-        console.log('[AdminService] getAllUsers() RAW response:', response);
         return {
           data: response.content || response.data || [],
           total: response.totalElements || response.total || 0,
@@ -348,7 +335,7 @@ export class AdminService extends ApiBaseService {
         };
       }),
       tap(response => {
-        console.log('[AdminService] getAllUsers() SUCCESS - Updating BehaviorSubject with', response.data.length, 'users');
+        // Updated users data
         this.usersSubject.next(response.data);
       }),
       catchError(error => {
@@ -383,7 +370,6 @@ export class AdminService extends ApiBaseService {
     return this.get<any>(`${AdminService.ADMIN}/products`, httpParams).pipe(
       // Transform Spring Data Page to PaginatedResponse
       map(response => {
-        console.log('[AdminService] getAllProducts() RAW response:', response);
         return {
           data: response.content || response.data || [],
           total: response.totalElements || response.total || 0,
@@ -393,7 +379,7 @@ export class AdminService extends ApiBaseService {
         };
       }),
       tap(response => {
-        console.log('[AdminService] getAllProducts() SUCCESS - Updating BehaviorSubject with', response.data.length, 'products');
+        // Updated products data
         this.allProductsSubject.next(response.data);
       }),
       catchError(error => {
@@ -452,7 +438,6 @@ export class AdminService extends ApiBaseService {
     return this.get<any>(`${AdminService.ADMIN}/bookings`, httpParams).pipe(
       // Transform Spring Data Page to PaginatedResponse
       map(response => {
-        console.log('[AdminService] getAllBookings() RAW response:', response);
         return {
           data: response.content || response.data || [],
           total: response.totalElements || response.total || 0,
@@ -462,7 +447,7 @@ export class AdminService extends ApiBaseService {
         };
       }),
       tap(response => {
-        console.log('[AdminService] getAllBookings() SUCCESS - Updating BehaviorSubject with', response.data.length, 'bookings');
+        // Updated bookings data
         this.allBookingsSubject.next(response.data);
       }),
       catchError(error => {
@@ -485,7 +470,6 @@ export class AdminService extends ApiBaseService {
     return this.get<any>(`${AdminService.ADMIN}/requests`, httpParams).pipe(
       // Transform Spring Data Page to PaginatedResponse
       map(response => {
-        console.log('[AdminService] getAllRequests() RAW response:', response);
         return {
           data: response.content || response.data || [],
           total: response.totalElements || response.total || 0,
@@ -495,7 +479,7 @@ export class AdminService extends ApiBaseService {
         };
       }),
       tap(response => {
-        console.log('[AdminService] getAllRequests() SUCCESS - Updating BehaviorSubject with', response.data.length, 'requests');
+        // Updated requests data
         this.allRequestsSubject.next(response.data);
       }),
       catchError(error => {

@@ -76,8 +76,7 @@ export class UserDashboardComponent implements OnInit {
         this.loadMyProductBookings();
       },
       error: (error) => {
-        console.error('Error loading current user:', error);
-      }
+}
     });
   }
 
@@ -87,8 +86,7 @@ export class UserDashboardComponent implements OnInit {
         this.wishlistItems = wishlistItems;
       },
       error: (error) => {
-        console.error('Error loading wishlist:', error);
-        this.wishlistItems = [];
+this.wishlistItems = [];
       }
     });
   }
@@ -109,8 +107,7 @@ export class UserDashboardComponent implements OnInit {
         this.myRequests = bookings;
       },
       error: (error) => {
-        console.error('Error loading my requests:', error);
-        this.myRequests = [];
+this.myRequests = [];
       }
     });
   }
@@ -122,8 +119,7 @@ export class UserDashboardComponent implements OnInit {
         this.pendingRequestsCount = bookings.filter(b => b.status === 'PENDING').length;
       },
       error: (error) => {
-        console.error('Error loading my product bookings:', error);
-        this.myProductBookings = [];
+this.myProductBookings = [];
         this.pendingRequestsCount = 0;
       }
     });
@@ -138,8 +134,7 @@ export class UserDashboardComponent implements OnInit {
         this.loadMyProductBookings();
       },
       error: (error) => {
-        console.error('Error approving booking:', error);
-        this.showToast('Could not approve booking', 'error');
+this.showToast('Could not approve booking', 'error');
       },
       complete: () => {
         this.bookingActionLoadingIds.delete(bookingId);
@@ -156,8 +151,7 @@ export class UserDashboardComponent implements OnInit {
         this.loadMyProductBookings();
       },
       error: (error) => {
-        console.error('Error rejecting booking:', error);
-        this.showToast('Could not reject booking', 'error');
+this.showToast('Could not reject booking', 'error');
       },
       complete: () => {
         this.bookingActionLoadingIds.delete(bookingId);
@@ -213,8 +207,7 @@ export class UserDashboardComponent implements OnInit {
         this.notifications = notifications;
       },
       error: (error) => {
-        console.error('Error loading notifications:', error);
-      }
+}
     });
   }
 
@@ -226,8 +219,7 @@ export class UserDashboardComponent implements OnInit {
         this.closetValue = stats.closetValue;
       },
       error: (error) => {
-        console.error('Error loading stats:', error);
-      }
+}
     });
   }
 
@@ -254,8 +246,7 @@ export class UserDashboardComponent implements OnInit {
         this.notifications = [];
       },
       error: (error) => {
-        console.error('Error clearing notifications:', error);
-      }
+}
     });
   }
 
@@ -300,8 +291,7 @@ export class UserDashboardComponent implements OnInit {
          ('Item removed from wishlist');
       },
       error: (error) => {
-        console.error('Error removing from wishlist:', error);
-      }
+}
     });
   }
 

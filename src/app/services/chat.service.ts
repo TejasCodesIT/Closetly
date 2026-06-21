@@ -63,8 +63,7 @@ export class ChatService extends ApiBaseService {
     return this.get<ChatRoomPreview[]>(`${this.resource}/rooms`).pipe(
       tap(rooms => this.roomsSubject.next(rooms)),
       catchError(err => {
-        console.error('Error loading chat rooms:', err);
-        this.roomsSubject.next([]);
+this.roomsSubject.next([]);
         return throwError(() => err);
       })
     );
@@ -129,13 +128,14 @@ export class ChatService extends ApiBaseService {
     this.stompClient = new Client({
       webSocketFactory: () => new SockJS(normalizedWsUrl),
       connectHeaders: token ? { Authorization: `Bearer ${token}` } : undefined,
-      debug: (str) => console.log('[STOMP]', str),
+      debug: (str) => {
+        // intentionally no-op in production
+      },
       reconnectDelay: 5000,
     });
 
     this.stompClient.onConnect = () => {
-      console.log('✅ WebSocket connected');
-      this.connectedSubject.next(true);
+this.connectedSubject.next(true);
       this.connectionStateSubject.next('connected');
 
       const roomToSubscribe = this.pendingRoomId;
@@ -146,20 +146,17 @@ export class ChatService extends ApiBaseService {
     };
 
   this.stompClient.onStompError = (frame) => {
-    console.error('❌ STOMP broker error:', frame);
-    this.connectedSubject.next(false);
+this.connectedSubject.next(false);
     this.connectionStateSubject.next('disconnected');
   };
 
   this.stompClient.onWebSocketError = (error) => {
-    console.error('❌ WebSocket error:', error);
-    this.connectedSubject.next(false);
+this.connectedSubject.next(false);
     this.connectionStateSubject.next('disconnected');
   };
 
     this.stompClient.onDisconnect = () => {
-      console.log('🔌 WebSocket disconnected');
-      this.connectedSubject.next(false);
+this.connectedSubject.next(false);
       this.connectionStateSubject.next(this.manualDisconnect ? 'disconnected' : 'connecting');
     };
 
@@ -182,8 +179,7 @@ export class ChatService extends ApiBaseService {
           const parsedMessage = JSON.parse(message.body) as Message;
           this.messageSubject.next(parsedMessage);
         } catch (e) {
-          console.error('Error parsing message:', e);
-        }
+}
       }
     );
   }
@@ -192,8 +188,7 @@ export class ChatService extends ApiBaseService {
   // Keep the payload minimal to avoid DTO deserialization issues (e.g. LocalDateTime parsing).
   sendWebSocketMessage(roomId: number, content: string): void {
     if (!this.stompClient || !this.stompClient.connected) {
-      console.error('❌ WebSocket not connected');
-      return;
+return;
     }
 
     const message = {
@@ -215,8 +210,7 @@ export class ChatService extends ApiBaseService {
     if (this.stompClient) {
       this.manualDisconnect = true;
       this.stompClient.deactivate();
-      console.log('Disconnected from WebSocket');
-      this.connectedSubject.next(false);
+this.connectedSubject.next(false);
       this.connectionStateSubject.next('disconnected');
     }
   }

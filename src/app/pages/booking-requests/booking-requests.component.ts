@@ -114,8 +114,7 @@ export class BookingRequestsComponent implements OnInit {
     this.bookingService.cancelBooking(id, reason).subscribe({
       next: () => this.load(),
       error: (err) => {
-        console.error('Failed to cancel booking request', err);
-        this.toastService.error(err?.error?.message || 'Failed to cancel booking');
+this.toastService.error(err?.error?.message || 'Failed to cancel booking');
       },
       complete: () => this.cancelLoadingIds.delete(id)
     });
@@ -216,8 +215,7 @@ export class BookingRequestsComponent implements OnInit {
               this.router.navigate(['/messages'], { queryParams: { roomId: room.id } });
             },
             error: (err) => {
-              console.error('Failed to open chat:', err);
-              this.actionLoadingIds.delete(b.id);
+this.actionLoadingIds.delete(b.id);
             },
             complete: () => {
               this.actionLoadingIds.delete(b.id);
@@ -225,8 +223,7 @@ export class BookingRequestsComponent implements OnInit {
           });
       },
       error: (err) => {
-        console.error('Failed to load existing chat rooms:', err);
-        this.actionLoadingIds.delete(b.id);
+this.actionLoadingIds.delete(b.id);
       }
     });
   }

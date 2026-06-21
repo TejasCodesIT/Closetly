@@ -4,7 +4,7 @@
   <section class="page-header">
 
     <div>
-      <h1>Your Bag</h1>
+      <h1>Your Cart</h1>
 
       <p class="subtitle" *ngIf="cartItems.length > 0">
         {{ totalItems }} item{{ totalItems !== 1 ? 's' : '' }} in your bag
@@ -13,14 +13,23 @@
 
   </section>
 
-  <!-- LOADING -->
+  <!-- LOADING: Show skeleton cards while fetching -->
   <div *ngIf="loading" class="loading-state">
-
-    <div class="skeleton-card" *ngFor="let i of [1,2,3]"></div>
-
+    <div class="loading-skeleton">
+      <div class="skeleton-card" *ngFor="let i of [1,2,3,4,5,6]">
+        <div class="skeleton-image"></div>
+        <div class="skeleton-content">
+          <div class="skeleton-line sm"></div>
+          <div class="skeleton-line md"></div>
+          <div class="skeleton-line lg"></div>
+          <div class="skeleton-line price"></div>
+          <div class="skeleton-line btn"></div>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <!-- EMPTY -->
+  <!-- EMPTY: Show only when NOT loading AND cart is empty -->
   <section *ngIf="!loading && cartItems.length === 0" class="empty-state">
 
     <div class="empty-card">

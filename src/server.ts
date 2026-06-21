@@ -31,14 +31,7 @@ const angularApp = new AngularNodeAppEngine({ allowedHosts });
  * Debug logging
  */
 app.use((req, res, next) => {
-  console.log(
-    '[REQUEST]',
-    req.method,
-    req.originalUrl,
-    'host=',
-    req.headers.host
-  );
-  next();
+next();
 });
 
 /**
@@ -51,18 +44,14 @@ const apiProxyOptions: any = {
   onProxyReq: (proxyReq: any, req: any, res: any) => {
     try {
       const backendHost = new URL(backendUrl).host;
-      console.log('[PROXY REQ] ->', req.method, req.originalUrl, 'proxying to', backendUrl + req.originalUrl);
-      proxyReq.setHeader('host', backendHost);
+proxyReq.setHeader('host', backendHost);
     } catch (e: any) {
-      console.error('[PROXY REQ] error', e?.message || e);
-    }
+}
   },
   onProxyRes: (proxyRes: any, req: any, res: any) => {
-    console.log('[PROXY RES]', req.method, req.originalUrl, 'status=', proxyRes.statusCode);
-  },
+},
   onError: (err: any, req: any, res: any) => {
-    console.error('[PROXY ERROR]', req.method, req.originalUrl, err?.message || err);
-    try { res.status(502).send('Proxy error'); } catch (e) {}
+try { res.status(502).send('Proxy error'); } catch (e) {}
   }
 };
 
@@ -111,10 +100,7 @@ if (isMainModule(import.meta.url)) {
   const port = process.env['PORT'] || 4000;
 
   app.listen(port, () => {
-    console.log(
-      `Node Express server listening on http://localhost:${port}`
-    );
-  });
+});
 }
 
 

@@ -56,8 +56,7 @@ export class LocationService {
 
       return normalized;
     } catch (error) {
-      console.warn('[LocationService] Failed to load location from storage', error);
-    }
+}
     return null;
   }
 
@@ -80,8 +79,7 @@ export class LocationService {
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(toStore));
     } catch (error) {
-      console.warn('[LocationService] Failed to save location to storage', error);
-    }
+}
   }
 
   // Accept optional options so callers can indicate manual selection and radius
@@ -108,8 +106,7 @@ export class LocationService {
     try {
       localStorage.removeItem(STORAGE_KEY);
     } catch (error) {
-      console.warn('[LocationService] Failed to remove location from storage', error);
-    }
+}
   }
 
   getCurrentLocationFromBrowser(): Promise<LocationModel> {

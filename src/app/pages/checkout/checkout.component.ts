@@ -38,8 +38,7 @@ export class CheckoutComponent implements OnInit {
         this.items = items;
       },
       error: (error) => {
-        console.error('Error loading cart items:', error);
-        this.items = [];
+this.items = [];
       }
     });
   }
@@ -50,8 +49,7 @@ export class CheckoutComponent implements OnInit {
         this.loadCartItems(); // Refresh cart items
       },
       error: (error) => {
-        console.error('Error removing item:', error);
-        this.toast.error('Failed to remove item from cart');
+this.toast.error('Failed to remove item from cart');
       }
     });
   }
@@ -139,8 +137,7 @@ export class CheckoutComponent implements OnInit {
               localStorage.setItem('closetly_purchased_orders_v1', JSON.stringify(merged));
             }
           } catch (e) {
-            console.warn('Could not persist purchased orders for chat:', e);
-          }
+}
         });
 
         this.cartService.clearCart().subscribe(() => {

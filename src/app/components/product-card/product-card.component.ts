@@ -119,8 +119,7 @@ handleAddToBag(type: 'BUY' | 'RENT' | null = null) {
       this.wishlistLoading = false;
     },
     error: (err) => {
-      console.error(err);
-      this.wishlistLoading = false;
+this.wishlistLoading = false;
     }
   });
 }

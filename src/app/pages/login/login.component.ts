@@ -1,13 +1,11 @@
 import { Component } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { AuthService } from '../../services/auth.service';
 import { CustomToastService } from '../../components/toast-container.component';
 import { LoginRequest } from '../../models/auth.model';
 import { getErrorMessage } from '../../utils/error.utils';
-import { Inject, PLATFORM_ID } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
 
 @Component({
   selector: 'app-login',
@@ -29,6 +27,7 @@ export class LoginComponent {
   constructor(
     private formBuilder: FormBuilder,
     private router: Router,
+    private route: ActivatedRoute,
     private authService: AuthService,
     private toastService: CustomToastService
   ) {
@@ -64,12 +63,16 @@ export class LoginComponent {
       password: this.f['password'].value
     };
 
+    const returnUrl = this.router.getCurrentNavigation()?.extras?.state?.['returnUrl']
+      || this.route.snapshot.queryParams['returnUrl']
+      || '/home';
+
     this.authService.login(loginRequest).subscribe({
       next: () => {
         if (this.f['keepSignedIn'].value && typeof window !== 'undefined') {
           localStorage.setItem('keepSignedIn', 'true');
         }
-        this.router.navigate(['/home']);
+        this.router.navigateByUrl(returnUrl);
       },
       error: (error) => {
         this.loading = false;
