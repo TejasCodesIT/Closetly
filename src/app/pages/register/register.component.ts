@@ -89,8 +89,7 @@ export class RegisterComponent {
           });
         },
         (error) => {
-          console.error('Error getting location:', error);
-          this.errorMessage = 'Unable to get your location. Please try again.';
+this.errorMessage = 'Unable to get your location. Please try again.';
         }
       );
     } else {

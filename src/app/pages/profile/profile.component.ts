@@ -103,8 +103,7 @@ export class ProfileComponent implements OnInit {
         this.toastService.success('Profile updated successfully!');
       },
       error: (error) => {
-        console.error('Error updating profile:', error);
-        this.toastService.error('Failed to update profile. Please try again.');
+this.toastService.error('Failed to update profile. Please try again.');
       }
     });
   }
@@ -147,8 +146,7 @@ export class ProfileComponent implements OnInit {
       };
       reader.readAsDataURL(compressedFile);
     } catch (error) {
-      console.error('Image compression failed', error);
-      this.uploadError = 'Unable to compress selected image. Please try a different file.';
+this.uploadError = 'Unable to compress selected image. Please try a different file.';
       this.selectedImageFile = file;
       const reader = new FileReader();
       reader.onload = () => {
@@ -181,8 +179,7 @@ export class ProfileComponent implements OnInit {
         this.toastService.success('Profile image updated successfully!');
       },
       error: (error) => {
-        console.error('Profile image upload error:', error);
-        this.uploadError = 'Failed to upload profile image. Please try again.';
+this.uploadError = 'Failed to upload profile image. Please try again.';
         this.toastService.error('Failed to upload profile image. Please try again.');
         this.isUploading = false;
       }

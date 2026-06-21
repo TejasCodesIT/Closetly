@@ -1,4 +1,4 @@
-import { Component, ElementRef, HostListener, OnDestroy } from '@angular/core';
+import { Component, ElementRef, HostListener, OnDestroy, inject, computed, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, RouterLinkActive, Router, NavigationEnd } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
@@ -23,18 +23,36 @@ import { UserService } from '../../services/user.service';
   imports: [CommonModule, ReactiveFormsModule, RouterLink, LocationModalComponent]
 })
 export class HeaderComponent implements OnDestroy {
-  isAuthenticated = false;
-  currentUser: User | null = null;
-  isAdmin = false;
+  // Reactive auth state using signals from AuthService
+  readonly currentUser = inject(AuthService).currentUser;
+  readonly isAuthenticated = inject(AuthService).isAuthenticatedSignal;
+  readonly isLoading = inject(AuthService).isLoading;
+  readonly isAdmin = computed(() => {
+    const user = this.currentUser();
+    return user?.roles?.some(role =>
+      role.name?.toUpperCase().includes('ADMIN')
+    ) || false;
+  });
+
+  // UI state
   showMenu = false;
   currentRoute = '';
   isMobileNavOpen = false;   // for TOP NAV
-isSidebarOpen = true;      // for SIDEBAR
-isScrolled = false;
+  isSidebarOpen = true;      // for SIDEBAR
+  isScrolled = false;
 
   // Profile image with cache-busting timestamp
-  profileImageUrl: string = 'assets/images/default-profile.png';
+  profileImageUrl = computed(() => {
+    const user = this.currentUser();
+    if (user?.profileImageUrl) {
+      return user.profileImageUrl + '?t=' + Date.now();
+    } else {
+      return 'https://static.codia.ai/s/image_488a2251-0411-48dc-be39-48f8df575557.png';
+    }
+  });
 
+  // Auth state is ready when not loading
+  readonly authReady = computed(() => !this.isLoading());
 
   // Responsive UI state
   isSearchOpen = false;
@@ -47,17 +65,17 @@ isScrolled = false;
   locationModalOpen = false;
 
   private readonly subs = new Subscription();
+  private readonly authService = inject(AuthService);
+  private readonly userService = inject(UserService);
 
   constructor(
-    private authService: AuthService,
     private layout: LayoutService,
     private locationService: LocationService,
     private router: Router,
     private route: ActivatedRoute,
     private searchState: SearchStateService,
-    private eRef: ElementRef,
-    private userService: UserService
-  )  {
+    private eRef: ElementRef
+  ) {
     
 
     // Initial query (persisted)
@@ -109,32 +127,8 @@ isScrolled = false;
     );
     
 
-    this.authService.currentUser$.subscribe(user => {
-      this.currentUser = user;
-      this.isAuthenticated = !!user;
-      // Check for both 'ADMIN' and 'ROLE_ADMIN' formats
-      //  ('USER DATA:', user);
-      this.isAdmin = user?.roles?.some(role =>
-  role.name?.toUpperCase().includes('ADMIN')
-) || false;
-      // Update profile image URL with cache-busting timestamp
-      this.updateProfileImageUrl();
-    });
-
-    // Subscribe to user service for reactive updates
-    this.subs.add(
-      this.userService.user$.subscribe(user => {
-        this.currentUser = user;
-        // Update profile image URL with cache-busting timestamp
-        this.updateProfileImageUrl();
-      })
-    );
-
-    // this.subs.add(
-    //   this.layout.sidebarOpen$.subscribe(open => {
-    //     this.isMobileNavOpen = open;
-    //   })
-    // );
+    // Note: Auth state is now reactive via signals from AuthService
+    // No need for manual subscriptions - currentUser and isAuthenticated are computed signals
 
     // Track current route for active link highlighting
    this.router.events.pipe(
@@ -149,14 +143,6 @@ isScrolled = false;
 
   ngOnDestroy(): void {
     this.subs.unsubscribe();
-  }
-
-  private updateProfileImageUrl(): void {
-    if (this.currentUser?.profileImageUrl) {
-      this.profileImageUrl = this.currentUser.profileImageUrl + '?t=' + Date.now();
-    } else {
-      this.profileImageUrl = 'https://static.codia.ai/s/image_488a2251-0411-48dc-be39-48f8df575557.png';
-    }
   }
 
   toggleMenu(): void {
@@ -270,7 +256,7 @@ toggleSidebar(): void {
   }
 
   handleWishlist(): void {
-    if (!this.isAuthenticated) {
+    if (!this.isAuthenticated()) {
       this.router.navigate(['/login']);
       return;
     }
@@ -278,7 +264,7 @@ toggleSidebar(): void {
   }
 
   handleBag(): void {
-    if (!this.isAuthenticated) {
+    if (!this.isAuthenticated()) {
       this.router.navigate(['/login']);
       return;
     }

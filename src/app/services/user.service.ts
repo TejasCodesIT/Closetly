@@ -33,8 +33,7 @@ export class UserService extends ApiBaseService {
         this.userSubject.next(user);
       }
     } catch (error) {
-      console.error('Error loading stored user:', error);
-      localStorage.removeItem(AUTH_STORAGE_KEYS.CURRENT_USER);
+localStorage.removeItem(AUTH_STORAGE_KEYS.CURRENT_USER);
     }
   }
 

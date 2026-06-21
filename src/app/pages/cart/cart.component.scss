@@ -1,1 +1,106 @@
 @use '../checkout/checkout.component.scss';
+
+// ============================================================================
+// LOADING STATE - SKELETON CARDS
+// ============================================================================
+
+.loading-state {
+  width: 100%;
+}
+
+.loading-skeleton {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  margin-top: 20px;
+}
+
+.skeleton-card {
+  background: #1b1021;
+  border: 1px solid #2a1040;
+  border-radius: 14px;
+  overflow: hidden;
+  position: relative;
+  animation: pulse 1.5s ease-in-out infinite;
+  display: flex;
+  gap: 16px;
+  padding: 16px;
+}
+
+.skeleton-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255,255,255,0.06),
+    transparent
+  );
+  animation: shimmer 1.6s infinite;
+  z-index: 1;
+}
+
+.skeleton-image {
+  width: 120px;
+  height: 160px;
+  background: #2a1633;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+.skeleton-content {
+  flex: 1;
+  position: relative;
+  z-index: 0;
+}
+
+.skeleton-line {
+  height: 12px;
+  border-radius: 8px;
+  background: #2a1633;
+  margin-bottom: 12px;
+
+  &.sm {
+    width: 40%;
+    height: 10px;
+  }
+
+  &.md {
+    width: 65%;
+  }
+
+  &.lg {
+    width: 100%;
+  }
+
+  &.price {
+    width: 50%;
+    height: 14px;
+    margin-top: 16px;
+  }
+
+  &.btn {
+    width: 100%;
+    height: 40px;
+    border-radius: 10px;
+    margin-top: 18px;
+  }
+}
+
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.88;
+  }
+}

@@ -32,8 +32,7 @@ export class ApiBaseService {
   ) {
     this.isServer = !isPlatformBrowser(this.platformId);
     if (this.isServer) {
-      console.log('[SSR API BASE] =', this.base);
-    }
+}
   }
 
   private resolveBase(): string {
@@ -59,8 +58,7 @@ export class ApiBaseService {
 
     if (this.isServer) {
       try {
-        console.log(`[ApiBaseService.SSR] URL: ${fullUrl}`);
-      } catch {
+} catch {
         // ignore logging errors on server
       }
     }
@@ -74,8 +72,7 @@ export class ApiBaseService {
     }
 
     try {
-      console.log(`[ApiBaseService.SSR] ${method} ${path} -> ${resolvedUrl}`);
-    } catch {
+} catch {
       // ignore logging errors on server
     }
   }

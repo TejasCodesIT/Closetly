@@ -63,8 +63,7 @@ export class ApiPrefixInterceptor implements HttpInterceptor {
       return next.handle(cloned);
 
     } catch (e: any) {
-      console.error('[ApiPrefixInterceptor] Unexpected error:', e?.message || e);
-      return next.handle(req);
+return next.handle(req);
     }
   }
 
@@ -133,10 +132,8 @@ export class ApiPrefixInterceptor implements HttpInterceptor {
   private logSsrRequest(method: string, original: string, prefixed: string): void {
     try {
       if (original !== prefixed) {
-        console.log(`[ApiPrefixInterceptor.SSR] ${method} ${original} → ${prefixed}`);
-      } else {
-        console.log(`[ApiPrefixInterceptor.SSR] ${method} ${prefixed}`);
-      }
+} else {
+}
     } catch (e) {
       // Ignore logging errors
     }

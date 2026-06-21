@@ -2,7 +2,7 @@ import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { isPlatformBrowser } from '@angular/common';
 import { BehaviorSubject, Observable, forkJoin, of } from 'rxjs';
-import { catchError, tap } from 'rxjs/operators';
+import { catchError, delay, tap } from 'rxjs/operators';
 import { WishlistItem, AddToWishlistRequest, WishlistCheckResponse } from '../models/wishlist.model';
 import { AuthService } from './auth.service';
 import { ApiBaseService } from './api-base.service';
@@ -65,8 +65,7 @@ export class WishlistService extends ApiBaseService {
         this.wishlistSubject.next(items);
       },
       error: (error) => {
-        console.error('Error loading wishlist:', error);
-        this.wishlistSubject.next([]);
+this.wishlistSubject.next([]);
       }
     });
   }
@@ -90,8 +89,7 @@ export class WishlistService extends ApiBaseService {
       const parsed = JSON.parse(stored);
       return Array.isArray(parsed) ? parsed.filter((id: any) => typeof id === 'number') : [];
     } catch (error) {
-      console.error('Error reading guest wishlist from localStorage:', error);
-      return [];
+return [];
     }
   }
 
@@ -102,8 +100,7 @@ export class WishlistService extends ApiBaseService {
     try {
       localStorage.setItem(GUEST_WISHLIST_KEY, JSON.stringify(ids));
     } catch (error) {
-      console.error('Error saving guest wishlist to localStorage:', error);
-    }
+}
   }
 
   private clearGuestWishlist(): void {
@@ -113,8 +110,7 @@ export class WishlistService extends ApiBaseService {
     try {
       localStorage.removeItem(GUEST_WISHLIST_KEY);
     } catch (error) {
-      console.error('Error clearing guest wishlist from localStorage:', error);
-    }
+}
   }
 
   private buildGuestWishlistItem(productId: number): WishlistItem {
@@ -157,8 +153,7 @@ export class WishlistService extends ApiBaseService {
         const syncRequests = missingIds.map(id =>
           this.addToWishlist(id).pipe(
             catchError((error) => {
-              console.error('Error syncing wishlist item to server:', error);
-              return of(null);
+return of(null);
             })
           )
         );
@@ -169,13 +164,11 @@ export class WishlistService extends ApiBaseService {
             this.loadWishlist();
           },
           error: (error) => {
-            console.error('Error syncing guest wishlist to server:', error);
-          }
+}
         });
       },
       error: (error) => {
-        console.error('Error loading server wishlist for sync:', error);
-      }
+}
     });
   }
 
@@ -202,8 +195,7 @@ export class WishlistService extends ApiBaseService {
         this.wishlistSubject.next([...currentItems, newItem]);
       }),
       catchError((error) => {
-        console.error('Error adding to wishlist:', error);
-        throw error;
+throw error;
       })
     );
   }
@@ -227,8 +219,7 @@ export class WishlistService extends ApiBaseService {
         this.wishlistSubject.next(updatedItems);
       }),
       catchError((error) => {
-        console.error('Error removing from wishlist:', error);
-        throw error;
+throw error;
       })
     );
   }
@@ -246,7 +237,8 @@ export class WishlistService extends ApiBaseService {
   }
 
   getWishlistItems(): Observable<WishlistItem[]> {
-    return this.wishlist$;
+    // Ensure the component sees the loading state before the current value is delivered.
+    return this.wishlist$.pipe(delay(0));
   }
 
   getWishlistProductIds(): number[] {

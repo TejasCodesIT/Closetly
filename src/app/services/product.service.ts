@@ -20,8 +20,7 @@ export class ProductService {
 
   private logRequest(method: string, url: string, extra?: any) {
     try {
-      console.log(`[ProductService] ${this.isServer ? 'SSR' : 'BROWSER'} ${method} ->`, url, extra ?? '');
-    } catch (e) {
+} catch (e) {
       // swallow logging errors
     }
   }
@@ -95,25 +94,16 @@ listProducts(page: number = 0, size: number = 20): Observable<ProductPage> {
   }
 
   createProduct(request: ProductRequest): Observable<Product> {
-    console.log('[ProductService.createProduct] Received request');
-    console.log('[ProductService.createProduct] Images field:', request.images);
-    console.log('[ProductService.createProduct] Images is array?', Array.isArray(request.images));
-    console.log('[ProductService.createProduct] Images type:', typeof request.images);
-    
-    // Verify images before sending
     if (!Array.isArray(request.images)) {
-      console.error('[ProductService.createProduct] ERROR: images is not an array!', typeof request.images);
       throw new Error('Images must be an array');
     }
-    
-    console.log('[ProductService.createProduct] Images count:', request.images.length);
-    request.images.forEach((img, i) => {
-      console.log(`[ProductService.createProduct] Image ${i}:`, img);
+
+    request.images.forEach((img, index) => {
+      if (typeof img !== 'string') {
+        throw new Error(`Invalid image URL at index ${index}`);
+      }
     });
-    
-    // Log the exact JSON that will be sent in the HTTP body
-    console.log('[ProductService.createProduct] HTTP Body (stringified):', JSON.stringify(request, null, 2));
-    
+
     this.logRequest('POST', ProductService.PRODUCTS, { body: request });
     return this.api.post<Product>(ProductService.PRODUCTS, request);
   }
@@ -150,94 +140,68 @@ listProducts(page: number = 0, size: number = 20): Observable<ProductPage> {
   }
 
   searchProducts(page: number = 0, pageSize: number = 20, filters?: any): Observable<ProductPage> {
+    const normalizedPage = Math.max(0, page);
+    let params = new HttpParams()
+      .set('page', normalizedPage.toString())
+      .set('size', pageSize.toString());
 
-    
-  let params = new HttpParams()
-    .set('page', page.toString())
-    .set('size', pageSize.toString()); // ✅ FIXED: Use correct backend param name
-
-    
-  if (filters) {
-    // ✅ VALIDATION LAYER: Clean invalid filters before sending
-    if (filters.size && typeof filters.size === 'number') {
-      console.warn('[ProductService] WARNING: size filter is numeric, ignoring:', filters.size);
-      filters.size = null; // Ignore numeric size values
-    }
-
-    if (page < 0) {
-      console.warn('[ProductService] WARNING: page is negative, setting to 0');
-      page = 0;
-    }
-
-    // ✅ REQUIRED PARAMS: Ensure ALL filters are sent
-    if (filters.sort) {
-      params = params.set('sort', filters.sort);
-    } else {
-      params = params.set('sort', 'newest'); // Default sort
-    }
-
-    if (filters.search) {
-      params = params.set('query', filters.search);
-    }
-
-    if (filters.brand && filters.brand.trim()) {
-      params = params.set('brand', filters.brand.toLowerCase());
-    }
-
-    if (filters.category && filters.category.trim()) {
-      params = params.set('category', filters.category.toLowerCase());
-    }
-
-    // ✅ SIZE FILTER: Only send valid sizes as itemSize parameter
-    if (filters.size && typeof filters.size === 'string' && filters.size.trim()) {
-      const validSizes = ['xs', 's', 'm', 'l', 'xl'];
-      const sizeValue = filters.size.toLowerCase().trim();
-
-      if (validSizes.includes(sizeValue)) {
-        params = params.set('itemSize', sizeValue); // ✅ FIXED: Use itemSize parameter
-        console.log('[ProductService] Sending valid size filter:', sizeValue);
+    if (filters) {
+      if (filters.sort) {
+        params = params.set('sort', filters.sort);
       } else {
-        console.warn('[ProductService] Invalid size filter ignored:', filters.size);
+        params = params.set('sort', 'newest');
+      }
+
+      if (filters.search) {
+        params = params.set('query', filters.search);
+      }
+
+      if (filters.brand?.trim()) {
+        params = params.set('brand', filters.brand.toLowerCase());
+      }
+
+      if (filters.category?.trim()) {
+        params = params.set('category', filters.category.toLowerCase());
+      }
+
+      if (typeof filters.size === 'string' && filters.size.trim()) {
+        const validSizes = ['xs', 's', 'm', 'l', 'xl'];
+        const sizeValue = filters.size.toLowerCase().trim();
+        if (validSizes.includes(sizeValue)) {
+          params = params.set('itemSize', sizeValue);
+        }
+      }
+
+      if (filters.condition?.trim()) {
+        params = params.set('condition', filters.condition.toLowerCase());
+      }
+
+      if (filters.type?.trim()) {
+        params = params.set('type', filters.type);
+      }
+
+      if (filters.priceMin) {
+        params = params.set('minPrice', filters.priceMin);
+      }
+
+      if (filters.priceMax) {
+        params = params.set('maxPrice', filters.priceMax);
+      }
+
+      if (filters.latitude != null && filters.longitude != null) {
+        params = params.set('latitude', filters.latitude.toString());
+        params = params.set('longitude', filters.longitude.toString());
+        params = params.set('radius', (filters.radius ?? 20).toString());
       }
     }
 
-    if (filters.condition && filters.condition.trim()) {
-      params = params.set('condition', filters.condition.toLowerCase());
-    }
-
-    if (filters.type && filters.type.trim()) {
-      params = params.set('type', filters.type);
-    }
-
-    if (filters.priceMin) {
-      params = params.set('minPrice', filters.priceMin);
-    }
-
-    if (filters.priceMax) {
-      params = params.set('maxPrice', filters.priceMax);
-    }
-
-    // ✅ LOCATION PARAMS: Only add if latitude and longitude provided
-    if (filters.latitude != null && filters.longitude != null) {
-      params = params.set('latitude', filters.latitude.toString());
-      params = params.set('longitude', filters.longitude.toString());
-      params = params.set('radius', (filters.radius || 20).toString());
-    }
+    const searchUrl = `${ProductService.PRODUCTS}/search`;
+    this.logRequest('GET', searchUrl, { params });
+    return this.api.get<ProductPage>(searchUrl, params).pipe(
+      map((response: ProductPage) => ({
+        ...response,
+        products: response.products.map(p => this.mapProduct(p))
+      }))
+    );
   }
-
-  console.log('[ProductService] FINAL API PARAMS:', {
-    page,
-    pageSize,
-    filters: filters || {},
-    params: params.keys()
-  });
-
-  const searchUrl = `${ProductService.PRODUCTS}/search`;
-  this.logRequest('GET', searchUrl, { params });
-  return this.api.get<ProductPage>(searchUrl, params).pipe(
-  map((response: ProductPage) => ({
-    ...response,
-    products: response.products.map(p => this.mapProduct(p))
-  }))
-);
-}}
+}

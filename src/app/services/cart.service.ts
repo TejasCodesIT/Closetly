@@ -56,8 +56,7 @@ export class CartService extends ApiBaseService {
     this.getCartItems().subscribe({
       next: (items) => this.itemsSubject.next(items),
       error: (error) => {
-        console.error('Error loading cart items:', error);
-        this.itemsSubject.next([]);
+this.itemsSubject.next([]);
       }
     });
   }

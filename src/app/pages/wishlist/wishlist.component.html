@@ -6,55 +6,60 @@
   <!-- MAIN CONTENT -->
   <main class="main-content">
 
-    <h1>Your Bag</h1>
+    <h1>Your Wishlist</h1>
 
     <!-- PAGE HEADER -->
     <div class="page-header">
       <div class="page-title-group">
-        <p class="page-subtitle">
+        <p class="page-subtitle" *ngIf="!loading">
           You have {{ wishlistItems.length }} curated item{{ wishlistItems.length !== 1 ? 's' : '' }} saved for later.
         </p>
       </div>
     </div>
 
-    <!-- LOADING STATE -->
+    <!-- LOADING STATE: SKELETON CARDS -->
     <div *ngIf="loading" class="loading-state">
-      Loading your wishlist...
+      <div class="loading-skeleton">
+        <div class="skeleton-card" *ngFor="let i of [1,2,3,4,5,6,7,8]">
+          <div class="skeleton-image"></div>
+          <div class="skeleton-content">
+            <div class="skeleton-line sm"></div>
+            <div class="skeleton-line md"></div>
+            <div class="skeleton-line lg"></div>
+            <div class="skeleton-line price"></div>
+            <div class="skeleton-line btn"></div>
+          </div>
+        </div>
+      </div>
     </div>
 
-    <!-- EMPTY STATE -->
+    <!-- EMPTY STATE: Show only when NOT loading AND wishlist is empty -->
     <div *ngIf="!loading && wishlistItems.length === 0" class="empty-state">
       <div class="empty-box">
-        
         <div class="empty-icon">🛍️</div>
-
         <h2>No products yet</h2>
         <p>Looks like your closet is empty. Start exploring and add items you love.</p>
-
         <div class="empty-actions">
           <button class="primary-btn" routerLink="/products">
             Explore Products
           </button>
         </div>
-
       </div>
     </div>
 
-    <!-- PRODUCT GRID -->
+    <!-- PRODUCT GRID: Show only when NOT loading AND wishlist has items -->
     <div *ngIf="!loading && wishlistItems.length > 0" class="product-grid">
-
       <app-product-card
-  *ngFor="let item of wishlistItems"
-  [product]="mapWishlistToProductFn(item)"
-  [showWishlistButton]="true"
-  [wishlistMode]="'remove'"
-  [showViewButton]="false"
-  [showAddToBagButton]="true"
-  [isClickable]="true"
-  (remove)="removeFromWishlist($event)"
-  (addToBag)="addToBag(item, $event)">
-</app-product-card>
-
+        *ngFor="let item of wishlistItems"
+        [product]="mapWishlistToProductFn(item)"
+        [showWishlistButton]="true"
+        [wishlistMode]="'remove'"
+        [showViewButton]="false"
+        [showAddToBagButton]="true"
+        [isClickable]="true"
+        (remove)="removeFromWishlist($event)"
+        (addToBag)="addToBag(item, $event)">
+      </app-product-card>
     </div>
 
   </main>

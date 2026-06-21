@@ -9,7 +9,20 @@
   </div>
 </header>
 
-<div class="state" *ngIf="loading">Loading…</div>
+<div class="loading-state" *ngIf="loading">
+  <div class="loading-skeleton">
+    <div class="skeleton-card" *ngFor="let i of [1,2,3,4,5,6]">
+      <div class="skeleton-image"></div>
+      <div class="skeleton-content">
+        <div class="skeleton-line sm"></div>
+        <div class="skeleton-line md"></div>
+        <div class="skeleton-line lg"></div>
+        <div class="skeleton-line price"></div>
+        <div class="skeleton-line btn"></div>
+      </div>
+    </div>
+  </div>
+</div>
 <div class="state" *ngIf="!loading && products.length === 0">
   No products found. <a routerLink="/list-new-item" class="link">List a new item</a> to get started.
 </div>

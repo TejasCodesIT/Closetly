@@ -35,8 +35,7 @@ export class CartComponent implements OnInit {
         this.loading = false;
       },
       error: (error) => {
-        console.error('Error loading cart:', error);
-        this.cartItems = [];
+this.cartItems = [];
         this.loading = false;
       }
     });
@@ -48,8 +47,7 @@ export class CartComponent implements OnInit {
         this.loadCart();
       },
       error: (error) => {
-        console.error('Error removing item from cart:', error);
-      }
+}
     });
   }
 
@@ -60,8 +58,7 @@ export class CartComponent implements OnInit {
         this.calculateTotals();
       },
       error: (error) => {
-        console.error('Error clearing cart:', error);
-      }
+}
     });
   }
 

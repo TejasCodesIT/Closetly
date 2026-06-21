@@ -27,19 +27,19 @@ import { HelpComponent } from './pages/help/help.component';
 import { TermsConditionsComponent } from './pages/terms-conditions/terms-conditions.component';
 import { MainLayoutComponent } from './layouts/main-layout/main-layout.component';
 import { AuthLayoutComponent } from './layouts/auth-layout/auth-layout.component';
-import { AuthGuard } from './guards/auth.guard';
-import { AdminGuard } from './guards/admin.guard';
-import { GuestGuard } from './guards/guest.guard';
+import { authGuard } from './guards/auth.guard.functional';
+import { adminGuard } from './guards/admin.guard.functional';
+import { guestGuard } from './guards/guest.guard.functional';
 
 export const routes: Routes = [
   { path: '', redirectTo: '/home', pathMatch: 'full' },
 
-  { path: 'login', component: AuthLayoutComponent, canActivate: [GuestGuard], children: [{ path: '', component: LoginComponent }] },
-  { path: 'register', component: AuthLayoutComponent, canActivate: [GuestGuard], children: [{ path: '', component: RegisterComponent }] },
-  { path: 'register-success', component: AuthLayoutComponent, canActivate: [GuestGuard], children: [{ path: '', component: RegisterSuccessComponent }] },
-  { path: 'email-verification', component: AuthLayoutComponent, canActivate: [GuestGuard], children: [{ path: '', component: EmailVerificationComponent }] },
-  { path: 'forgot-password', component: AuthLayoutComponent, canActivate: [GuestGuard], children: [{ path: '', component: ForgotPasswordComponent }] },
-  { path: 'reset-password', component: AuthLayoutComponent, canActivate: [GuestGuard], children: [{ path: '', component: ResetPasswordComponent }] },
+  { path: 'login', component: AuthLayoutComponent, canActivate: [guestGuard], children: [{ path: '', component: LoginComponent }] },
+  { path: 'register', component: AuthLayoutComponent, canActivate: [guestGuard], children: [{ path: '', component: RegisterComponent }] },
+  { path: 'register-success', component: AuthLayoutComponent, canActivate: [guestGuard], children: [{ path: '', component: RegisterSuccessComponent }] },
+  { path: 'email-verification', component: AuthLayoutComponent, canActivate: [guestGuard], children: [{ path: '', component: EmailVerificationComponent }] },
+  { path: 'forgot-password', component: AuthLayoutComponent, canActivate: [guestGuard], children: [{ path: '', component: ForgotPasswordComponent }] },
+  { path: 'reset-password', component: AuthLayoutComponent, canActivate: [guestGuard], children: [{ path: '', component: ResetPasswordComponent }] },
 
   {
     path: '',
@@ -51,7 +51,7 @@ export const routes: Routes = [
       {
         path: 'dashboard',
         component: DashboardShellComponent,
-        canActivate: [AuthGuard],
+        canActivate: [authGuard],
         children: [
           { path: '', redirectTo: 'overview', pathMatch: 'full' },
           { path: 'overview', component: DashboardOverviewComponent },
@@ -64,14 +64,14 @@ export const routes: Routes = [
           { path: 'settings', component: SettingsComponent }
         ]
       },
-      { path: 'wishlist', component: WishlistComponent, canActivate: [AuthGuard] },
-      { path: 'cart', component: CartComponent, canActivate: [AuthGuard] },
-      { path: 'checkout', component: CheckoutComponent, canActivate: [AuthGuard] },
-      { path: 'list-new-item', component: ListNewItemComponent, canActivate: [AuthGuard] },
-      { path: 'messages', component: MessagesComponent, canActivate: [AuthGuard] },
+      { path: 'wishlist', component: WishlistComponent, canActivate: [authGuard] },
+      { path: 'cart', component: CartComponent, canActivate: [authGuard] },
+      { path: 'checkout', component: CheckoutComponent, canActivate: [authGuard] },
+      { path: 'list-new-item', component: ListNewItemComponent, canActivate: [authGuard] },
+      { path: 'messages', component: MessagesComponent, canActivate: [authGuard] },
       { path: 'help', component: HelpComponent },
       { path: 'terms-conditions', component: TermsConditionsComponent },
-      { path: 'admin', component: AdminDashboardComponent, canActivate: [AuthGuard, AdminGuard] }
+      { path: 'admin', component: AdminDashboardComponent, canActivate: [authGuard, adminGuard] }
     ]
   },
 

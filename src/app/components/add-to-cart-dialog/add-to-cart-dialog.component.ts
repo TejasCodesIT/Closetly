@@ -61,8 +61,7 @@ export class AddToCartDialogComponent implements OnInit {
      
       this.setMinDate();
     } catch (error) {
-      console.error('AddToCartDialog ngOnInit error:', error);
-    }
+}
   }
 
   setMinDate(): void {
@@ -127,8 +126,7 @@ export class AddToCartDialogComponent implements OnInit {
         this.calculatedRentTotal = this.rentPrice * days;
       }
     } catch (error) {
-      console.error('Error calculating rent price:', error);
-      this.calculatedRentTotal = 0;
+this.calculatedRentTotal = 0;
     }
   }
 
@@ -162,8 +160,7 @@ export class AddToCartDialogComponent implements OnInit {
       const end = new Date(this.endDate);
       return Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
     } catch (error) {
-      console.error('Error calculating days:', error);
-      return 0;
+return 0;
     }
   }
 
@@ -212,8 +209,7 @@ export class AddToCartDialogComponent implements OnInit {
         'https://via.placeholder.com/80x100'
       );
     } catch (error) {
-      console.error('Error getting product image:', error);
-      return 'https://via.placeholder.com/80x100';
+return 'https://via.placeholder.com/80x100';
     }
   }
 
@@ -229,8 +225,7 @@ export class AddToCartDialogComponent implements OnInit {
         'Product'
       );
     } catch (error) {
-      console.error('Error getting product name:', error);
-      return 'Product';
+return 'Product';
     }
   }
 
@@ -243,30 +238,26 @@ export class AddToCartDialogComponent implements OnInit {
         return this.calculatedRentTotal || (this.rentPrice * 1) || 0;
       }
     } catch (error) {
-      console.error('Error getting display price:', error);
-      return 0;
+return 0;
     }
   }
 
   addToBag(): void {
     if (!this.product) {
       this.actionError = 'Product information is missing.';
-      console.error(this.actionError);
-      return;
+return;
     }
 
     if (this.selectedType === 'BUY') {
       const availability = getProductAvailability(this.product);
       if (!availability.canBuy) {
         this.actionError = 'This product is not available for purchase.';
-        console.error(this.actionError);
-        return;
+return;
       }
 
       if (!this.product.id) {
         this.actionError = 'Invalid product ID for BUY action.';
-        console.error(this.actionError, this.product);
-        return;
+return;
       }
 
       this.dialogRef.close({
@@ -283,8 +274,7 @@ export class AddToCartDialogComponent implements OnInit {
       const availability = getProductAvailability(this.product);
       if (!availability.canRent) {
         this.actionError = 'This product is not available for rent.';
-        console.error(this.actionError);
-        return;
+return;
       }
 
       if (!this.validateDates()) {
@@ -296,8 +286,7 @@ export class AddToCartDialogComponent implements OnInit {
 
       if (!this.product.id) {
         this.actionError = 'Invalid product ID for RENT action.';
-        console.error(this.actionError, this.product);
-        return;
+return;
       }
 
       this.dialogRef.close({
@@ -312,8 +301,7 @@ export class AddToCartDialogComponent implements OnInit {
     }
 
     this.actionError = 'Select a valid action (BUY or RENT).';
-    console.warn(this.actionError);
-  }
+}
 
   closeDialog(): void {
     this.dialogRef.close(null);

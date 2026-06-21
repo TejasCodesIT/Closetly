@@ -55,8 +55,7 @@ private bookingService: BookingService
         this.loading = false;
       },
       error: (error) => {
-        console.error('Error loading wishlist:', error);
-        this.wishlistItems = [];
+this.wishlistItems = [];
         this.loading = false;
       }
     });
@@ -65,121 +64,113 @@ private bookingService: BookingService
   removeFromWishlist(productId: number): void {
     this.wishlistService.removeFromWishlist(productId).subscribe({
       next: () => {
-        // Remove the badge from cache when item is removed
         this.itemBadges.delete(productId);
-         ('Item removed from wishlist');
       },
-      error: (error) => {
-        console.error('Error removing from wishlist:', error);
+      error: () => {
+        // TODO: show user-facing error state if remove fails
       }
     });
   }
+
   viewProductDetails(productId: number): void {
     this.router.navigate(['/products', productId], {
       queryParamsHandling: 'preserve'
     });
   }
-addToBag(item: WishlistItem, action: { product: any; type: 'BUY' | 'RENT' } | null = null): void {
-  this.productService.getProduct(item.productId).subscribe({
-    next: (product) => {
 
-      const dialogRef = this.dialog.open(AddToCartDialogComponent, {
-        width: '420px',
-        maxWidth: '95vw',
-        panelClass: 'custom-dialog-container',
-        data: {
-          product,
-          defaultType: action?.type
-        }
-      });
+  addToBag(item: WishlistItem, action: { product: any; type: 'BUY' | 'RENT' } | null = null): void {
+    this.productService.getProduct(item.productId).subscribe({
+      next: (product) => {
+        const dialogRef = this.dialog.open(AddToCartDialogComponent, {
+          width: '420px',
+          maxWidth: '95vw',
+          panelClass: 'custom-dialog-container',
+          data: {
+            product,
+            defaultType: action?.type
+          }
+        });
 
-      dialogRef.afterClosed().subscribe(result => {
-        if (result) {
-          this.handleCartAction(result, product);
-        }
-      });
-
-    },
-    error: (err) => {
-      console.error('Error loading product:', err);
-    }
-  });
-}
-handleCartAction(result: any, product: any) {
-  const resolvedProduct = result?.product || product;
-
-  if (result.type === 'BUY') {
-    if (!resolvedProduct || !resolvedProduct.id) {
-      console.error('Missing product data for BUY action', result);
-      return;
-    }
-
-    const availability = getProductAvailability(resolvedProduct);
-    if (!availability.canBuy) {
-      console.error('Product is not for sale, cannot BUY', resolvedProduct);
-      return;
-    }
-
-    this.cartService.addToCart(resolvedProduct, CartItemType.BUY).subscribe({
-      next: () => {
-         ('Added to cart');
-        this.cartService.refreshCart(); // Refresh cart items
+        dialogRef.afterClosed().subscribe(result => {
+          if (result) {
+            this.handleCartAction(result, product);
+          }
+        });
       },
-      error: (err: any) => console.error('Error adding to cart:', err)
+      error: () => {
+        // TODO: handle product load failure
+      }
     });
-
-    return;
   }
 
-  if (result.type === 'RENT') {
-    const availability = getProductAvailability(resolvedProduct);
-    if (!availability.canRent) {
-      console.error('Product is not for rent, cannot RENT', resolvedProduct);
+  handleCartAction(result: any, product: any): void {
+    const resolvedProduct = result?.product || product;
+    if (!result || !resolvedProduct) {
       return;
     }
 
-    const productId = result.productId || resolvedProduct?.id;
-    if (!productId) {
-      console.error('Missing productId for RENT action', result);
+    if (result.type === 'BUY') {
+      if (!resolvedProduct.id) {
+        return;
+      }
+
+      const availability = getProductAvailability(resolvedProduct);
+      if (!availability.canBuy) {
+        return;
+      }
+
+      this.cartService.addToCart(resolvedProduct, CartItemType.BUY).subscribe({
+        next: () => {
+          this.cartService.refreshCart();
+        },
+        error: () => {
+          // TODO: show add-to-cart error
+        }
+      });
       return;
     }
 
-    if (!result.startDate || !result.endDate) {
-      console.error('Missing rent dates in RENT action', result);
+    if (result.type === 'RENT') {
+      const availability = getProductAvailability(resolvedProduct);
+      if (!availability.canRent) {
+        return;
+      }
+
+      const productId = result.productId || resolvedProduct.id;
+      if (!productId) {
+        return;
+      }
+
+      if (!result.startDate || !result.endDate) {
+        return;
+      }
+
+      const startDate = new Date(result.startDate);
+      const endDate = new Date(result.endDate);
+      if (isNaN(startDate.getTime()) || isNaN(endDate.getTime()) || endDate <= startDate) {
+        return;
+      }
+
+      const request = {
+        productId,
+        startDate: startDate.toISOString(),
+        endDate: endDate.toISOString()
+      };
+
+      this.bookingService.createBooking(request).subscribe({
+        next: () => {
+          // Booking success
+        },
+        error: () => {
+          // TODO: show booking error
+        }
+      });
       return;
     }
-
-    const startDate = new Date(result.startDate);
-    const endDate = new Date(result.endDate);
-
-    if (isNaN(startDate.getTime()) || isNaN(endDate.getTime()) || endDate <= startDate) {
-      console.error('Invalid rent dates in RENT action', result);
-      return;
-    }
-
-    const request = {
-      productId,
-      startDate: startDate.toISOString(),
-      endDate: endDate.toISOString()
-    };
-
-    this.bookingService.createBooking(request).subscribe({
-      next: () => {
-         ('Booking created');
-      },
-      error: (err: any) => console.error('Error creating booking:', err)
-    });
-
-    return;
   }
-
-  console.warn('Unknown action type from AddToCartDialog:', result);
-}
-  
 
   shareWishlist(): void {
     // TODO: Implement share functionality
-     ('Share wishlist');
   }
 
   generateProductBadge(): { text: string; class: string } {

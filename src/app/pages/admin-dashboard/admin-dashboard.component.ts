@@ -100,7 +100,7 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
         next: (response) => {
         },
         error: (error) => {
-          console.error('[AdminDashboard] loadDashboard() ERROR:', error);
+          // Admin dashboard load failed
         },
         complete: () => {
         }
@@ -404,8 +404,7 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
           this.downloadBlob(blob, filename);
         },
         error: (error) => {
-          console.error('[AdminDashboard] exportReport() ERROR:', error);
-          this.toastService.error('Failed to export report. Check console for details.');
+          this.toastService.error('Failed to export report. Please try again.');
         }
       });
   }

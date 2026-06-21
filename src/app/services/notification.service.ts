@@ -67,24 +67,20 @@ export class NotificationService extends ApiBaseService {
       webSocketFactory: () => new SockJS(this.wsUrl),
       connectHeaders: token ? { Authorization: `Bearer ${token}` } : undefined,
       debug: (str) => {
-        console.log('[STOMP Notifications]', str);
-      },
+},
       reconnectDelay: 5000,
       heartbeatIncoming: 4000,
       heartbeatOutgoing: 4000,
     });
 
     this.stompClient.onConnect = (frame) => {
-      console.log('Connected to Notification WebSocket:', frame);
-    };
+};
 
     this.stompClient.onStompError = (frame) => {
-      console.error('Notification WebSocket STOMP error:', frame);
-    };
+};
 
     this.stompClient.onWebSocketError = (error) => {
-      console.error('Notification WebSocket error:', error);
-    };
+};
 
     this.stompClient.activate();
   }
@@ -98,8 +94,7 @@ export class NotificationService extends ApiBaseService {
             const notification = JSON.parse(message.body);
             this.notificationSubject.next(notification);
           } catch (e) {
-            console.error('Error parsing notification:', e);
-          }
+}
         }
       );
     }
@@ -112,8 +107,7 @@ export class NotificationService extends ApiBaseService {
     }
     if (this.stompClient) {
       this.stompClient.deactivate();
-      console.log('Disconnected from Notification WebSocket');
-    }
+}
   }
 }
 
